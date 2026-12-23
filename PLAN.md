@@ -154,6 +154,36 @@ forming your staff.
   authentic recordings in open sound banks, and note each file's licence and
   credit in the repo.
 
+### Campfire music
+
+A radio or Bluetooth speaker sits near the benches, playing a playlist.
+
+- **Goal**: a player connects their Spotify to choose the playlist, and the others
+  join in through a Spotify Jam. Otherwise, use an existing web radio.
+- **Constraint**: no songs that would cause licensing issues shipped with the game.
+
+What we found (December 2026):
+
+- **Spotify can't be built into the game.** Its
+  [developer policy](https://developer.spotify.com/policy) forbids using the
+  platform to make games, and forbids mixing its music with other audio. In-app
+  playback also needs Premium. We found no mention of a public API for Jams.
+- **Web radios need permission too.** SomaFM, for example, asks sites
+  [not to link to it](https://somafm.com/linktous/) because of royalty costs, and
+  has closed its API to third parties.
+
+Options, to be decided:
+
+1. **Shared Jam link.** The host pastes a Jam invite link into the radio, and
+   clicking the radio opens it. Music plays in everyone's own Spotify app, next to
+   the game. Simple, and it stays closest to the original idea, but the sound
+   can't come from the radio in the scene.
+2. **A radio station that agrees.** Ask a Québec campus or community station for
+   permission to play its stream. The sound could then come from the radio itself.
+   For effects such as distance, the station's server must also allow it (CORS).
+3. **Openly licensed music.** Ship a small playlist of Creative Commons tracks,
+   with each licence and credit noted in the repo. Works for everyone, offline too.
+
 ### Forest
 
 - Trees should be species indigenous to Québec.
@@ -173,6 +203,7 @@ forming your staff.
 - [ ] Game sounds: fire, wood knocks, collapse.
 - [ ] Ambient soundscape: find openly licensed nature recordings.
 - [ ] Tuned car sounds (waiting on files from Dominique).
+- [ ] Radio near the benches: pick a music source (options above), then model it.
 - [ ] Québec tree species, and the "Beau bouleau" birch with the Opinel.
 - [x] Québec flag, on an angled pole on the dark side of the cabin.
 - [ ] More detailed models for the cars parked in the driveway.

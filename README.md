@@ -52,7 +52,7 @@ trees, a birch with "Beau bouleau" carved into it.
 | First-person movement | Online multiplayer, joined by link |
 | Turns, grace period and collapse | Points |
 | 36 uniquely shaped logs per pile | Beers, powers and the wizard staff |
-| Logs that catch fire, shrink and turn to ash | Sound and forest ambience |
+| Logs that catch fire, shrink and turn to ash | Sound, forest ambience and a campfire radio |
 | A fire that grows and fades with its fuel | Québec trees, road sign and the birch |
 
 See [PLAN.md](PLAN.md) for the detailed rules, technology choices, milestones and

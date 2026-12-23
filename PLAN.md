@@ -216,6 +216,13 @@ miss, and never announced.
 - The **chasse-galerie**, the flying canoe of the legend, crosses the night sky.
 - **Khn and Klek** from Angine de poitrine hide behind the cars for a short while,
   peeping out.
+- The **Bonhomme Sept Heures**, the bogeyman who carries off children still up
+  after seven. Look: a hunched old man with a huge grinning face, glowing yellow
+  eyes, a battered top hat, a tattered coat over a red waistcoat, a cane, and a
+  child struggling to get out of his burlap sack.
+- The **loup-garou**, the werewolf of French-Canadian folklore.
+- The **wendigo**, from the stories of Algonquian peoples. It's part of living
+  cultures, so read up on it before designing it.
 - More to come.
 
 In multiplayer, everyone should get the same event at the same time, so that
@@ -234,7 +241,7 @@ In multiplayer, everyone should get the same event at the same time, so that
 - [ ] Road and Saint-Franc-de-Boisson sign. The driveway already leads off into
       the woods behind the cabin, so the road could meet it there.
 - [ ] Player characters: settle the art style, then voice-driven mouths.
-- [ ] Easter eggs: a random event system, then the chasse-galerie, and Khn and Klek.
+- [ ] Easter eggs: a random event system, then the ones listed above.
 - [ ] Beer list: powers, alcohol content and rarity for each.
 - [ ] Wizard staff.
 - [ ] Carried burning logs should light their surroundings.

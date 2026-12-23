@@ -10,7 +10,8 @@ export function createSurroundings(): THREE.Group {
   const group = new THREE.Group();
   const yard = new THREE.Group();
   const flagpole = createFlagpole();
-  flagpole.position.set(-3.5, 0, 0.8);
+  // On the cabin's left wall, away from the lamp.
+  flagpole.position.set(-2.65, 1.73, 1.1);
   yard.add(createCabin(), createDriveway(), flagpole);
   yard.position.copy(CABIN);
   yard.lookAt(0, 0, 0);

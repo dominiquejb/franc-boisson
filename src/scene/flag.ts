@@ -1,66 +1,78 @@
 import * as THREE from 'three/webgpu';
-import { cos, float, positionGeometry, sin, texture, time, vec3 } from 'three/tsl';
+import { positionGeometry, select, sin, texture, time, vec3 } from 'three/tsl';
 
-const POLE_HEIGHT = 4.7;
-const FLAG = { width: 1.8, height: 1.2 };
+const POLE_LENGTH = 1.9;
+const FLAG = { width: 1.5, height: 1 };
 
-/** A pole planted in the ground, flying the Québec flag towards -X. */
+/** A pole on a wall bracket at the origin, rising at 45 degrees towards -X. */
 export function createFlagpole(): THREE.Group {
   const metal = new THREE.MeshLambertMaterial({ color: 0x70747a, flatShading: true });
-  const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.04, POLE_HEIGHT, 7), metal);
-  pole.position.y = POLE_HEIGHT / 2;
-  const ball = new THREE.Mesh(new THREE.IcosahedronGeometry(0.06), metal);
-  ball.position.y = POLE_HEIGHT + 0.06;
+  // Built upright, then tilted.
+  const pole = new THREE.Group();
+  const shaft = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.022, POLE_LENGTH, 7), metal);
+  shaft.position.y = POLE_LENGTH / 2;
+  const ball = new THREE.Mesh(new THREE.IcosahedronGeometry(0.04), metal);
+  ball.position.y = POLE_LENGTH;
+  const socket = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, 0.16, 7), metal);
+  socket.position.y = 0.08;
+  pole.add(shaft, ball, socket);
+  pole.rotation.z = Math.PI / 4;
+
+  const plate = new THREE.Mesh(new THREE.BoxGeometry(0.03, 0.2, 0.12), metal);
   const flag = createFlag();
-  flag.position.y = POLE_HEIGHT - FLAG.height / 2 - 0.12;
-  const flagpole = new THREE.Group().add(pole, ball, flag);
-  // Nobody has straightened it in years.
-  flagpole.rotation.set(0.02, 0, 0.03);
-  return flagpole;
+  // The flag's top corner, a little below the tip.
+  const corner = (POLE_LENGTH - 0.12) * Math.SQRT1_2;
+  flag.position.set(-corner, corner - 0.03, 0);
+  return new THREE.Group().add(pole, plate, flag);
 }
 
 function createFlag() {
   const cloth = texture(drawFlag());
-  const material = new THREE.MeshLambertNodeMaterial({
-    side: THREE.DoubleSide,
-    flatShading: true,
-  });
-  const { position, shade } = hangInBreeze();
+  const material = new THREE.MeshLambertNodeMaterial({ side: THREE.DoubleSide });
+  const { position, shade } = drape();
   material.positionNode = position;
   // Darkened so the white only just shows against the night.
   material.colorNode = cloth.rgb.mul(0.4).mul(shade);
 
-  const geometry = new THREE.PlaneGeometry(FLAG.width, FLAG.height, 18, 6);
-  const flag = new THREE.Mesh(geometry.translate(-FLAG.width / 2, 0, 0), material);
+  const geometry = new THREE.PlaneGeometry(FLAG.width, FLAG.height, 48, 32);
+  // Corner at the origin: X runs away from the pole, Y down along it.
+  geometry.translate(-FLAG.width / 2, -FLAG.height / 2, 0);
+  const flag = new THREE.Mesh(geometry, material);
   // The shader moves the cloth outside the bounds of the flat shape.
   flag.frustumCulled = false;
   return flag;
 }
 
-/** Bends the flat cloth so it sags from the pole in a light, uneven breeze. */
-function hangInBreeze() {
-  const { x, y } = positionGeometry;
-  const out = x.negate().div(FLAG.width);
-  const low = float(0.5).sub(y.div(FLAG.height));
-  // Two slow waves, so that the gusts don't look regular.
-  const lull = sin(time.mul(0.45)).mul(0.07).add(sin(time.mul(1.07)).mul(0.04));
-  // Folds lean diagonally and deepen away from the pole.
-  const loose = out.pow(0.7);
-  const phase = out.mul(9).add(low.mul(1.8)).sub(time.mul(1.6));
-  const fold = sin(phase).mul(loose);
-  const flutter = sin(out.mul(17).sub(low.mul(3)).sub(time.mul(2.9))).mul(loose);
+/**
+ * Hangs the cloth from a pole at 45 degrees. The part under the pole stays flat;
+ * whatever would stick out past the tip gathers into folds straight below it.
+ */
+function drape() {
+  const out = positionGeometry.x.negate();
+  const along = positionGeometry.y.negate();
+  // Distance past the vertical line under the tip.
+  const past = out.sub(along).mul(Math.SQRT1_2);
+  const isGathered = past.greaterThan(0);
 
-  // The cloth falls quickly at first, then levels out. Its lower part hangs
-  // back towards the pole.
-  const reach = out.mul(low.mul(-0.16).add(0.84).sub(lull.mul(0.5)));
-  const drop = out.mul(float(1.5).sub(out.mul(0.5))).mul(lull.add(0.33));
+  // A meandering curve seen from above. It keeps the cloth's length, swinging
+  // up to 2 radians each way (0.224, 0.577 and 0.353 are J0, J1 and J2 of 2).
+  const rate = (2 * Math.PI) / 0.5;
+  const turn = past.mul(rate);
+  const foldX = past.mul(0.224).add(sin(turn.mul(2)).mul(0.353 / rate)).negate();
+  const foldZ = turn.cos().oneMinus().mul((2 * 0.577) / rate);
+
+  // A light, uneven breeze moves the cloth more the further it hangs down.
+  const loose = out.div(FLAG.width).pow(1.5);
+  const gust = sin(time.mul(0.6)).mul(0.6).add(sin(time.mul(1.37)).mul(0.4));
+  const ripple = sin(out.mul(5).add(along.mul(2)).sub(time.mul(1.4))).mul(0.025);
+
   const position = vec3(
-    reach.mul(-FLAG.width).add(fold.mul(0.05)),
-    y.sub(drop.mul(FLAG.width)).add(fold.mul(0.055)).add(flutter.mul(0.015)),
-    fold.mul(0.14).add(flutter.mul(0.03)),
+    select(isGathered, foldX, past.negate()).add(gust.mul(loose).mul(0.05)),
+    out.add(along).mul(-Math.SQRT1_2),
+    select(isGathered, foldZ, 0).add(gust.mul(0.06).add(ripple).mul(loose)),
   );
   // The scene's lights are too weak here to bring out the folds.
-  const shade = cos(phase).mul(loose).mul(0.45).add(1);
+  const shade = select(isGathered, sin(turn).mul(0.35).add(0.85), 1);
   return { position, shade };
 }
 

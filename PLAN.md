@@ -162,7 +162,7 @@ forming your staff.
 
 ### Québec references
 
-- The cabin flies a Québec flag.
+- A Québec flag flies on a pole in front of the cabin (done).
 - There is a road nearby, with a somewhat visible road sign bearing a classic,
   punny village name in the style of "Saint-Something-de-Something". Starting
   with **Saint-Franc-de-Boisson**.
@@ -174,7 +174,7 @@ forming your staff.
 - [ ] Ambient soundscape: find openly licensed nature recordings.
 - [ ] Tuned car sounds (waiting on files from Dominique).
 - [ ] Québec tree species, and the "Beau bouleau" birch with the Opinel.
-- [ ] Québec flag on the cabin.
+- [x] Québec flag, on a pole in front of the cabin.
 - [ ] More detailed models for the cars parked in the driveway.
 - [ ] Road and Saint-Franc-de-Boisson sign. The driveway already leads off into
       the woods behind the cabin, so the road could meet it there.

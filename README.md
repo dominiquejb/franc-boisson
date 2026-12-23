@@ -39,7 +39,7 @@ lose points, while the players who went just before you gain some.
 
 A clear night at a cabin in the woods, near the village of
 Saint-Franc-de-Boisson. Owls, coyotes and crickets, the odd tuned car pulling
-hard on a distant backroad, a Québec flag on the cabin, and somewhere among the
+hard on a distant backroad, a Québec flag flying by the cabin, and somewhere among the
 trees, a birch with "Beau bouleau" carved into it.
 
 ## Status
@@ -52,7 +52,7 @@ trees, a birch with "Beau bouleau" carved into it.
 | Turns, grace period and collapse | Points |
 | 36 uniquely shaped logs per pile | Beers, powers and the wizard staff |
 | Logs that catch fire, shrink and turn to ash | Sound and forest ambience |
-| A fire that grows and fades with its fuel | Québec trees, flag, road sign and the birch |
+| A fire that grows and fades with its fuel | Québec trees, road sign and the birch |
 
 See [PLAN.md](PLAN.md) for the detailed rules, technology choices, milestones and
 ideas.

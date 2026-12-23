@@ -1,12 +1,18 @@
 import * as THREE from 'three/webgpu';
 import { color, mix, mx_noise_float, positionWorld, smoothstep } from 'three/tsl';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import { createParkedCars } from './cars';
 import { seededRandom } from './random';
 
-/** Everything beyond the play area: ground, tree line and cabin. */
+/** Everything beyond the play area: ground, tree line, cabin and driveway. */
 export function createSurroundings(): THREE.Group {
   const group = new THREE.Group();
-  group.add(createGround(), createTrees(), createCabin());
+  const yard = new THREE.Group();
+  yard.add(createCabin(), createDriveway());
+  yard.position.copy(CABIN);
+  yard.lookAt(0, 0, 0);
+  yard.updateMatrixWorld();
+  group.add(createGround(), createTrees(yard), yard);
   return group;
 }
 
@@ -23,9 +29,52 @@ function createGround() {
   return ground;
 }
 
+/** The cabin and driveway share a frame here, with +Z facing the campfire. */
 const CABIN = new THREE.Vector3(-8.5, 0, -11);
 
-function createTrees() {
+/** Gravel areas beside the cabin, in the yard's frame. */
+const PARKING = { left: 3.2, right: 11.2, back: -3.4, front: 3.2 };
+const LANE = { left: 3.6, right: 7, back: -34, front: -3 };
+
+function createDriveway() {
+  const driveway = new THREE.Group();
+  const gravel = new THREE.MeshStandardNodeMaterial({ roughness: 1 });
+  const grain = mx_noise_float(positionWorld.mul(9)).mul(0.35).add(0.8);
+  gravel.colorNode = color(0x6f6a62).mul(grain);
+  for (const { left, right, back, front } of [PARKING, LANE]) {
+    const patch = new THREE.Mesh(
+      new THREE.PlaneGeometry(right - left, front - back).rotateX(-Math.PI / 2),
+      gravel,
+    );
+    patch.position.set((left + right) / 2, 0.02, (front + back) / 2);
+    driveway.add(patch);
+  }
+  const cars = createParkedCars();
+  cars.position.set(4.6, 0, 0);
+  driveway.add(cars);
+
+  // An outdoor light on the corner of the cabin, or the cars would be lost.
+  const bulb = new THREE.Mesh(
+    new THREE.SphereGeometry(0.09, 8, 6),
+    new THREE.MeshBasicMaterial({ color: new THREE.Color(2, 1.4, 0.7) }),
+  );
+  bulb.position.set(2.85, 2.25, 1.9);
+  const light = new THREE.PointLight(0xffc078, 9, 14, 1.6);
+  light.position.set(3.2, 2.5, 2.6);
+  driveway.add(bulb, light);
+  return driveway;
+}
+
+/** Whether a tree here would stand in the driveway. */
+function isOnDriveway({ x, z }: THREE.Vector3) {
+  const margin = 1.3;
+  return [PARKING, LANE].some(
+    ({ left, right, back, front }) =>
+      x > left - margin && x < right + margin && z > back - margin && z < front + margin,
+  );
+}
+
+function createTrees(yard: THREE.Object3D) {
   const random = seededRandom(5);
   const layers = [
     new THREE.CylinderGeometry(0.03, 0.045, 0.3, 6).translate(0, 0.1, 0),
@@ -40,11 +89,13 @@ function createTrees() {
     count,
   );
   const tree = new THREE.Object3D();
+  const inYard = new THREE.Vector3();
   for (let placed = 0; placed < count; ) {
     const angle = random(0, Math.PI * 2);
     const radius = 14 + 26 * random() ** 1.3;
     tree.position.set(Math.cos(angle) * radius, 0, Math.sin(angle) * radius);
     if (tree.position.distanceTo(CABIN) < 5) continue;
+    if (isOnDriveway(yard.worldToLocal(inYard.copy(tree.position)))) continue;
     const height = random(4.5, 7.5) * (0.8 + radius / 70);
     tree.scale.set(height * random(0.8, 1.1), height, height * random(0.8, 1.1));
     tree.rotation.set(random(-0.04, 0.04), random(0, Math.PI), random(-0.04, 0.04));
@@ -108,7 +159,5 @@ function createCabin() {
     if ((child as THREE.Mesh).material === dark) child.position.z += 0.02;
   }
 
-  cabin.position.copy(CABIN);
-  cabin.lookAt(0, 0, 0);
   return cabin;
 }

@@ -175,7 +175,9 @@ forming your staff.
 - [ ] Tuned car sounds (waiting on files from Dominique).
 - [ ] Québec tree species, and the "Beau bouleau" birch with the Opinel.
 - [ ] Québec flag on the cabin.
-- [ ] Road and Saint-Franc-de-Boisson sign.
+- [ ] More detailed models for the cars parked in the driveway.
+- [ ] Road and Saint-Franc-de-Boisson sign. The driveway already leads off into
+      the woods behind the cabin, so the road could meet it there.
 - [ ] Beer list: powers, alcohol content and rarity for each.
 - [ ] Wizard staff.
 - [ ] Carried burning logs should light their surroundings.

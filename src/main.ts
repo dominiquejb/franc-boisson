@@ -31,7 +31,7 @@ async function start() {
   const moonlight = new THREE.DirectionalLight(0x8fa8e0, 0.22);
   moonlight.position.set(-3, 5, -8);
   const fire = new Fire();
-  const logs = new Logs(game, memory);
+  const logs = new Logs(game, memory, fire.flameMaterial);
   scene.add(
     new THREE.HemisphereLight(0x3a4f86, 0x3a2415, 1.1),
     moonlight,
@@ -56,17 +56,21 @@ async function start() {
   window.addEventListener('resize', resize);
   resize();
 
+  // Handy for poking at the simulation from the console.
+  if (import.meta.env.DEV) Object.assign(window, { game });
+
   const controls = new Controls(canvas, camera, game, logs);
   const timer = new THREE.Timer();
   await renderer.setAnimationLoop((now: number) => {
     timer.update(now);
     controls.update();
     game.advance(timer.getDelta());
-    logs.update();
-    fire.update(timer.getElapsed(), camera);
+    const seconds = timer.getElapsed();
+    logs.update(seconds, camera);
+    fire.update(seconds, timer.getDelta(), game.fire_level(), game.fire_flare(), camera);
     pipeline.render();
   });
-  message.textContent = 'Drag a log to carry it · Scroll to move it closer or further · Drag elsewhere to look around';
+  message.textContent = 'Feed the fire: drag a log to carry it · Scroll to move it closer or further · Drag elsewhere to look around';
 }
 
 start().catch((error: unknown) => {

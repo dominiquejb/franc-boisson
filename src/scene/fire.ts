@@ -6,11 +6,15 @@ import {
   mx_fractal_noise_float,
   smoothstep,
   time,
+  uniform,
   uv,
   vec3,
 } from 'three/tsl';
 
 const EMBERS = 70;
+const SPARKS = 160;
+/** A jump in flare bigger than this throws up sparks. */
+const SPARK_THRESHOLD = 0.15;
 
 /** Flames, embers and the light they give off. */
 export class Fire extends THREE.Group {
@@ -19,6 +23,20 @@ export class Fire extends THREE.Group {
   private readonly flames: THREE.Mesh[] = [];
   private readonly embers: THREE.InstancedMesh;
   private readonly ember = new THREE.Object3D();
+  private readonly coalHeat = uniform(1);
+  private readonly sparks: THREE.InstancedMesh;
+  private readonly sparkState = Array.from({ length: SPARKS }, () => ({
+    position: new THREE.Vector3(),
+    velocity: new THREE.Vector3(),
+    life: 0,
+  }));
+  private nextSpark = 0;
+  private lastFlare = 0;
+
+  /** Shared with burning logs, so carrying one looks like the fire itself. */
+  get flameMaterial() {
+    return this.flames[1].material as THREE.Material;
+  }
 
   constructor() {
     super();
@@ -52,30 +70,41 @@ export class Fire extends THREE.Group {
     this.embers.frustumCulled = false;
     this.add(this.embers);
 
+    this.sparks = new THREE.InstancedMesh(new THREE.OctahedronGeometry(0.011), glow, SPARKS);
+    this.sparks.frustumCulled = false;
+    this.add(this.sparks);
+
     const coals = new THREE.Mesh(
       new THREE.CircleGeometry(0.46, 24).rotateX(-Math.PI / 2),
-      createCoalMaterial(),
+      createCoalMaterial(this.coalHeat),
     );
     coals.position.y = 0.015;
     this.add(coals);
   }
 
-  update(seconds: number, camera: THREE.Camera) {
+  /** `level` is the sustained size of the fire, `flare` a brief burst on top. */
+  update(seconds: number, delta: number, level: number, flare: number, camera: THREE.Camera) {
+    const size = level + flare * 0.5;
     // Incommensurate sines read as flicker without strobing.
     const flicker =
       1 +
       0.07 * Math.sin(seconds * 9.1) +
       0.05 * Math.sin(seconds * 15.7 + 1) +
       0.04 * Math.sin(seconds * 27.3 + 2);
-    this.light.intensity = 13 * flicker;
-    this.fill.intensity = 1.5 * flicker;
+    this.light.intensity = 13 * size * flicker;
+    this.fill.intensity = 1.5 * size * flicker;
     this.light.position.set(
       0.05 * Math.sin(seconds * 5.3),
-      0.85 + 0.05 * Math.sin(seconds * 7.9),
+      0.7 + 0.15 * size + 0.05 * Math.sin(seconds * 7.9),
       0.05 * Math.sin(seconds * 6.1 + 2),
     );
 
+    this.coalHeat.value = 0.7 + 0.7 * size;
+
+    const flameHeight = 0.25 + 0.75 * size;
+    const flameWidth = 0.55 + 0.45 * Math.min(size, 1.7);
     for (const flame of this.flames) {
+      flame.scale.set(flameWidth, flameHeight, 1);
       flame.rotation.y = Math.atan2(
         camera.position.x - flame.position.x,
         camera.position.z - flame.position.z,
@@ -89,7 +118,7 @@ export class Fire extends THREE.Group {
       const spread = 0.12 + life * (0.25 + 0.35 * ((i * 0.37) % 1));
       this.ember.position.set(
         Math.cos(angle) * spread + 0.1 * Math.sin(seconds * 2 + i),
-        0.2 + life * 2.8,
+        0.2 + life * 2.8 * Math.min(1.2, 0.4 + 0.6 * level),
         Math.sin(angle) * spread,
       );
       this.ember.scale.setScalar(1 - life);
@@ -97,6 +126,41 @@ export class Fire extends THREE.Group {
       this.embers.setMatrixAt(i, this.ember.matrix);
     }
     this.embers.instanceMatrix.needsUpdate = true;
+
+    const jump = flare - this.lastFlare;
+    this.lastFlare = flare;
+    if (jump > SPARK_THRESHOLD) this.burst(Math.round(jump * 110));
+    this.updateSparks(delta);
+  }
+
+  private burst(count: number) {
+    for (let i = 0; i < count; i++) {
+      const spark = this.sparkState[this.nextSpark++ % SPARKS];
+      const angle = Math.random() * Math.PI * 2;
+      const outward = Math.random() * 1.1;
+      spark.position.set(Math.cos(angle) * 0.2, 0.3, Math.sin(angle) * 0.2);
+      spark.velocity.set(
+        Math.cos(angle) * outward,
+        1.8 + Math.random() * 2.6,
+        Math.sin(angle) * outward,
+      );
+      spark.life = 0.7 + Math.random() * 0.9;
+    }
+  }
+
+  private updateSparks(delta: number) {
+    this.sparkState.forEach((spark, i) => {
+      spark.life = Math.max(0, spark.life - delta);
+      // Hot air holds them up, so they fall slower than they should.
+      spark.velocity.y -= 2.4 * delta;
+      spark.velocity.multiplyScalar(Math.exp(-0.7 * delta));
+      spark.position.addScaledVector(spark.velocity, delta);
+      this.ember.position.copy(spark.position);
+      this.ember.scale.setScalar(Math.min(1, spark.life * 2));
+      this.ember.updateMatrix();
+      this.sparks.setMatrixAt(i, this.ember.matrix);
+    });
+    this.sparks.instanceMatrix.needsUpdate = true;
   }
 }
 
@@ -122,9 +186,9 @@ function createFlameMaterial(seed: number) {
   return material;
 }
 
-function createCoalMaterial() {
+function createCoalMaterial(heat: THREE.Node<'float'>) {
   const material = new THREE.MeshBasicNodeMaterial();
   const noise = mx_fractal_noise_float(vec3(uv().mul(9), time.mul(0.25)), 3);
-  material.colorNode = mix(color(0x120604), color(0xff4a0c), smoothstep(-0.05, 0.5, noise)).mul(1.4);
+  material.colorNode = mix(color(0x120604), color(0xff4a0c), smoothstep(-0.05, 0.5, noise)).mul(heat);
   return material;
 }

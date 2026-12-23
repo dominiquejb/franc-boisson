@@ -27,6 +27,19 @@ Physics-based and centred on taking logs from the pile and doing something with
 them at the fire. The goal, rules and failure states are not designed yet. We
 will find them by iterating on the single-player prototype.
 
+In the prototype so far (all numbers are first guesses, in `crates/core/src/fire.rs`
+and `lib.rs`):
+
+- A log in the fire catches after a few seconds, burns for roughly 30 to 70
+  seconds depending on its size, shrinks, and crumbles to ash.
+- Each burning log makes the fire bigger, up to a limit. Landing and catching
+  both cause a brief flare with sparks.
+- Unfed, the fire sinks to glowing coals within about 90 seconds. It never goes
+  out completely, so it can always be revived.
+- A burning log can be carried like a torch. Away from the fire it goes out
+  after about 8 seconds.
+- The pile is finite: 36 logs, with no way to get more yet.
+
 ## Technology (Decided)
 
 | Piece | Choice | Why |
@@ -73,7 +86,7 @@ Not being built now. The notes below are a starting point, not a decision.
 
 1. **Hello world** (done): the campfire scene in the browser, with a pile of
    physics-driven logs that can be picked up and dropped.
-2. **Feel**: player seated on a bench, better log handling, fire reacting to
-   logs, sound.
+2. **Feel** (in progress): fire reacting to logs (done), better log handling,
+   sound.
 3. **Game**: find the goal and rules through iteration.
 4. **Multiplayer**: revisit the section above and decide.

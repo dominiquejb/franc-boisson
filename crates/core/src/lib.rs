@@ -1,9 +1,11 @@
 //! Game simulation. Knows nothing about the browser or rendering.
 
+mod fire;
 mod layout;
 mod log_shape;
 mod rng;
 
+use fire::{Burn, Fire};
 pub use layout::{Prop, PropKind};
 pub use log_shape::{LogShape, Surface};
 use rapier3d::prelude::*;
@@ -22,10 +24,20 @@ const SETTLE_STEPS: usize = 300;
 const HOLD_STIFFNESS: f32 = 14.0;
 const HOLD_MAX_SPEED: f32 = 7.0;
 
+/// How long a typical log burns. Bigger ones last longer.
+const BURN_SECONDS: f32 = 45.0;
+const TYPICAL_LOG_MASS: f32 = 3.0;
+/// Colliders follow a shrinking log in steps, as rebuilding one isn't free.
+const COLLIDER_SCALE_STEP: f32 = 0.05;
+const MIN_COLLIDER_SCALE: f32 = 0.3;
+
 struct Log {
     body: RigidBodyHandle,
     shape: LogShape,
     previous: Pose,
+    burn: Burn,
+    burn_seconds: f32,
+    collider_scale: f32,
 }
 
 struct Held {
@@ -38,6 +50,7 @@ pub struct Game {
     props: Vec<Prop>,
     logs: Vec<Log>,
     held: Option<Held>,
+    fire: Fire,
     accumulator: f32,
 }
 
@@ -85,6 +98,9 @@ impl Game {
                     body,
                     shape,
                     previous: pose,
+                    burn: Burn::default(),
+                    burn_seconds: 0.0,
+                    collider_scale: 1.0,
                 });
             }
         }
@@ -94,10 +110,15 @@ impl Game {
             props,
             logs,
             held: None,
+            fire: Fire::new(),
             accumulator: 0.0,
         };
         for _ in 0..SETTLE_STEPS {
-            game.step();
+            game.step_physics();
+        }
+        for log in &mut game.logs {
+            let mass = game.world.bodies[log.body].mass();
+            log.burn_seconds = BURN_SECONDS * (mass / TYPICAL_LOG_MASS).clamp(0.6, 1.6);
         }
         game
     }
@@ -119,19 +140,52 @@ impl Game {
         self.accumulator += frame_seconds.clamp(0.0, MAX_FRAME);
         while self.accumulator >= TIMESTEP {
             self.accumulator -= TIMESTEP;
-            self.step();
+            self.step_physics();
+            self.step_fire();
         }
     }
 
     /// Pose of a log blended between the last two steps, for smooth rendering.
     pub fn log_pose(&self, log: usize) -> Pose {
         let log = &self.logs[log];
-        let current = self.world.bodies[log.body].position();
+        let Some(body) = self.world.bodies.get(log.body) else {
+            return log.previous;
+        };
+        let current = body.position();
         let t = self.accumulator / TIMESTEP;
         Pose::from_parts(
             log.previous.translation.lerp(current.translation, t),
             log.previous.rotation.slerp(current.rotation, t),
         )
+    }
+
+    /// Size relative to the fresh log. Zero once it has burned away.
+    pub fn log_scale(&self, log: usize) -> f32 {
+        self.logs[log].burn.scale()
+    }
+
+    /// How hot a log is: 0 cold, 1 ready to catch or burning steadily.
+    pub fn log_heat(&self, log: usize) -> f32 {
+        self.logs[log].burn.heat
+    }
+
+    pub fn log_is_burning(&self, log: usize) -> bool {
+        self.logs[log].burn.burning
+    }
+
+    /// Fraction of a log used up, from 0 to 1.
+    pub fn log_burned(&self, log: usize) -> f32 {
+        self.logs[log].burn.burned
+    }
+
+    /// Sustained size of the campfire. 1 is a healthy fire.
+    pub fn fire_level(&self) -> f32 {
+        self.fire.level
+    }
+
+    /// Brief burst on top of the level, from 0 to 1.
+    pub fn fire_flare(&self) -> f32 {
+        self.fire.flare
     }
 
     /// The first log hit by a ray, unless something else is in the way.
@@ -145,8 +199,10 @@ impl Game {
     }
 
     pub fn grab(&mut self, log: usize) {
-        let target = self.world.bodies[self.logs[log].body].translation();
-        self.held = Some(Held { log, target });
+        if let Some(body) = self.world.bodies.get(self.logs[log].body) {
+            let target = body.translation();
+            self.held = Some(Held { log, target });
+        }
     }
 
     /// Moves the point the held log is pulled towards.
@@ -163,9 +219,11 @@ impl Game {
         self.held = None;
     }
 
-    fn step(&mut self) {
+    fn step_physics(&mut self) {
         for log in &mut self.logs {
-            log.previous = *self.world.bodies[log.body].position();
+            if let Some(body) = self.world.bodies.get(log.body) {
+                log.previous = *body.position();
+            }
         }
         if let Some(held) = &self.held {
             // Steering by velocity rather than position keeps the held log
@@ -176,5 +234,37 @@ impl Game {
             body.set_angvel(body.angvel() * 0.85, true);
         }
         self.world.step();
+    }
+    fn step_fire(&mut self) {
+        let mut burning_in_pit = 0;
+        for (i, log) in self.logs.iter_mut().enumerate() {
+            let Some(body) = self.world.bodies.get(log.body) else {
+                continue;
+            };
+            let in_pit = fire::in_pit(body.translation());
+            log.burn
+                .step(in_pit, log.burn_seconds, &mut self.fire, TIMESTEP);
+
+            if log.burn.is_ash() {
+                self.world.remove_body(log.body);
+                if self.held.as_ref().is_some_and(|held| held.log == i) {
+                    self.held = None;
+                }
+                continue;
+            }
+            burning_in_pit += usize::from(log.burn.burning && in_pit);
+
+            let scale = log.burn.scale().max(MIN_COLLIDER_SCALE);
+            if log.collider_scale - scale >= COLLIDER_SCALE_STEP {
+                let points: Vec<Vector> = log.shape.triangles.iter().map(|&p| p * scale).collect();
+                if let Some(shape) = SharedShape::convex_hull(&points) {
+                    self.world.colliders[body.colliders()[0]].set_shape(shape);
+                    // Whatever was resting on it has to settle again.
+                    self.world.wake_up(log.body, true);
+                }
+                log.collider_scale = scale;
+            }
+        }
+        self.fire.step(burning_in_pit, TIMESTEP);
     }
 }

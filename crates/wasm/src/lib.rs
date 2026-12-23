@@ -7,9 +7,12 @@ use wasm_bindgen::prelude::*;
 #[wasm_bindgen]
 pub struct Game {
     core: Core,
-    /// `[x, y, z, qx, qy, qz, qw]` per log, read directly by JS.
-    transforms: Vec<f32>,
+    /// `LOG_STRIDE` floats per log, read directly by JS: position, quaternion,
+    /// scale, heat, burned, burning.
+    log_state: Vec<f32>,
 }
+
+const LOG_STRIDE: usize = 11;
 
 #[wasm_bindgen]
 impl Game {
@@ -17,25 +20,37 @@ impl Game {
     pub fn new(seed: u32) -> Self {
         let core = Core::new(seed);
         let mut game = Self {
-            transforms: vec![0.0; core.log_count() * 7],
+            log_state: vec![0.0; core.log_count() * LOG_STRIDE],
             core,
         };
-        game.write_transforms();
+        game.write_log_state();
         game
     }
 
     pub fn advance(&mut self, frame_seconds: f32) {
         self.core.advance(frame_seconds);
-        self.write_transforms();
+        self.write_log_state();
     }
 
     pub fn log_count(&self) -> usize {
         self.core.log_count()
     }
 
-    /// Address of the transforms in wasm memory: seven floats per log.
-    pub fn transforms_ptr(&self) -> *const f32 {
-        self.transforms.as_ptr()
+    pub fn log_stride(&self) -> usize {
+        LOG_STRIDE
+    }
+
+    pub fn fire_level(&self) -> f32 {
+        self.core.fire_level()
+    }
+
+    pub fn fire_flare(&self) -> f32 {
+        self.core.fire_flare()
+    }
+
+    /// Address of the log state in wasm memory.
+    pub fn log_state_ptr(&self) -> *const f32 {
+        self.log_state.as_ptr()
     }
 
     /// Triangle list positions for one log.
@@ -80,17 +95,21 @@ impl Game {
         self.core.release();
     }
 
-    fn write_transforms(&mut self) {
+    fn write_log_state(&mut self) {
         for (i, out) in self
-            .transforms
-            .as_chunks_mut::<7>()
+            .log_state
+            .as_chunks_mut::<LOG_STRIDE>()
             .0
             .iter_mut()
             .enumerate()
         {
             let pose = self.core.log_pose(i);
             out[..3].copy_from_slice(&pose.translation.to_array());
-            out[3..].copy_from_slice(&pose.rotation.to_array());
+            out[3..7].copy_from_slice(&pose.rotation.to_array());
+            out[7] = self.core.log_scale(i);
+            out[8] = self.core.log_heat(i);
+            out[9] = self.core.log_burned(i);
+            out[10] = f32::from(self.core.log_is_burning(i));
         }
     }
 }

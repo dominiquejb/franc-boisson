@@ -77,7 +77,7 @@ export class Controls {
       this.game.grab(this.held);
       this.logs.highlight(this.held);
       this.canvas.style.cursor = 'grabbing';
-      this.holdDistance = this.camera.position.distanceTo(this.logs.children[this.held].position);
+      this.holdDistance = this.camera.position.distanceTo(this.logs.positionOf(this.held));
     }
   };
 

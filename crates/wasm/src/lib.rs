@@ -1,7 +1,7 @@
 //! Browser bindings for `game-core`.
 
 use game_core::Game as Core;
-use rapier3d::prelude::Vector;
+use rapier3d::prelude::{Rotation, Vector};
 use wasm_bindgen::prelude::*;
 
 #[wasm_bindgen]
@@ -25,6 +25,12 @@ impl Game {
         };
         game.write_log_state();
         game
+    }
+
+    /// Starts over with a new pile. The number of logs stays the same.
+    pub fn restart(&mut self, seed: u32) {
+        self.core = Core::new(seed);
+        self.write_log_state();
     }
 
     pub fn advance(&mut self, frame_seconds: f32) {
@@ -87,8 +93,49 @@ impl Game {
         self.core.grab(log);
     }
 
-    pub fn move_held(&mut self, x: f32, y: f32, z: f32) {
-        self.core.move_held(Vector::new(x, y, z));
+    #[allow(clippy::too_many_arguments)]
+    pub fn move_held(&mut self, x: f32, y: f32, z: f32, qx: f32, qy: f32, qz: f32, qw: f32) {
+        self.core
+            .move_held(Vector::new(x, y, z), Rotation::from_xyzw(qx, qy, qz, qw));
+    }
+
+    pub fn held_log(&self) -> Option<usize> {
+        self.core.held_log()
+    }
+
+    /// Moves the player by a horizontal offset.
+    pub fn walk(&mut self, x: f32, z: f32) {
+        self.core.walk(x, z);
+    }
+
+    pub fn player_x(&self) -> f32 {
+        self.core.player_position().x
+    }
+
+    pub fn player_z(&self) -> f32 {
+        self.core.player_position().z
+    }
+
+    /// 0 grace period, 1 building, 2 collapsed.
+    pub fn phase(&self) -> u8 {
+        self.core.phase() as u8
+    }
+
+    /// 0 nothing, 1 the new log is on the coals, 2 still settling.
+    pub fn hint(&self) -> u8 {
+        self.core.hint() as u8
+    }
+
+    pub fn turn(&self) -> u32 {
+        self.core.turn()
+    }
+
+    pub fn grace_left(&self) -> f32 {
+        self.core.grace_left()
+    }
+
+    pub fn tower_size(&self) -> usize {
+        self.core.tower_size()
     }
 
     pub fn release(&mut self) {

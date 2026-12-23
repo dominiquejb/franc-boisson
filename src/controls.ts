@@ -1,113 +1,207 @@
 import * as THREE from 'three/webgpu';
 import type { Game } from './wasm/game';
+import { Phase } from './hud';
 import type { Logs } from './scene/logs';
 
-const MAX_YAW = 1.9;
-const PITCH = { min: -0.95, max: 0.7 };
-const HOLD_DISTANCE = { min: 0.7, max: 5 };
+const EYE_HEIGHT = 1.6;
+const WALK_SPEED = 2.4;
+const LOOK_SPEED = 0.0022;
+const TURN_SPEED = 0.008;
+const MAX_PITCH = 1.45;
+/** Without mouse lock, resting the pointer this close to an edge keeps turning. */
+const EDGE = 0.12;
+const EDGE_SPEED = 2.2;
+/** A lock lost sooner than this was refused, not released by the player. */
+const LOCK_GRACE_MS = 500;
+const HOLD_DISTANCE = { min: 0.55, start: 1.2, max: 2.2 };
 
-/**
- * Seated player: drag a log to carry it, drag anything else to look around,
- * scroll to push a held log away or pull it closer.
- */
+/** Movement by physical key, so it works on any keyboard layout. */
+const KEYS: Record<string, [x: number, z: number]> = {
+  KeyW: [0, -1],
+  KeyS: [0, 1],
+  KeyA: [-1, 0],
+  KeyD: [1, 0],
+  ArrowUp: [0, -1],
+  ArrowDown: [0, 1],
+  ArrowLeft: [-1, 0],
+  ArrowRight: [1, 0],
+};
+
+const UP = new THREE.Vector3(0, 1, 0);
+const RIGHT = new THREE.Vector3(1, 0, 0);
+
+/** First-person movement, and picking up, turning and letting go of logs. */
 export class Controls {
   private yaw = 0;
-  private pitch = -0.08;
-  private pointerId: number | undefined;
-  private held: number | undefined;
-  private holdDistance = 0;
-  private readonly pointer = new THREE.Vector2(2, 2);
-  private readonly raycaster = new THREE.Raycaster();
+  private pitch = -0.35;
+  private playing = false;
+  private lockedAt = -Infinity;
+  /** Pointer position across the window, from -1 to 1. */
+  private readonly pointer = new THREE.Vector2();
+  private readonly keys = new Set<string>();
+  private turning = false;
+  private holdDistance = HOLD_DISTANCE.start;
+  /** Orientation of the held log relative to where the player faces. */
+  private readonly heldTurn = new THREE.Quaternion();
+  private readonly facing = new THREE.Quaternion();
+  private readonly step = new THREE.Vector3();
+  private readonly look = new THREE.Vector3();
+  private readonly spin = new THREE.Quaternion();
 
   constructor(
     private readonly canvas: HTMLCanvasElement,
     private readonly camera: THREE.PerspectiveCamera,
     private readonly game: Game,
     private readonly logs: Logs,
+    private readonly onRestart: () => void,
   ) {
     camera.rotation.order = 'YXZ';
-    canvas.addEventListener('pointerdown', this.onDown);
-    canvas.addEventListener('pointermove', this.onMove);
-    canvas.addEventListener('pointerup', this.onUp);
-    canvas.addEventListener('pointercancel', this.onUp);
+    canvas.addEventListener('mousedown', this.onMouseDown);
+    canvas.addEventListener('contextmenu', (event) => event.preventDefault());
     canvas.addEventListener('wheel', this.onWheel, { passive: false });
+    document.addEventListener('mouseup', this.onMouseUp);
+    document.addEventListener('mousemove', this.onMouseMove);
+    document.addEventListener('pointerlockchange', this.onLockChange);
+    window.addEventListener('blur', this.pause);
+    window.addEventListener('keydown', this.onKeyDown);
+    window.addEventListener('keyup', (event) => this.keys.delete(event.code));
+  }
+
+  get active() {
+    return this.playing;
+  }
+
+  private get locked() {
+    return document.pointerLockElement === this.canvas;
   }
 
   /** Call before advancing the simulation. */
-  update() {
+  update(delta: number) {
+    if (this.playing && !this.locked && !this.turning) this.turnAtEdges(delta);
+    this.facing.setFromAxisAngle(UP, this.yaw);
+    this.step.set(0, 0, 0);
+    for (const key of this.keys) {
+      const [x, z] = KEYS[key];
+      this.step.x += x;
+      this.step.z += z;
+    }
+    if (this.step.lengthSq() > 0) {
+      this.step.normalize().multiplyScalar(WALK_SPEED * delta).applyQuaternion(this.facing);
+      this.game.walk(this.step.x, this.step.z);
+    }
+
+    this.camera.position.set(this.game.player_x(), EYE_HEIGHT, this.game.player_z());
     this.camera.rotation.set(this.pitch, this.yaw, 0);
     this.camera.updateMatrixWorld();
-    if (this.held !== undefined) {
-      const { origin, direction } = this.aim();
-      const target = direction.multiplyScalar(this.holdDistance).add(origin);
-      this.game.move_held(target.x, target.y, target.z);
-      return;
+    this.camera.getWorldDirection(this.look);
+
+    const held = this.game.held_log();
+    if (held !== undefined) {
+      const target = this.look.multiplyScalar(this.holdDistance).add(this.camera.position);
+      const turn = this.spin.multiplyQuaternions(this.facing, this.heldTurn);
+      this.game.move_held(target.x, target.y, target.z, turn.x, turn.y, turn.z, turn.w);
     }
-    const hovered = this.pointerId === undefined ? this.pick() : undefined;
-    this.logs.highlight(hovered);
-    this.canvas.style.cursor =
-      this.pointerId !== undefined ? 'grabbing' : hovered !== undefined ? 'grab' : 'default';
+    this.logs.highlight(held === undefined && this.playing ? this.pick() : undefined);
   }
 
-  private aim() {
-    this.raycaster.setFromCamera(this.pointer, this.camera);
-    return this.raycaster.ray;
+  private turnAtEdges(delta: number) {
+    const push = (at: number) => Math.sign(at) * Math.max(0, (Math.abs(at) - (1 - EDGE)) / EDGE);
+    this.yaw -= push(this.pointer.x) * EDGE_SPEED * delta;
+    this.tilt(-push(this.pointer.y) * EDGE_SPEED * delta);
+  }
+
+  private tilt(angle: number) {
+    this.pitch = THREE.MathUtils.clamp(this.pitch + angle, -MAX_PITCH, MAX_PITCH);
   }
 
   private pick() {
-    const { origin: o, direction: d } = this.aim();
-    return this.game.pick(o.x, o.y, o.z, d.x, d.y, d.z);
+    const { x, y, z } = this.camera.position;
+    this.camera.getWorldDirection(this.look);
+    return this.game.pick(x, y, z, this.look.x, this.look.y, this.look.z);
   }
 
-  private track(event: PointerEvent) {
-    const { left, top, width, height } = this.canvas.getBoundingClientRect();
-    this.pointer.set(
-      ((event.clientX - left) / width) * 2 - 1,
-      1 - ((event.clientY - top) / height) * 2,
-    );
-  }
-
-  private readonly onDown = (event: PointerEvent) => {
-    if (this.pointerId !== undefined || event.button !== 0) return;
-    this.pointerId = event.pointerId;
-    this.canvas.setPointerCapture(event.pointerId);
-    this.track(event);
-    this.held = this.pick();
-    if (this.held !== undefined) {
-      this.game.grab(this.held);
-      this.logs.highlight(this.held);
-      this.canvas.style.cursor = 'grabbing';
-      this.holdDistance = this.camera.position.distanceTo(this.logs.positionOf(this.held));
+  private readonly onMouseDown = (event: MouseEvent) => {
+    if (!this.playing) {
+      this.playing = true;
+      this.canvas.style.cursor = 'none';
+      void this.lock();
+      return;
     }
+    if (event.button === 2) this.turning = true;
+    if (event.button !== 0) return;
+
+    if (this.game.held_log() !== undefined) {
+      this.game.release();
+      return;
+    }
+    const log = this.pick();
+    if (log === undefined) return;
+    this.game.grab(log);
+    this.holdDistance = HOLD_DISTANCE.start;
+    this.facing.setFromAxisAngle(UP, this.yaw);
+    this.heldTurn.copy(this.facing).invert().multiply(this.logs.poseOf(log).quaternion);
   };
 
-  private readonly onMove = (event: PointerEvent) => {
-    if (this.pointerId !== undefined && event.pointerId !== this.pointerId) return;
-    this.track(event);
-    if (this.pointerId === undefined || this.held !== undefined) return;
-    // Look by dragging the world, as on a touch screen.
-    const scale = THREE.MathUtils.degToRad(this.camera.fov) / this.canvas.clientHeight;
-    this.yaw = THREE.MathUtils.clamp(this.yaw + event.movementX * scale, -MAX_YAW, MAX_YAW);
-    this.pitch = THREE.MathUtils.clamp(
-      this.pitch + event.movementY * scale,
-      PITCH.min,
-      PITCH.max,
+  private async lock() {
+    try {
+      await this.canvas.requestPointerLock();
+    } catch {
+      // Refused, as embedded browsers do. The mouse still works without it.
+    }
+  }
+
+  private readonly onMouseUp = (event: MouseEvent) => {
+    if (event.button === 2) this.turning = false;
+  };
+
+  private readonly onMouseMove = (event: MouseEvent) => {
+    this.pointer.set(
+      (event.clientX / window.innerWidth) * 2 - 1,
+      (event.clientY / window.innerHeight) * 2 - 1,
     );
-  };
-
-  private readonly onUp = (event: PointerEvent) => {
-    if (event.pointerId !== this.pointerId) return;
-    this.pointerId = undefined;
-    if (this.held !== undefined) this.game.release();
-    this.held = undefined;
+    if (!this.playing) return;
+    if (this.turning && this.game.held_log() !== undefined) {
+      this.heldTurn
+        .premultiply(this.spin.setFromAxisAngle(UP, event.movementX * TURN_SPEED))
+        .premultiply(this.spin.setFromAxisAngle(RIGHT, event.movementY * TURN_SPEED))
+        .normalize();
+      return;
+    }
+    this.yaw -= event.movementX * LOOK_SPEED;
+    this.tilt(-event.movementY * LOOK_SPEED);
   };
 
   private readonly onWheel = (event: WheelEvent) => {
     event.preventDefault();
     this.holdDistance = THREE.MathUtils.clamp(
-      this.holdDistance - event.deltaY * 0.002,
+      this.holdDistance - event.deltaY * 0.001,
       HOLD_DISTANCE.min,
       HOLD_DISTANCE.max,
     );
+  };
+
+  private readonly onKeyDown = (event: KeyboardEvent) => {
+    if (!this.playing || event.ctrlKey || event.metaKey) return;
+    if (event.code === 'Escape') {
+      this.pause();
+    } else if (event.code in KEYS) {
+      event.preventDefault();
+      this.keys.add(event.code);
+    } else if (event.code === 'KeyR' && this.game.phase() === Phase.Collapsed) {
+      this.onRestart();
+    }
+  };
+
+  private readonly onLockChange = () => {
+    if (this.locked) this.lockedAt = performance.now();
+    else if (performance.now() - this.lockedAt > LOCK_GRACE_MS) this.pause();
+  };
+
+  private readonly pause = () => {
+    this.playing = false;
+    this.canvas.style.cursor = '';
+    // Their release may go elsewhere, which would leave them stuck.
+    this.keys.clear();
+    this.turning = false;
   };
 }

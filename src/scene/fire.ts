@@ -5,7 +5,6 @@ import {
   mix,
   mx_fractal_noise_float,
   smoothstep,
-  time,
   uniform,
   uv,
   vec3,
@@ -23,6 +22,8 @@ export class Fire extends THREE.Group {
   private readonly flames: THREE.Mesh[] = [];
   private readonly embers: THREE.InstancedMesh;
   private readonly ember = new THREE.Object3D();
+  /** Runs slower than real time while the tower is frozen. */
+  private readonly clock = uniform(0);
   private readonly coalHeat = uniform(1);
   private readonly sparks: THREE.InstancedMesh;
   private readonly sparkState = Array.from({ length: SPARKS }, () => ({
@@ -52,13 +53,13 @@ export class Fire extends THREE.Group {
 
     // A few overlapping flames, each with its own shape and rhythm.
     for (const [x, z, width, height, seed] of [
-      [0, 0, 1.0, 1.45, 0],
-      [-0.16, 0.1, 0.7, 1.0, 7.3],
-      [0.17, 0.08, 0.65, 0.9, 13.1],
+      [0, -0.12, 0.9, 1.3, 0],
+      [-0.24, 0.0, 0.55, 0.85, 7.3],
+      [0.24, 0.02, 0.5, 0.75, 13.1],
     ]) {
       const flame = new THREE.Mesh(
         new THREE.PlaneGeometry(width, height).translate(0, height / 2, 0),
-        createFlameMaterial(seed),
+        createFlameMaterial(seed, this.clock),
       );
       flame.position.set(x, 0.06, z);
       this.flames.push(flame);
@@ -76,14 +77,16 @@ export class Fire extends THREE.Group {
 
     const coals = new THREE.Mesh(
       new THREE.CircleGeometry(0.46, 24).rotateX(-Math.PI / 2),
-      createCoalMaterial(this.coalHeat),
+      createCoalMaterial(this.coalHeat, this.clock),
     );
     coals.position.y = 0.015;
     this.add(coals);
   }
 
   /** `level` is the sustained size of the fire, `flare` a brief burst on top. */
-  update(seconds: number, delta: number, level: number, flare: number, camera: THREE.Camera) {
+  update(delta: number, level: number, flare: number, camera: THREE.Camera) {
+    this.clock.value += delta;
+    const seconds = this.clock.value;
     const size = level + flare * 0.5;
     // Incommensurate sines read as flicker without strobing.
     const flicker =
@@ -164,7 +167,9 @@ export class Fire extends THREE.Group {
   }
 }
 
-function createFlameMaterial(seed: number) {
+type Float = THREE.Node<'float'>;
+
+function createFlameMaterial(seed: number, time: Float) {
   const material = new THREE.MeshBasicNodeMaterial({
     transparent: true,
     depthWrite: false,
@@ -181,12 +186,13 @@ function createFlameMaterial(seed: number) {
   const body = width.sub(across).add(noise.mul(0.22).mul(height.add(0.3)));
   const heat = smoothstep(0, 0.55, body);
   const hot = mix(color(0xff3a06), color(0xffc14a), smoothstep(0.25, 0.95, heat));
-  material.colorNode = hot.mul(heat.mul(1.5));
-  material.opacityNode = heat;
+  material.colorNode = hot.mul(heat);
+  // Thin enough to see the tower through.
+  material.opacityNode = heat.mul(0.5);
   return material;
 }
 
-function createCoalMaterial(heat: THREE.Node<'float'>) {
+function createCoalMaterial(heat: Float, time: Float) {
   const material = new THREE.MeshBasicNodeMaterial();
   const noise = mx_fractal_noise_float(vec3(uv().mul(9), time.mul(0.25)), 3);
   material.colorNode = mix(color(0x120604), color(0xff4a0c), smoothstep(-0.05, 0.5, noise)).mul(heat);

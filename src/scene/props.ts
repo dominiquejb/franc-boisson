@@ -15,8 +15,8 @@ export function createProps(data: Float32Array): THREE.Group {
   const stake = material(0x6b4a30);
   const charred = new THREE.MeshStandardMaterial({
     color: 0x0d0806,
-    emissive: 0xff3c08,
-    emissiveIntensity: 0.35,
+    emissive: 0xff5a14,
+    emissiveIntensity: 0.07,
     roughness: 1,
     flatShading: true,
   });

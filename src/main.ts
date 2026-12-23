@@ -3,15 +3,17 @@ import { pass } from 'three/tsl';
 import { bloom } from 'three/addons/tsl/display/BloomNode.js';
 import init, { Game } from './wasm/game';
 import { Controls } from './controls';
+import { Hud, Phase } from './hud';
 import { Fire } from './scene/fire';
 import { Logs } from './scene/logs';
 import { createProps } from './scene/props';
 import { createSky } from './scene/sky';
 import { createSurroundings } from './scene/surroundings';
 
-const SEED = 1;
-/** Eye position of someone sitting on the near bench. */
-const SEAT = new THREE.Vector3(0, 1.25, 2.5);
+/** How fast the fire moves while the tower is frozen. */
+const GRACE_SPEED = 0.2;
+
+const randomSeed = () => crypto.getRandomValues(new Uint32Array(1))[0];
 
 const message = document.querySelector<HTMLElement>('#message')!;
 
@@ -22,11 +24,10 @@ async function start() {
   renderer.shadowMap.enabled = true;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
 
-  const game = new Game(SEED);
+  const game = new Game(randomSeed());
   const scene = new THREE.Scene();
   scene.fog = new THREE.Fog(0x0c1630, 14, 60);
   const camera = new THREE.PerspectiveCamera(65, 1, 0.05, 200);
-  camera.position.copy(SEAT);
 
   const moonlight = new THREE.DirectionalLight(0x8fa8e0, 0.22);
   moonlight.position.set(-3, 5, -8);
@@ -41,6 +42,13 @@ async function start() {
     logs,
     fire,
   );
+
+  // A faint glow around the player, so a log held up against the fire is more
+  // than a silhouette.
+  const lantern = new THREE.PointLight(0xffd2a0, 3, 4, 1.5);
+  lantern.position.set(-0.35, 0.3, 0.1);
+  camera.add(lantern);
+  scene.add(camera);
 
   const pipeline = new THREE.RenderPipeline(renderer);
   const image = pass(scene, camera).getTextureNode();
@@ -59,18 +67,28 @@ async function start() {
   // Handy for poking at the simulation from the console.
   if (import.meta.env.DEV) Object.assign(window, { game });
 
-  const controls = new Controls(canvas, camera, game, logs);
+  const hud = new Hud(game);
+  const controls = new Controls(canvas, camera, game, logs, () => {
+    game.restart(randomSeed());
+    logs.rebuild();
+  });
   const timer = new THREE.Timer();
+  let fireSpeed = 1;
   await renderer.setAnimationLoop((now: number) => {
     timer.update(now);
-    controls.update();
-    game.advance(timer.getDelta());
-    const seconds = timer.getElapsed();
-    logs.update(seconds, camera);
-    fire.update(seconds, timer.getDelta(), game.fire_level(), game.fire_flare(), camera);
+    // A long stall shouldn't become a leap.
+    const delta = Math.min(timer.getDelta(), 0.1);
+    controls.update(delta);
+    // The game waits while the player is in a menu or another tab.
+    if (controls.active) game.advance(delta);
+
+    const targetSpeed = game.phase() === Phase.Grace ? GRACE_SPEED : 1;
+    fireSpeed = THREE.MathUtils.damp(fireSpeed, targetSpeed, 5, delta);
+    logs.update(timer.getElapsed(), camera);
+    fire.update(delta * fireSpeed, game.fire_level(), game.fire_flare(), camera);
+    hud.update(controls.active);
     pipeline.render();
   });
-  message.textContent = 'Feed the fire: drag a log to carry it · Scroll to move it closer or further · Drag elsewhere to look around';
 }
 
 start().catch((error: unknown) => {

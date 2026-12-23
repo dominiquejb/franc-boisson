@@ -53,8 +53,16 @@ export class Logs extends THREE.Group {
     }
   }
 
-  positionOf(log: number) {
-    return this.meshes[log].position;
+  poseOf(log: number): THREE.Object3D {
+    return this.meshes[log];
+  }
+
+  /** Picks up the new log shapes after the game restarts. */
+  rebuild() {
+    this.meshes.forEach((mesh, i) => {
+      mesh.geometry.dispose();
+      mesh.geometry = createGeometry(this.game, i);
+    });
   }
 
   update(seconds: number, camera: THREE.Camera) {

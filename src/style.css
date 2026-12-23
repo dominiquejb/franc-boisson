@@ -10,17 +10,54 @@ body {
   display: block;
   width: 100%;
   height: 100%;
-  touch-action: none;
+}
+
+#hud {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  text-align: center;
+  color: #f3d9b8;
+  font: 500 1rem/1.4 system-ui, sans-serif;
+  text-shadow: 0 1px 4px #000;
+}
+
+#turn {
+  margin: 1.25rem 0 0.5rem;
+  min-height: 1.4em;
+}
+
+#grace-track {
+  width: 12rem;
+  height: 4px;
+  margin: 0 auto;
+}
+
+#grace {
+  height: 100%;
+  border-radius: 2px;
+  background: #8fb4ff;
+  scale: 0 1;
+}
+
+#crosshair {
+  position: absolute;
+  inset: 50% auto auto 50%;
+  width: 5px;
+  height: 5px;
+  translate: -50% -50%;
+  border-radius: 50%;
+  background: #fff;
+  opacity: 0;
+}
+
+.active #crosshair {
+  opacity: 0.6;
 }
 
 #message {
-  position: fixed;
+  position: absolute;
   inset: auto 0 1.5rem;
   margin: 0;
   padding: 0 1rem;
-  text-align: center;
-  color: #f3d9b8;
-  font: 500 0.95rem/1.4 system-ui, sans-serif;
-  text-shadow: 0 1px 4px #000;
-  pointer-events: none;
 }

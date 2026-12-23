@@ -22,6 +22,18 @@ The pinned Rust version and wasm target install themselves on first build.
 | `npm test` | Runs the simulation tests |
 | `npm run build` | Optimised production build in `dist/` |
 
+## Controls
+
+| Input | Action |
+| --- | --- |
+| Click | Start playing, pick up a log, let go of it |
+| WASD or arrows | Walk |
+| Mouse | Look |
+| Hold right mouse | Turn the held log |
+| Scroll | Move the held log closer or further |
+| R | Rebuild after a collapse |
+| Esc | Pause |
+
 ## Layout
 
 - `crates/core`: the simulation (physics, log shapes, layout). No browser code.

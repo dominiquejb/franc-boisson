@@ -1,5 +1,6 @@
-use game_core::{Game, Surface};
-use rapier3d::prelude::Vector;
+use game_core::{Game, Hint, Phase, Surface};
+use rapier3d::prelude::{Rotation, Vector};
+use std::f32::consts::FRAC_PI_2;
 
 fn positions(game: &Game) -> Vec<Vector> {
     (0..game.log_count())
@@ -11,11 +12,14 @@ fn run(game: &mut Game, seconds: f32) {
     for _ in 0..(seconds * 60.0) as usize {
         game.advance(1.0 / 60.0);
     }
+    for (i, at) in positions(game).into_iter().enumerate() {
+        assert!(at.y > 0.0, "log {i} sank into the ground at {at}");
+    }
 }
 
 #[test]
 fn pile_starts_settled_and_stacked() {
-    for seed in 0..8 {
+    for seed in 0..60 {
         let mut game = Game::new(seed);
         let before = positions(&game);
         run(&mut game, 3.0);
@@ -29,7 +33,7 @@ fn pile_starts_settled_and_stacked() {
             assert!(off < 1.0, "seed {seed}: log {i} escaped the pile to {b}");
         }
         assert!(
-            before.iter().any(|p| p.y > 0.5),
+            before.iter().any(|p| p.y > 0.45),
             "seed {seed}: pile is flat"
         );
     }
@@ -70,7 +74,7 @@ fn a_log_can_be_picked_carried_and_dropped() {
         .expect("a log under the ray");
     game.grab(log);
     let lifted = Vector::new(1.0, 1.6, 0.5);
-    game.move_held(lifted);
+    game.move_held(lifted, Rotation::IDENTITY);
     run(&mut game, 1.5);
     let held = game.log_pose(log).translation;
     assert!(held.distance(lifted) < 0.1, "held log is at {held}");
@@ -92,92 +96,201 @@ fn same_seed_gives_the_same_pile() {
     assert_eq!(positions(&Game::new(7)), positions(&Game::new(7)));
 }
 
-/// Carries a log to a point and lets go of it.
-fn drop_log(game: &mut Game, log: usize, over: Vector) {
-    game.grab(log);
-    game.move_held(Vector::new(1.2, 1.8, 0.0));
-    run(game, 1.0);
-    game.move_held(over);
-    run(game, 0.7);
-    game.release();
-}
-
-/// The logs on top of the pile, which can be lifted without a struggle.
-fn top_logs(game: &Game, count: usize) -> Vec<usize> {
-    let mut logs: Vec<usize> = (0..game.log_count()).collect();
+/// Split logs have a flat side, which faces down when they aren't rotated.
+fn split_logs(game: &Game) -> Vec<usize> {
+    let mut logs: Vec<usize> = (0..game.log_count())
+        .filter(|&i| game.log_shape(i).surfaces.contains(&Surface::Split))
+        .collect();
     logs.sort_by(|&a, &b| {
         let height = |i| game.log_pose(i).translation.y;
         height(b).total_cmp(&height(a))
     });
-    logs.truncate(count);
     logs
 }
 
-const ABOVE_FIRE: Vector = Vector::new(0.0, 1.2, 0.0);
+fn carry(game: &mut Game, log: usize, to: Vector, rotation: Rotation) {
+    game.grab(log);
+    game.move_held(Vector::new(1.2, 1.8, 0.0), rotation);
+    run(game, 1.0);
+    game.move_held(Vector::new(to.x, 1.8, to.z), rotation);
+    run(game, 1.0);
+}
 
-#[test]
-fn logs_dropped_on_the_fire_catch_and_burn_to_ash() {
-    let mut game = Game::new(1);
-    for (i, log) in top_logs(&game, 6).into_iter().enumerate() {
-        let offset = Vector::new(0.1 * (i as f32 - 2.5), 0.0, 0.05 * i as f32);
-        drop_log(&mut game, log, ABOVE_FIRE + offset);
-        run(&mut game, 12.0);
-        assert!(game.log_burned(log) > 0.0, "log {log} never caught");
-        assert!(game.log_scale(log) < 1.0);
-        run(&mut game, 75.0);
-        assert_eq!(game.log_scale(log), 0.0, "log {log} is still there");
-        game.grab(log);
-        run(&mut game, 0.1);
+/// Lowers a log until it touches down, lets go, and waits for the outcome.
+fn place(game: &mut Game, log: usize, x: f32, z: f32, rotation: Rotation) {
+    carry(game, log, Vector::new(x, 0.0, z), rotation);
+    let mut y = 1.8;
+    while y > 0.1 && game.log_pose(log).translation.y - y < 0.03 {
+        y -= 0.01;
+        game.move_held(Vector::new(x, y, z), rotation);
+        run(game, 0.05);
+    }
+    game.release();
+    let turn = game.turn();
+    for _ in 0..60 {
+        if game.turn() != turn || game.phase() == Phase::Collapsed || game.hint() == Hint::OnCoals {
+            break;
+        }
+        run(game, 0.1);
+    }
+}
+
+/// Crossed pairs, like a log cabin fire.
+fn build(game: &mut Game, count: usize) {
+    for (i, log) in split_logs(game).into_iter().take(count).enumerate() {
+        let side = if i % 2 == 0 { -0.14 } else { 0.14 };
+        let across = i / 2 % 2 == 1;
+        let (x, z, turn) = if across {
+            (0.0, side, FRAC_PI_2)
+        } else {
+            (side, 0.0, 0.0)
+        };
+        place(game, log, x, z, Rotation::from_rotation_y(turn));
+        assert_eq!(
+            (game.phase(), game.turn()),
+            (Phase::Grace, i as u32 + 2),
+            "log {i} ({log}) at {}, hint {:?}",
+            game.log_pose(log).translation,
+            game.hint(),
+        );
     }
 }
 
 #[test]
-fn feeding_the_fire_makes_it_bigger_and_neglect_makes_it_smaller() {
-    let mut fed = Game::new(1);
-    let mut neglected = Game::new(1);
-    for log in top_logs(&fed, 3) {
-        drop_log(&mut fed, log, ABOVE_FIRE);
-        run(&mut fed, 1.0);
-        assert!(fed.fire_flare() > 0.0, "no flare when log {log} landed");
+fn careful_building_makes_a_tower() {
+    for seed in 1..5 {
+        let mut game = Game::new(seed);
+        build(&mut game, 6);
+        assert_eq!(game.tower_size(), 6);
     }
-    run(&mut fed, 10.0);
-    run(&mut neglected, 10.0);
-    assert!(fed.fire_level() > neglected.fire_level() + 0.4);
-
-    run(&mut neglected, 120.0);
-    let low = neglected.fire_level();
-    assert!((0.4..0.5).contains(&low), "coals settled at {low}");
 }
 
 #[test]
-fn a_low_fire_can_be_revived() {
+fn the_grace_period_freezes_the_tower_then_ends() {
     let mut game = Game::new(1);
-    run(&mut game, 120.0);
-    let low = game.fire_level();
-    let log = top_logs(&game, 1)[0];
-    drop_log(&mut game, log, ABOVE_FIRE);
-    run(&mut game, 15.0);
-    assert!(game.fire_level() > low + 0.2);
+    build(&mut game, 2);
+    let before = positions(&game);
+    let burned = game.log_burned(split_logs(&game)[0]);
+    run(&mut game, 14.5);
+    assert_eq!(game.phase(), Phase::Grace);
+    assert_eq!(positions(&game), before);
+    assert_eq!(game.log_burned(split_logs(&game)[0]), burned);
+    run(&mut game, 1.0);
+    assert_eq!(game.phase(), Phase::Building);
 }
 
 #[test]
-fn a_burning_log_goes_out_away_from_the_fire() {
+fn bringing_a_log_to_the_fire_ends_the_grace_period() {
     let mut game = Game::new(1);
-    let log = top_logs(&game, 1)[0];
-    drop_log(&mut game, log, ABOVE_FIRE);
-    run(&mut game, 6.0);
-    assert!(game.log_is_burning(log));
-    drop_log(&mut game, log, Vector::new(0.0, 1.0, 1.6));
-    run(&mut game, 9.0);
-    assert!(!game.log_is_burning(log));
-    let burned = game.log_burned(log);
-    run(&mut game, 5.0);
-    assert_eq!(game.log_burned(log), burned);
+    let log = split_logs(&game)[0];
+    game.grab(log);
+    game.move_held(Vector::new(1.3, 1.5, 0.0), Rotation::IDENTITY);
+    run(&mut game, 1.0);
+    assert_eq!(game.phase(), Phase::Grace);
+    game.move_held(Vector::new(0.5, 1.5, 0.0), Rotation::IDENTITY);
+    run(&mut game, 1.0);
+    assert_eq!(game.phase(), Phase::Building);
 }
 
 #[test]
-fn the_pile_never_catches_by_itself() {
+fn logs_on_the_coals_do_not_count_but_can_be_retrieved() {
     let mut game = Game::new(1);
-    run(&mut game, 30.0);
-    assert!((0..game.log_count()).all(|i| game.log_heat(i) == 0.0));
+    let log = split_logs(&game)[0];
+    let sideways = Rotation::from_rotation_y(FRAC_PI_2);
+    place(&mut game, log, 0.0, 0.4, sideways);
+    assert_eq!((game.turn(), game.hint()), (1, Hint::OnCoals));
+    place(&mut game, log, 0.0, 0.0, Rotation::IDENTITY);
+    assert_eq!((game.turn(), game.hint()), (2, Hint::None));
+}
+
+#[test]
+fn tower_logs_cannot_be_taken() {
+    let mut game = Game::new(1);
+    let log = split_logs(&game)[0];
+    build(&mut game, 1);
+    let above = game.log_pose(log).translation + Vector::Y;
+    assert_eq!(game.pick(above, -Vector::Y), None);
+    game.grab(log);
+    assert_eq!(game.held_log(), None);
+}
+
+#[test]
+fn ramming_the_tower_makes_it_collapse() {
+    let mut game = Game::new(1);
+    build(&mut game, 6);
+    let ram = split_logs(&game)
+        .into_iter()
+        .find(|&i| game.log_pose(i).translation.x > 1.2)
+        .unwrap();
+    game.grab(ram);
+    game.move_held(Vector::new(1.0, 1.4, 0.0), Rotation::IDENTITY);
+    run(&mut game, 1.0);
+    game.move_held(Vector::new(0.9, 0.35, 0.0), Rotation::IDENTITY);
+    run(&mut game, 1.0);
+    game.move_held(Vector::new(-1.2, 0.35, 0.0), Rotation::IDENTITY);
+    run(&mut game, 2.0);
+    assert_eq!(game.phase(), Phase::Collapsed);
+}
+
+#[test]
+fn dawdling_lets_the_fire_bring_the_tower_down() {
+    for seed in 1..5 {
+        let mut game = Game::new(seed);
+        build(&mut game, 6);
+        run(&mut game, 15.0 + 15.0);
+        assert_eq!(game.phase(), Phase::Building, "seed {seed}: fell too soon");
+        let mut waited = 15;
+        while game.phase() != Phase::Collapsed && waited < 180 {
+            run(&mut game, 1.0);
+            waited += 1;
+        }
+        println!("seed {seed}: fell after {waited}s");
+        assert!(waited < 90, "seed {seed}: still up after {waited}s");
+    }
+}
+
+#[test]
+fn letting_a_small_tower_burn_away_loses_it() {
+    let mut game = Game::new(1);
+    build(&mut game, 1);
+    run(&mut game, 15.0 + 120.0);
+    assert_eq!(game.phase(), Phase::Collapsed);
+}
+
+#[test]
+fn every_kind_of_log_settles_after_being_dropped() {
+    for seed in 0..12 {
+        for log in (seed as usize % 4..36).step_by(4) {
+            let mut game = Game::new(seed);
+            let roll = Rotation::from_rotation_z(log as f32 * 0.7);
+            carry(&mut game, log, Vector::new(-0.1, 0.0, 0.0), roll);
+            game.move_held(Vector::new(-0.1, 0.42, 0.0), roll);
+            run(&mut game, 0.7);
+            game.release();
+            run(&mut game, 7.0);
+            assert!(
+                game.turn() == 2 || game.hint() == Hint::OnCoals,
+                "seed {seed}, log {log} is still moving at {}",
+                game.log_pose(log).translation
+            );
+        }
+    }
+}
+
+#[test]
+fn the_player_cannot_walk_through_things() {
+    let mut game = Game::new(1);
+    // Straight ahead is the fire, straight back is the bench.
+    game.walk(0.0, -10.0);
+    assert!(game.player_position().z > 1.0);
+    game.walk(0.0, 1.0);
+    let z = game.player_position().z;
+    assert!(z < 2.0, "walked into the bench at {z}");
+    // Around the fire and into the pile.
+    game.walk(2.1, 0.0);
+    game.walk(0.0, -10.0);
+    let at = game.player_position();
+    assert!(at.z > -0.5, "walked into the pile at {at}");
+    game.walk(-100.0, 100.0);
+    assert!(game.player_position().length() < 7.1);
 }

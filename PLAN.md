@@ -54,10 +54,11 @@ Open: the actual amounts, and how a match ends.
 - The grace period lasts 15 seconds, and ends early if a log is brought to the
   fire. The tower is fully frozen during it.
 - A turn is done when the new log has come to rest on the base or the tower.
-  Logs lying on the coals don't count. They can be picked up again.
+  Logs lying on the coals don't count. They can be picked up again. If nothing
+  has fallen five seconds after letting go, the placement stands.
 - Logs already in the tower can't be picked up.
 - The tower has collapsed if any of its logs leaves the fire pit or drops
-  by more than 25 cm during a turn.
+  by more than 25 cm during a turn, or if it all burns away.
 - The longer a turn goes on, the faster the tower burns.
 
 ## Technology (Decided)
@@ -134,3 +135,5 @@ A system that tempts players to keep drinking, as a double-edged sword.
 - [ ] Sound: fire, wood knocks, collapse.
 - [ ] Carried burning logs should light their surroundings.
 - [ ] Decide what happens when the pile runs out.
+- [ ] Decide whether building outwards or low on the base is too safe, and if
+      height should be rewarded.

@@ -3,29 +3,40 @@
 mod fire;
 mod layout;
 mod log_shape;
+mod player;
 mod rng;
+mod turns;
 
 use fire::{Burn, Fire};
 pub use layout::{Prop, PropKind};
 pub use log_shape::{LogShape, Surface};
+use player::Player;
 use rapier3d::prelude::*;
 use rng::Rng;
+use turns::Turns;
+pub use turns::{Hint, Phase};
 
 pub const TIMESTEP: f32 = 1.0 / 60.0;
 /// Longest frame we try to catch up on, so a stalled tab doesn't spiral.
 const MAX_FRAME: f32 = 0.1;
-const REACH: f32 = 8.0;
+/// How far away a log can be picked up.
+const REACH: f32 = 2.8;
 
 const PILE_ROWS: usize = 6;
 const PILE_COLUMNS: usize = 6;
-const SETTLE_STEPS: usize = 300;
+/// New piles run until nothing moves this far in a second, or time runs out.
+const SETTLED_DISTANCE: f32 = 0.001;
+const MAX_SETTLE_SECONDS: usize = 30;
 
 /// How quickly a held log closes the distance to the pointer, per second.
 const HOLD_STIFFNESS: f32 = 14.0;
-const HOLD_MAX_SPEED: f32 = 7.0;
+const HOLD_MAX_SPEED: f32 = 5.0;
+const HOLD_MAX_SPIN: f32 = 9.0;
+/// Held logs only heat up below this height, so one can be lined up above.
+const FLAME_HEIGHT: f32 = 0.9;
 
 /// How long a typical log burns. Bigger ones last longer.
-const BURN_SECONDS: f32 = 45.0;
+const BURN_SECONDS: f32 = 180.0;
 const TYPICAL_LOG_MASS: f32 = 3.0;
 /// Colliders follow a shrinking log in steps, as rebuilding one isn't free.
 const COLLIDER_SCALE_STEP: f32 = 0.05;
@@ -38,11 +49,18 @@ struct Log {
     burn: Burn,
     burn_seconds: f32,
     collider_scale: f32,
+    /// Part of the tower, as opposed to the pile or this turn's log.
+    in_tower: bool,
+    /// Height when the current turn began.
+    turn_height: f32,
+    /// Where the log was when it last moved noticeably.
+    resting: Pose,
 }
 
 struct Held {
     log: usize,
     target: Vector,
+    rotation: Rotation,
 }
 
 pub struct Game {
@@ -51,6 +69,11 @@ pub struct Game {
     logs: Vec<Log>,
     held: Option<Held>,
     fire: Fire,
+    turns: Turns,
+    player: Player,
+    obstacles: Vec<layout::Obstacle>,
+    ground: ColliderHandle,
+    base: Vec<ColliderHandle>,
     accumulator: f32,
 }
 
@@ -59,16 +82,23 @@ impl Game {
         let mut rng = Rng::new(seed);
         let mut world = PhysicsWorld::default();
         world.integration_parameters.dt = TIMESTEP;
+        // Reusing slightly stale contacts is faster, but keeps round logs
+        // rocking in place forever, so a turn might never end.
+        world.integration_parameters.contact_recycling = false;
 
-        world.insert_collider(
+        let ground = world.insert_collider(
             ColliderBuilder::cuboid(50.0, 0.5, 50.0)
                 .translation(Vector::new(0.0, -0.5, 0.0))
                 .friction(0.9),
             None,
         );
         let props = layout::props(&mut rng);
+        let mut base = Vec::new();
         for prop in &props {
-            world.insert_collider(prop.collider(), None);
+            let collider = world.insert_collider(prop.collider(), None);
+            if prop.kind == PropKind::BurningLog {
+                base.push(collider);
+            }
         }
 
         let mut logs = Vec::new();
@@ -101,6 +131,9 @@ impl Game {
                     burn: Burn::default(),
                     burn_seconds: 0.0,
                     collider_scale: 1.0,
+                    in_tower: false,
+                    turn_height: 0.0,
+                    resting: pose,
                 });
             }
         }
@@ -111,16 +144,41 @@ impl Game {
             logs,
             held: None,
             fire: Fire::new(),
+            turns: Turns::new(),
+            player: Player::new(),
+            obstacles: layout::obstacles(),
+            ground,
+            base,
             accumulator: 0.0,
         };
-        for _ in 0..SETTLE_STEPS {
-            game.step_physics();
-        }
+        game.settle_pile();
         for log in &mut game.logs {
             let mass = game.world.bodies[log.body].mass();
             log.burn_seconds = BURN_SECONDS * (mass / TYPICAL_LOG_MASS).clamp(0.6, 1.6);
         }
         game
+    }
+
+    fn settle_pile(&mut self) {
+        for _ in 0..MAX_SETTLE_SECONDS {
+            let before: Vec<Vector> = self.log_positions().collect();
+            for _ in 0..60 {
+                self.step_physics();
+            }
+            if self
+                .log_positions()
+                .zip(before)
+                .all(|(now, then)| now.distance(then) < SETTLED_DISTANCE)
+            {
+                return;
+            }
+        }
+    }
+
+    fn log_positions(&self) -> impl Iterator<Item = Vector> {
+        self.logs
+            .iter()
+            .filter_map(|log| Some(self.world.bodies.get(log.body)?.translation()))
     }
 
     pub fn props(&self) -> &[Prop] {
@@ -142,6 +200,7 @@ impl Game {
             self.accumulator -= TIMESTEP;
             self.step_physics();
             self.step_fire();
+            self.step_turn();
         }
     }
 
@@ -188,35 +247,60 @@ impl Game {
         self.fire.flare
     }
 
-    /// The first log hit by a ray, unless something else is in the way.
+    /// The log a ray hits first, if it is within reach and may be taken.
+    /// Logs already in the tower have to stay there.
     pub fn pick(&self, origin: Vector, direction: Vector) -> Option<usize> {
         let ray = Ray::new(origin, direction.normalize_or_zero());
         let (collider, _) = self
             .world
             .cast_ray(&ray, REACH, true, QueryFilter::default())?;
         let body = self.world.colliders[collider].parent()?;
-        self.logs.iter().position(|log| log.body == body)
+        self.logs
+            .iter()
+            .position(|log| log.body == body && !log.in_tower)
     }
 
     pub fn grab(&mut self, log: usize) {
+        if self.logs[log].in_tower {
+            return;
+        }
         if let Some(body) = self.world.bodies.get(self.logs[log].body) {
-            let target = body.translation();
-            self.held = Some(Held { log, target });
+            self.held = Some(Held {
+                log,
+                target: body.translation(),
+                rotation: *body.rotation(),
+            });
         }
     }
 
-    /// Moves the point the held log is pulled towards.
-    pub fn move_held(&mut self, target: Vector) {
+    pub fn held_log(&self) -> Option<usize> {
+        self.held.as_ref().map(|held| held.log)
+    }
+
+    /// Sets where the held log is pulled to, and which way round.
+    pub fn move_held(&mut self, target: Vector, rotation: Rotation) {
         if let Some(held) = &mut self.held
             && target.is_finite()
+            && rotation.is_finite()
         {
             held.target = Vector::new(target.x, target.y.max(0.1), target.z);
+            held.rotation = rotation.normalize();
         }
     }
 
     /// Lets go. The log keeps its velocity, so a flick throws it.
     pub fn release(&mut self) {
         self.held = None;
+    }
+
+    /// Moves the player by a horizontal offset.
+    pub fn walk(&mut self, x: f32, z: f32) {
+        self.player.walk(x, z, &self.obstacles);
+    }
+
+    /// Where the player's feet are.
+    pub fn player_position(&self) -> Vector {
+        self.player.position
     }
 
     fn step_physics(&mut self) {
@@ -231,28 +315,36 @@ impl Game {
             let body = &mut self.world.bodies[self.logs[held.log].body];
             let pull = (held.target - body.translation()) * HOLD_STIFFNESS;
             body.set_linvel(pull.clamp_length_max(HOLD_MAX_SPEED), true);
-            body.set_angvel(body.angvel() * 0.85, true);
+            let mut turn = held.rotation * body.rotation().inverse();
+            if turn.w < 0.0 {
+                turn = -turn;
+            }
+            let spin = turn.to_scaled_axis() * HOLD_STIFFNESS;
+            body.set_angvel(spin.clamp_length_max(HOLD_MAX_SPIN), true);
         }
         self.world.step();
     }
     fn step_fire(&mut self) {
+        let burn_speed = self.turns.burn_speed();
+        let held = self.held_log();
         let mut burning_in_pit = 0;
         for (i, log) in self.logs.iter_mut().enumerate() {
             let Some(body) = self.world.bodies.get(log.body) else {
                 continue;
             };
-            let in_pit = fire::in_pit(body.translation());
-            log.burn
-                .step(in_pit, log.burn_seconds, &mut self.fire, TIMESTEP);
+            let position = body.translation();
+            let in_fire = fire::in_pit(position) && (held != Some(i) || position.y < FLAME_HEIGHT);
+            let burn_rate = burn_speed / log.burn_seconds;
+            log.burn.step(in_fire, burn_rate, &mut self.fire, TIMESTEP);
 
             if log.burn.is_ash() {
                 self.world.remove_body(log.body);
-                if self.held.as_ref().is_some_and(|held| held.log == i) {
+                if held == Some(i) {
                     self.held = None;
                 }
                 continue;
             }
-            burning_in_pit += usize::from(log.burn.burning && in_pit);
+            burning_in_pit += usize::from(log.burn.burning && in_fire);
 
             let scale = log.burn.scale().max(MIN_COLLIDER_SCALE);
             if log.collider_scale - scale >= COLLIDER_SCALE_STEP {

@@ -1,5 +1,5 @@
 import * as THREE from 'three/webgpu';
-import { positionLocal, sin, texture, time, vec3 } from 'three/tsl';
+import { cos, float, positionGeometry, sin, texture, time, vec3 } from 'three/tsl';
 
 const POLE_HEIGHT = 4.7;
 const FLAG = { width: 1.8, height: 1.2 };
@@ -13,7 +13,10 @@ export function createFlagpole(): THREE.Group {
   ball.position.y = POLE_HEIGHT + 0.06;
   const flag = createFlag();
   flag.position.y = POLE_HEIGHT - FLAG.height / 2 - 0.12;
-  return new THREE.Group().add(pole, ball, flag);
+  const flagpole = new THREE.Group().add(pole, ball, flag);
+  // Nobody has straightened it in years.
+  flagpole.rotation.set(0.02, 0, 0.03);
+  return flagpole;
 }
 
 function createFlag() {
@@ -22,15 +25,43 @@ function createFlag() {
     side: THREE.DoubleSide,
     flatShading: true,
   });
+  const { position, shade } = hangInBreeze();
+  material.positionNode = position;
   // Darkened so the white only just shows against the night.
-  material.colorNode = cloth.rgb.mul(0.4);
-  // Ripples run out from the pole and grow towards the loose end.
-  const out = positionLocal.x.negate();
-  const ripple = sin(out.mul(3.2).sub(time.mul(2.6)).add(positionLocal.y.mul(0.7)));
-  material.positionNode = positionLocal.add(vec3(0, out.mul(out).mul(-0.02), ripple.mul(out).mul(0.07)));
+  material.colorNode = cloth.rgb.mul(0.4).mul(shade);
 
-  const geometry = new THREE.PlaneGeometry(FLAG.width, FLAG.height, 12, 3);
-  return new THREE.Mesh(geometry.translate(-FLAG.width / 2, 0, 0), material);
+  const geometry = new THREE.PlaneGeometry(FLAG.width, FLAG.height, 18, 6);
+  const flag = new THREE.Mesh(geometry.translate(-FLAG.width / 2, 0, 0), material);
+  // The shader moves the cloth outside the bounds of the flat shape.
+  flag.frustumCulled = false;
+  return flag;
+}
+
+/** Bends the flat cloth so it sags from the pole in a light, uneven breeze. */
+function hangInBreeze() {
+  const { x, y } = positionGeometry;
+  const out = x.negate().div(FLAG.width);
+  const low = float(0.5).sub(y.div(FLAG.height));
+  // Two slow waves, so that the gusts don't look regular.
+  const lull = sin(time.mul(0.45)).mul(0.07).add(sin(time.mul(1.07)).mul(0.04));
+  // Folds lean diagonally and deepen away from the pole.
+  const loose = out.pow(0.7);
+  const phase = out.mul(9).add(low.mul(1.8)).sub(time.mul(1.6));
+  const fold = sin(phase).mul(loose);
+  const flutter = sin(out.mul(17).sub(low.mul(3)).sub(time.mul(2.9))).mul(loose);
+
+  // The cloth falls quickly at first, then levels out. Its lower part hangs
+  // back towards the pole.
+  const reach = out.mul(low.mul(-0.16).add(0.84).sub(lull.mul(0.5)));
+  const drop = out.mul(float(1.5).sub(out.mul(0.5))).mul(lull.add(0.33));
+  const position = vec3(
+    reach.mul(-FLAG.width).add(fold.mul(0.05)),
+    y.sub(drop.mul(FLAG.width)).add(fold.mul(0.055)).add(flutter.mul(0.015)),
+    fold.mul(0.14).add(flutter.mul(0.03)),
+  );
+  // The scene's lights are too weak here to bring out the folds.
+  const shade = cos(phase).mul(loose).mul(0.45).add(1);
+  return { position, shade };
 }
 
 /** White cross on blue with an upright fleur-de-lis in each corner. */

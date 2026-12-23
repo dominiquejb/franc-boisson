@@ -7,7 +7,8 @@ Status key: **Decided**, **Leaning** (current preference, not committed), **Open
 
 ## Setting (Decided)
 
-Outside in the woods at night, at a cabin with friends, around a campfire.
+Outside in the woods at night, at a cabin with friends, around a campfire, deep
+in the Québec countryside.
 
 - The fire is the main light source. It clearly lights the area around it.
 - The surrounding tree line is readable as a silhouette, but too dark to show
@@ -129,10 +130,54 @@ A system that tempts players to keep drinking, as a double-edged sword.
     which can destabilise the tower.
   - A buff that slows the physics for longer on your own turn.
 
+**Beers.** All of them are tallboy cans, and all are famous Québec beers.
+
+- Each beer gives its own unique powers.
+- The higher the alcohol content, the stronger the powers.
+- Beers have rarity tiers. Messorem and Auval are rare, **legendary**-tier beers.
+- Others so far: La Fin du Monde, Labatt 50, an IPA du Nord-Est.
+- Real brand names are fine for a private, non-commercial game among friends. If
+  trademarks ever become an issue, switch to parody names.
+
+**The wizard staff.** Every finished tallboy is duct-taped to the previous ones,
+forming your staff.
+
+- You get a beer's power by finishing it, so the staff shows how many you have.
+- The longer the staff, the higher your level and the more powerful you are.
+
+### Soundscape
+
+- Forest ambience for deep countryside Québec: owls, coyotes, crickets, etc.
+- Now and then, a tuned car doing spirited pulls on the backroads somewhere. It
+  should sound far away and echoey.
+- Sources: Dominique will provide the tuned car sounds. For nature, look for
+  authentic recordings in open sound banks, and note each file's licence and
+  credit in the repo.
+
+### Forest
+
+- Trees should be species indigenous to Québec.
+- One unique birch has "Beau bouleau" carved into it with a knife. The Opinel
+  penknife is still stuck in the trunk beside the writing.
+
+### Québec references
+
+- The cabin flies a Québec flag.
+- There is a road nearby, with a somewhat visible road sign bearing a classic,
+  punny village name in the style of "Saint-Something-de-Something". Starting
+  with **Saint-Franc-de-Boisson**.
+
 ### To do
 
 - [ ] Points system (rules above).
-- [ ] Sound: fire, wood knocks, collapse.
+- [ ] Game sounds: fire, wood knocks, collapse.
+- [ ] Ambient soundscape: find openly licensed nature recordings.
+- [ ] Tuned car sounds (waiting on files from Dominique).
+- [ ] Québec tree species, and the "Beau bouleau" birch with the Opinel.
+- [ ] Québec flag on the cabin.
+- [ ] Road and Saint-Franc-de-Boisson sign.
+- [ ] Beer list: powers, alcohol content and rarity for each.
+- [ ] Wizard staff.
 - [ ] Carried burning logs should light their surroundings.
 - [ ] Decide what happens when the pile runs out.
 - [ ] Decide whether building outwards or low on the base is too safe, and if

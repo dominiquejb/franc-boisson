@@ -21,24 +21,44 @@ Main play area:
 3. A big pile of firewood. Players pick logs from it, and each log has its own
    unique shape.
 
-## Gameplay (Open)
+## Gameplay (Decided)
 
-Physics-based and centred on taking logs from the pile and doing something with
-them at the fire. The goal, rules and failure states are not designed yet. We
-will find them by iterating on the single-player prototype.
+An alcohol-fuelled **reverse Jenga**. Players take turns adding a log to a tower
+built on the campfire. Whoever makes it collapse loses points.
 
-In the prototype so far (all numbers are first guesses, in `crates/core/src/fire.rs`
-and `lib.rs`):
+Core loop, and the heart of the game:
 
-- A log in the fire catches after a few seconds, burns for roughly 30 to 70
-  seconds depending on its size, shrinks, and crumbles to ash.
-- Each burning log makes the fire bigger, up to a limit. Landing and catching
-  both cause a brief flare with sparks.
-- Unfed, the fire sinks to glowing coals within about 90 seconds. It never goes
-  out completely, so it can always be revived.
-- A burning log can be carried like a torch. Away from the fire it goes out
-  after about 8 seconds.
-- The pile is finite: 36 logs, with no way to get more yet.
+- It is physics-based. Picking the right log matters a lot, and so does how well
+  it is placed. Logs are all different shapes for this reason.
+- It is **first person**. Players walk around with WASD and look at logs up
+  close to find the right shape.
+- A turn opens with a short **grace period** in which the tower's physics is
+  stopped or slowed, giving a chance to choose a log.
+- Dawdling is punished. Once the grace period ends the fire burns the tower, so
+  logs change shape and it will eventually shift by itself.
+
+### Points (Decided, not built)
+
+When a player makes the tower collapse:
+
+- That player loses points.
+- The player who went just before them gains some points, the one before that a
+  bit less, and so on back through the turn order.
+- The last of the other players in that order gains zero.
+
+Open: the actual amounts, and how a match ends.
+
+### Prototype rules (first guesses, to be tuned)
+
+- The tower stands on two charred base logs that never burn.
+- The grace period lasts 15 seconds, and ends early if a log is brought to the
+  fire. The tower is fully frozen during it.
+- A turn is done when the new log has come to rest on the base or the tower.
+  Logs lying on the coals don't count. They can be picked up again.
+- Logs already in the tower can't be picked up.
+- The tower has collapsed if any of its logs leaves the fire pit or drops
+  by more than 25 cm during a turn.
+- The longer a turn goes on, the faster the tower burns.
 
 ## Technology (Decided)
 
@@ -86,7 +106,31 @@ Not being built now. The notes below are a starting point, not a decision.
 
 1. **Hello world** (done): the campfire scene in the browser, with a pile of
    physics-driven logs that can be picked up and dropped.
-2. **Feel** (in progress): fire reacting to logs (done), better log handling,
-   sound.
-3. **Game**: find the goal and rules through iteration.
-4. **Multiplayer**: revisit the section above and decide.
+2. **Living fire** (done): logs catch, feed the flames, shrink and turn to ash.
+3. **Tower building** (in progress): first-person movement, turns, grace period
+   and collapse, played alone.
+4. **Feel**: tuning, log handling, sound.
+5. **Multiplayer**: revisit the section above and decide, then add points.
+6. **Drinking**: see the ideas below.
+
+## Ideas for later
+
+Not being built yet.
+
+### Drinking
+
+A system that tempts players to keep drinking, as a double-edged sword.
+
+- **Cost**: the drunker you are, the hazier your vision and the more your
+  controls shake and sway.
+- **Reward**: drinking grants roguelike powers. For example:
+  - A passive chance for other players' logs to throw more powerful sparks,
+    which can destabilise the tower.
+  - A buff that slows the physics for longer on your own turn.
+
+### To do
+
+- [ ] Points system (rules above).
+- [ ] Sound: fire, wood knocks, collapse.
+- [ ] Carried burning logs should light their surroundings.
+- [ ] Decide what happens when the pile runs out.

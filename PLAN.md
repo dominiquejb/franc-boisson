@@ -197,6 +197,24 @@ Options, to be decided:
   punny village name in the style of "Saint-Something-de-Something". Starting
   with **Saint-Franc-de-Boisson**.
 
+### Car models
+
+Replace the placeholder cars with better ones: more detailed than now, but much
+simpler than a realistic model.
+
+- **First car**: a BMW M4 (F82), starting from
+  [this Sketchfab model](https://sketchfab.com/3d-models/bmw-m4-f82-d5ef4f7ef9de458fb2e0c8acf84d0231)
+  by user `890244234`. It has about 154,000 triangles, 46 materials and one texture.
+- **Licence**: listed as [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)
+  (checked December 2026). Credit the author, link the model and the licence, and
+  say that we modified it. Before using it, check that it looks like the uploader's
+  own work and not a model taken from a commercial game.
+- **Method**: build a clean low-poly body over it in Blender, instead of reducing it
+  automatically. Aim for 2,000 to 5,000 triangles, flat colours, dark windows and no
+  interior.
+- **Export**: `.glb`, with the wheels as separate objects.
+- Finish this one and check it in the game before starting the others.
+
 ### Characters
 
 A potential art style, not decided yet.
@@ -237,7 +255,8 @@ In multiplayer, everyone should get the same event at the same time, so that
 - [ ] Radio near the benches: pick a music source (options above), then model it.
 - [ ] Québec tree species, and the "Beau bouleau" birch with the Opinel.
 - [x] Québec flag, on an angled pole on the dark side of the cabin.
-- [ ] More detailed models for the cars parked in the driveway.
+- [ ] More detailed models for the cars parked in the driveway, starting with the
+      BMW M4.
 - [ ] Road and Saint-Franc-de-Boisson sign. The driveway already leads off into
       the woods behind the cabin, so the road could meet it there.
 - [ ] Player characters: settle the art style, then voice-driven mouths.

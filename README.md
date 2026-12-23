@@ -10,8 +10,9 @@ An alcohol-fuelled game of reverse Jenga, played with friends around a campfire
 deep in the Québec countryside. In the browser, with real physics.
 
 ![A campfire at night with a small tower of logs burning in it, surrounded by
-wooden benches. A woodpile stands to the right, and a cabin with lit windows sits
-in front of a dark tree line under a crescent moon.](docs/screenshot.jpg)
+wooden benches. A woodpile stands to the right. Behind, a cabin with lit windows
+and a Québec flag on its wall sits next to three parked cars, in front of a dark
+tree line under a crescent moon.](docs/screenshot.jpg)
 
 *The current prototype. Everything you see is a placeholder.*
 

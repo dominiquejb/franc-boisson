@@ -1,0 +1,26 @@
+{
+  "name": "franc-boisson",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "npm run wasm:dev && vite",
+    "build": "npm run wasm && tsc && vite build",
+    "preview": "vite preview",
+    "test": "cargo test --workspace",
+    "wasm": "wasm-pack build crates/wasm --release --target web --out-dir ../../src/wasm --out-name game --no-pack",
+    "wasm:dev": "wasm-pack build crates/wasm --profiling --target web --out-dir ../../src/wasm --out-name game --no-pack"
+  },
+  "dependencies": {
+    "three": "^0.188.0"
+  },
+  "devDependencies": {
+    "@types/three": "^0.188.0",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.5",
+    "wasm-pack": "^0.15.2"
+  },
+  "overrides": {
+    "tar": "^8.1.12"
+  }
+}

@@ -71,7 +71,7 @@ Not being built now. The notes below are a starting point, not a decision.
 
 ## Milestones
 
-1. **Hello world**: the campfire scene in the browser, with a pile of
+1. **Hello world** (done): the campfire scene in the browser, with a pile of
    physics-driven logs that can be picked up and dropped.
 2. **Feel**: player seated on a bench, better log handling, fire reacting to
    logs, sound.

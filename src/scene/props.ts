@@ -1,0 +1,53 @@
+import * as THREE from 'three/webgpu';
+import { seededRandom } from './random';
+
+/** Matches `PropKind` in crates/core/src/layout.rs. */
+const Kind = { Stone: 0, Bench: 1, Stake: 2, BurningLog: 3 } as const;
+const STRIDE = 11;
+
+/** Draws the fixed scenery the simulation reports: stones, benches, stakes. */
+export function createProps(data: Float32Array): THREE.Group {
+  const random = seededRandom(3);
+  const material = (hex: number) =>
+    new THREE.MeshStandardMaterial({ color: hex, roughness: 0.95, flatShading: true });
+  const stone = material(0x77736c);
+  const bench = material(0x8a5f3b);
+  const stake = material(0x6b4a30);
+  const charred = new THREE.MeshStandardMaterial({
+    color: 0x0d0806,
+    emissive: 0xff3c08,
+    emissiveIntensity: 0.35,
+    roughness: 1,
+    flatShading: true,
+  });
+
+  const group = new THREE.Group();
+  for (let i = 0; i < data.length; i += STRIDE) {
+    const [kind, x, y, z, qx, qy, qz, qw, a, b, c] = data.subarray(i, i + STRIDE);
+    let mesh: THREE.Mesh;
+    switch (kind) {
+      case Kind.Stone:
+        mesh = new THREE.Mesh(new THREE.DodecahedronGeometry(a * 1.08), stone);
+        mesh.scale.set(random(0.9, 1.1), random(0.85, 1), random(0.9, 1.1));
+        break;
+      case Kind.Bench:
+        mesh = new THREE.Mesh(new THREE.BoxGeometry(a * 2, b * 2, c * 2), bench);
+        break;
+      case Kind.Stake:
+        mesh = new THREE.Mesh(new THREE.CylinderGeometry(a, a, b * 2, 7), stake);
+        break;
+      case Kind.BurningLog:
+        mesh = new THREE.Mesh(new THREE.CylinderGeometry(a, a, b * 2, 7), charred);
+        break;
+      default:
+        throw new Error(`Unknown prop kind ${kind}`);
+    }
+    mesh.position.set(x, y, z);
+    mesh.quaternion.set(qx, qy, qz, qw);
+    // Logs in the fire surround the light, so their shadows would hide it.
+    mesh.castShadow = kind !== Kind.BurningLog;
+    mesh.receiveShadow = true;
+    group.add(mesh);
+  }
+  return group;
+}

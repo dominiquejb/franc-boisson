@@ -1,0 +1,11 @@
+[workspace]
+members = ["crates/core", "crates/wasm"]
+resolver = "3"
+
+[profile.release]
+lto = true
+codegen-units = 1
+
+# Physics is too slow to iterate on without optimisation.
+[profile.dev.package."*"]
+opt-level = 3

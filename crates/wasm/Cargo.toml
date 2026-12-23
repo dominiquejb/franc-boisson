@@ -1,0 +1,16 @@
+[package]
+name = "game-wasm"
+version = "0.1.0"
+edition = "2024"
+
+[lib]
+crate-type = ["cdylib"]
+
+[dependencies]
+game-core = { path = "../core" }
+wasm-bindgen = "0.2.130"
+rapier3d = "0.36.1"
+
+# Used by `npm run dev`: optimised Rust, but without the slow wasm-opt pass.
+[package.metadata.wasm-pack.profile.profiling]
+wasm-opt = false

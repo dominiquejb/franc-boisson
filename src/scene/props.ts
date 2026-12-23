@@ -11,6 +11,9 @@ export function createProps(data: Float32Array): THREE.Group {
   const material = (hex: number) =>
     new THREE.MeshStandardMaterial({ color: hex, roughness: 0.95, flatShading: true });
   const stone = material(0x77736c);
+  // Shadows are drawn from an object's far side by default. The stones are partly
+  // buried, so theirs is underground, which left a lit gap before the shadow.
+  stone.shadowSide = THREE.FrontSide;
   const bench = material(0x8a5f3b);
   const stake = material(0x6b4a30);
   const charred = new THREE.MeshStandardMaterial({

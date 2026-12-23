@@ -197,6 +197,30 @@ Options, to be decided:
   punny village name in the style of "Saint-Something-de-Something". Starting
   with **Saint-Franc-de-Boisson**.
 
+### Characters
+
+A potential art style, not decided yet.
+
+- Players look like characters from **Têtes à claques**, the Québec web series.
+- Their mouths are animated by **proximity voice chat**: you hear the others from
+  where they stand, and see their mouths move as they talk.
+- Depends on multiplayer, so keep voice in mind when choosing how players connect.
+- As with the beers, borrowing the look is fine for a private game among friends.
+  If the game ever goes public, make the style our own.
+
+### Easter eggs
+
+Random events where cultural references briefly pop up around the map. Easy to
+miss, and never announced.
+
+- The **chasse-galerie**, the flying canoe of the legend, crosses the night sky.
+- **Khn and Klek** from Angine de poitrine hide behind the cars for a short while,
+  peeping out.
+- More to come.
+
+In multiplayer, everyone should get the same event at the same time, so that
+"did you see that?" works.
+
 ### To do
 
 - [ ] Points system (rules above).
@@ -209,6 +233,8 @@ Options, to be decided:
 - [ ] More detailed models for the cars parked in the driveway.
 - [ ] Road and Saint-Franc-de-Boisson sign. The driveway already leads off into
       the woods behind the cabin, so the road could meet it there.
+- [ ] Player characters: settle the art style, then voice-driven mouths.
+- [ ] Easter eggs: a random event system, then the chasse-galerie, and Khn and Klek.
 - [ ] Beer list: powers, alcohol content and rarity for each.
 - [ ] Wizard staff.
 - [ ] Carried burning logs should light their surroundings.

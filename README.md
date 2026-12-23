@@ -1,4 +1,10 @@
-# Franc Boisson
+# Franc Boisson (WIP prototype)
+
+> [!WARNING]
+> **This is a work in progress: an early prototype, not even an alpha.**
+> Most of the game described below doesn't exist yet. There is no multiplayer,
+> no scoring, no drinking and no sound. Expect bugs, placeholder visuals, and
+> rules that change without notice. See [Status](#status) for what works today.
 
 An alcohol-fuelled game of reverse Jenga, played with friends around a campfire
 deep in the Québec countryside. In the browser, with real physics.
@@ -7,9 +13,11 @@ deep in the Québec countryside. In the browser, with real physics.
 wooden benches. A woodpile stands to the right, and a cabin with lit windows sits
 in front of a dark tree line under a crescent moon.](docs/screenshot.jpg)
 
-*The current prototype.*
+*The current prototype. Everything you see is a placeholder.*
 
 ## The game
+
+*This is the vision, not what's playable today.*
 
 Take turns adding a log to a tower built on the fire. Make it collapse and you
 lose points, while the players who went just before you gain some.
@@ -27,6 +35,8 @@ lose points, while the players who went just before you gain some.
 
 ## The setting
 
+*Also the vision. Most of these details aren't in yet.*
+
 A clear night at a cabin in the woods, near the village of
 Saint-Franc-de-Boisson. Owls, coyotes and crickets, the odd tuned car pulling
 hard on a distant backroad, a Québec flag on the cabin, and somewhere among the
@@ -34,7 +44,7 @@ trees, a birch with "Beau bouleau" carved into it.
 
 ## Status
 
-This is an early prototype, playable alone.
+**Pre-alpha prototype.** You can stack logs alone, and that's about it.
 
 | Playable now | Planned |
 | --- | --- |

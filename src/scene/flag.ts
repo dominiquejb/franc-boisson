@@ -111,12 +111,15 @@ function drawFlag() {
 /** One unit tall and centred on the origin, Y down. */
 function fleurDeLis() {
   const half = new Path2D(
-    // Half of the middle petal, the band and the stem.
-    'M0 -.5 C.13 -.34 .18 -.16 .07 .1 L.22 .1 L.22 .18 L.07 .18 C.09 .3 .06 .42 0 .5 Z ' +
-      // Side petal, curling outwards.
-      'M.1 .1 C.1 -.12 .2 -.28 .33 -.25 C.47 -.21 .47 .02 .31 .05 C.35 -.05 .3 -.11 .25 -.07 C.19 -.02 .2 .05 .2 .1 Z ' +
-      // Small foot below the band.
-      'M.09 .18 C.12 .25 .19 .27 .27 .22 C.26 .35 .13 .39 .07 .28 Z',
+    // Half of the middle petal, down to the band.
+    'M0 -.5 C.03 -.39 .145 -.29 .145 -.15 C.145 -.04 .06 .04 .045 .19 L0 .19 Z ' +
+      // Side petal, curling outwards and back in.
+      'M.085 .19 C.09 .07 .15 -.105 .255 -.105 C.32 -.105 .367 -.05 .367 .02 ' +
+      'C.367 .1 .32 .155 .262 .175 C.275 .12 .262 .075 .225 .075 C.18 .075 .16 .12 .16 .19 Z ' +
+      // Band.
+      'M0 .18 L.19 .18 L.19 .262 L0 .262 Z ' +
+      // Flared foot.
+      'M0 .25 L.05 .25 C.055 .3 .075 .335 .108 .36 C.09 .38 .07 .385 .052 .38 C.05 .42 .03 .46 0 .5 Z',
   );
   const whole = new Path2D(half);
   whole.addPath(half, new DOMMatrix([-1, 0, 0, 1, 0, 0]));

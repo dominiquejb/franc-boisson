@@ -1,4 +1,5 @@
 import * as THREE from 'three/webgpu';
+import { createM4 } from './m4';
 
 /** Side view as [distance forward, height] points, in metres. */
 type Outline = [number, number][];
@@ -24,16 +25,6 @@ const HATCHBACK: CarModel = {
   spoiler: { at: -1.6, height: 1.42 },
 };
 
-const SEDAN: CarModel = {
-  color: 0x2f62b5,
-  body: [[-2.2, 0.28], [2.2, 0.28], [2.25, 0.58], [2.1, 0.74], [1.05, 0.88], [-2.2, 0.92]],
-  windows: [[-1.5, 0.88], [1.1, 0.86], [0.35, 1.34], [-0.85, 1.34]],
-  width: 1.75,
-  axles: [-1.35, 1.4],
-  wheelRadius: 0.33,
-  spoiler: { at: -2.05, height: 1.16 },
-};
-
 const PICKUP: CarModel = {
   color: 0xb9bcc0,
   body: [[-2.7, 0.5], [2.6, 0.5], [2.65, 0.95], [2.5, 1.12], [1.35, 1.18], [-2.7, 1.18]],
@@ -43,16 +34,18 @@ const PICKUP: CarModel = {
   wheelRadius: 0.41,
 };
 
-/** Placeholder cars, parked side by side along X with their noses towards +Z. */
+/**
+ * Cars parked side by side along X, with their noses towards +Z. All but the M4 are
+ * placeholders.
+ */
 export function createParkedCars(): THREE.Group {
-  const parked: [CarModel, x: number, z: number, turn: number][] = [
-    [HATCHBACK, 0, 0.3, 0.1],
-    [SEDAN, 2.6, 0, -0.05],
-    [PICKUP, 5.4, -0.4, 0.07],
+  const parked: [car: THREE.Group, x: number, z: number, turn: number][] = [
+    [createM4(), 0.1, 0.3, 0.1],
+    [createCar(HATCHBACK), 2.75, 0, -0.05],
+    [createCar(PICKUP), 5.4, -0.4, 0.07],
   ];
   const cars = new THREE.Group();
-  for (const [model, x, z, turn] of parked) {
-    const car = createCar(model);
+  for (const [car, x, z, turn] of parked) {
     car.position.set(x, 0, z);
     car.rotation.y = turn;
     cars.add(car);

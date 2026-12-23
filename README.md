@@ -97,3 +97,11 @@ The pinned Rust version and wasm target install themselves on first build.
 
 Built with [Three.js](https://threejs.org), Rust compiled to WebAssembly, and the
 [Rapier](https://rapier.rs) physics engine.
+
+## Credits
+
+- The proportions of the BMW M4 were measured from
+  ["BMW M4 F82"](https://sketchfab.com/3d-models/bmw-m4-f82-d5ef4f7ef9de458fb2e0c8acf84d0231)
+  by Sketchfab user [890244234](https://sketchfab.com/890244234), listed under
+  [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The model in the game
+  was made from scratch.

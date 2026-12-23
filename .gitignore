@@ -5,3 +5,5 @@ target/
 src/wasm/
 .DS_Store
 *.local
+# Downloaded source models, kept out of the repo
+reference/

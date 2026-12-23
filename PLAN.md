@@ -202,18 +202,17 @@ Options, to be decided:
 Replace the placeholder cars with better ones: more detailed than now, but much
 simpler than a realistic model.
 
-- **First car**: a BMW M4 (F82), starting from
+- **BMW M4 (F82)**: done, in `src/scene/m4.ts`. About 2,900 triangles, written as
+  code, so no model file is needed. Only the proportions come from
   [this Sketchfab model](https://sketchfab.com/3d-models/bmw-m4-f82-d5ef4f7ef9de458fb2e0c8acf84d0231)
-  by user `890244234`. It has about 154,000 triangles, 46 materials and one texture.
-- **Licence**: listed as [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)
-  (checked December 2026). Credit the author, link the model and the licence, and
-  say that we modified it. Before using it, check that it looks like the uploader's
-  own work and not a model taken from a commercial game.
-- **Method**: build a clean low-poly body over it in Blender, instead of reducing it
-  automatically. Aim for 2,000 to 5,000 triangles, flat colours, dark windows and no
-  interior.
-- **Export**: `.glb`, with the wheels as separate objects.
-- Finish this one and check it in the game before starting the others.
+  by user `890244234`; none of its mesh is in the repo.
+- **Why not reuse its mesh**: it's listed as CC BY 4.0, but its internal part names
+  (such as `Meshesf82chassis…`) suggest that it was taken from a game or a mod. If
+  so, that licence isn't valid.
+- **Next**: the hatchback and the pickup. Decide which real cars they should be.
+- **Method**: measure a reference, then write cross-sections along the car in code.
+  Aim for 2,000 to 5,000 triangles, flat colours, dark windows and no interior.
+- Downloaded references go in `reference/`, which git ignores.
 
 ### Characters
 
@@ -255,8 +254,8 @@ In multiplayer, everyone should get the same event at the same time, so that
 - [ ] Radio near the benches: pick a music source (options above), then model it.
 - [ ] Québec tree species, and the "Beau bouleau" birch with the Opinel.
 - [x] Québec flag, on an angled pole on the dark side of the cabin.
-- [ ] More detailed models for the cars parked in the driveway, starting with the
-      BMW M4.
+- [x] Detailed BMW M4 in the driveway.
+- [ ] Detailed models for the hatchback and the pickup.
 - [ ] Road and Saint-Franc-de-Boisson sign. The driveway already leads off into
       the woods behind the cabin, so the road could meet it there.
 - [ ] Player characters: settle the art style, then voice-driven mouths.

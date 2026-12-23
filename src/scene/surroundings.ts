@@ -10,7 +10,7 @@ export function createSurroundings(): THREE.Group {
   const group = new THREE.Group();
   const yard = new THREE.Group();
   const flagpole = createFlagpole();
-  flagpole.position.set(-0.8, 0, 3.2);
+  flagpole.position.set(-3.5, 0, 0.8);
   yard.add(createCabin(), createDriveway(), flagpole);
   yard.position.copy(CABIN);
   yard.lookAt(0, 0, 0);

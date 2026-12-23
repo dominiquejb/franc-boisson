@@ -1,15 +1,15 @@
 import * as THREE from 'three/webgpu';
 import { positionLocal, sin, texture, time, vec3 } from 'three/tsl';
 
-const POLE_HEIGHT = 6.4;
-const FLAG = { width: 2.7, height: 1.8 };
+const POLE_HEIGHT = 4.7;
+const FLAG = { width: 1.8, height: 1.2 };
 
 /** A pole planted in the ground, flying the Québec flag towards -X. */
 export function createFlagpole(): THREE.Group {
-  const metal = new THREE.MeshLambertMaterial({ color: 0xb8bcc2, flatShading: true });
-  const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.055, POLE_HEIGHT, 7), metal);
+  const metal = new THREE.MeshLambertMaterial({ color: 0x70747a, flatShading: true });
+  const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.04, POLE_HEIGHT, 7), metal);
   pole.position.y = POLE_HEIGHT / 2;
-  const ball = new THREE.Mesh(new THREE.IcosahedronGeometry(0.09), metal);
+  const ball = new THREE.Mesh(new THREE.IcosahedronGeometry(0.06), metal);
   ball.position.y = POLE_HEIGHT + 0.06;
   const flag = createFlag();
   flag.position.y = POLE_HEIGHT - FLAG.height / 2 - 0.12;
@@ -22,9 +22,8 @@ function createFlag() {
     side: THREE.DoubleSide,
     flatShading: true,
   });
-  material.colorNode = cloth;
-  // It hangs above every light, so it needs a little glow to be readable.
-  material.emissiveNode = cloth.rgb.mul(0.22);
+  // Darkened so the white only just shows against the night.
+  material.colorNode = cloth.rgb.mul(0.4);
   // Ripples run out from the pole and grow towards the loose end.
   const out = positionLocal.x.negate();
   const ripple = sin(out.mul(3.2).sub(time.mul(2.6)).add(positionLocal.y.mul(0.7)));

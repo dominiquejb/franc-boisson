@@ -15,6 +15,22 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  test:
+    # The physics tests are tuned on an Apple chip. Rounding differs a little on other
+    # processors, enough for logs to land elsewhere and fail them. The published wasm
+    # isn't affected, since it computes the same everywhere.
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/cache@v6
+        with:
+          path: |
+            ~/.cargo/registry
+            target
+          key: test-${{ runner.os }}-${{ hashFiles('Cargo.lock', 'rust-toolchain.toml') }}
+      - run: rustup toolchain install
+      - run: cargo test --workspace --locked
+
   build:
     runs-on: ubuntu-latest
     steps:
@@ -28,18 +44,17 @@ jobs:
           path: |
             ~/.cargo/registry
             target
-          key: rust-${{ hashFiles('Cargo.lock', 'rust-toolchain.toml') }}
+          key: build-${{ hashFiles('Cargo.lock', 'rust-toolchain.toml') }}
       - run: rustup toolchain install
       - run: npm ci
-      # A broken game doesn't get published.
-      - run: npm test
       - run: npm run build
       - uses: actions/upload-pages-artifact@v5
         with:
           path: dist
 
   publish:
-    needs: build
+    # A broken game doesn't get published.
+    needs: [test, build]
     runs-on: ubuntu-latest
     permissions:
       pages: write

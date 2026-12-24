@@ -1,0 +1,47 @@
+src/hud.ts
+  s_22df1b3ed801e7::t_5194179a2db76d 37-38
+  s_22df1b3ed801e7::t_0b79fb035f5d06 4,16,33-36,41-49
+  s_22df1b3ed801e7::t_2d8ed792091361 39-40
+shouts.txt
+  s_22df1b3ed801e7::t_0b79fb035f5d06 1,7-8,79-92
+index.html
+  s_22df1b3ed801e7::t_0b79fb035f5d06 22-27
+package.json
+  s_22df1b3ed801e7::t_5194179a2db76d 4
+CHANGELOG.md
+  s_22df1b3ed801e7::t_5194179a2db76d 10-15
+src/controls.ts
+  s_22df1b3ed801e7::t_0b79fb035f5d06 218-225
+src/scoring.ts
+  s_22df1b3ed801e7::t_0b79fb035f5d06 37-40
+  s_22df1b3ed801e7::t_2f16d7afe88257 41
+src/style.css
+  s_22df1b3ed801e7::t_b815d01cbe85f5 134-161,165-222,438-441
+  s_22df1b3ed801e7::t_5194179a2db76d 162-164
+README.md
+  s_22df1b3ed801e7::t_62c389e7523f17 52-53,106
+  s_22df1b3ed801e7::t_5194179a2db76d 55-56
+PLAN.md
+  s_22df1b3ed801e7::t_4f37663be65104 104-105
+  s_22df1b3ed801e7::t_b71b2b80e1b442 106
+src/shouts.ts
+  s_22df1b3ed801e7::t_0b79fb035f5d06 4,9-11,20-21,38-40
+package-lock.json
+  s_22df1b3ed801e7::t_44347c1c5b012d 3,9
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "034d887ef27d73da9ca95bb3407c7aafa161f6a9",
+  "prompts": {},
+  "sessions": {
+    "s_22df1b3ed801e7": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "6f99a6da-db87-4fb6-b3b6-da80510c8d6a",
+        "model": "claude-opus-5-6"
+      },
+      "human_author": "Dominique Jacques-Brissette <dominique@spellbook.legal>"
+    }
+  }
+}

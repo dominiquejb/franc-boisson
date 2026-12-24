@@ -1,0 +1,54 @@
+src/scene/props.ts
+  s_22df1b3ed801e7::t_16e6e2c00ea4c0 2,6,9-10,31-37
+src/controls.ts
+  s_22df1b3ed801e7::t_15c6702ed5a8ab 139
+  s_22df1b3ed801e7::t_16e6e2c00ea4c0 4,57
+src/scene/surroundings.ts
+  s_22df1b3ed801e7::t_02db5a38369536 36-39,46-50,89-94,117-118,122-123
+  s_22df1b3ed801e7::t_0d40d326b71330 156-158
+src/scene/cooler.ts
+  s_22df1b3ed801e7::t_16e6e2c00ea4c0 1-49,51-52,54-55,57-75,77-309
+  s_22df1b3ed801e7::t_15c6702ed5a8ab 50,53,56
+  s_22df1b3ed801e7::t_01bd2724fd5fc6 76
+src/main.ts
+  s_22df1b3ed801e7::t_16e6e2c00ea4c0 7,37,43,73,91,94
+  s_22df1b3ed801e7::t_2830edfbd2dbd6 87-89
+crates/core/src/turns.rs
+  s_22df1b3ed801e7::t_59ea5163419abd 8
+crates/core/src/player.rs
+  s_22df1b3ed801e7::t_02db5a38369536 3,38-39
+src/hud.ts
+  s_22df1b3ed801e7::t_16e6e2c00ea4c0 17-18,25
+PLAN.md
+  s_22df1b3ed801e7::t_59ea5163419abd 55
+  s_22df1b3ed801e7::t_1b755332f77311 135-137
+  s_22df1b3ed801e7::t_c30b868ec861ce 210,266
+  s_22df1b3ed801e7::t_07efc39f2a7a2c 214-215
+crates/core/src/layout.rs
+  s_22df1b3ed801e7::t_16e6e2c00ea4c0 20-21,35,46-51,113-119,200-203
+  s_22df1b3ed801e7::t_02db5a38369536 131-175,205-212
+  s_22df1b3ed801e7::t_319412ff7abba4 204
+crates/core/tests/game.rs
+  s_22df1b3ed801e7::t_c30b868ec861ce 328,336
+  s_22df1b3ed801e7::t_7c4990af8efe83 126-127
+  s_22df1b3ed801e7::t_544c6be5952611 180,246,262
+  s_22df1b3ed801e7::t_1b755332f77311 113-117
+  s_22df1b3ed801e7::t_16e6e2c00ea4c0 304-312
+  s_22df1b3ed801e7::t_02db5a38369536 303,313-327,329-335,337-361
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "cfad52d7b6d85ff5146f2c516b7899cf7529b149",
+  "prompts": {},
+  "sessions": {
+    "s_22df1b3ed801e7": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "6f99a6da-db87-4fb6-b3b6-da80510c8d6a",
+        "model": "claude-opus-5-6"
+      },
+      "human_author": "Dominique Jacques-Brissette <dominique@spellbook.legal>"
+    }
+  }
+}

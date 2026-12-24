@@ -116,6 +116,8 @@ async function start() {
 
 start().catch((error: unknown) => {
   console.error(error);
+  // Phones can't play anyway, and the menu says so.
+  if (matchMedia('(pointer: coarse)').matches) return;
   document.querySelector('#menu')!.remove();
   message.textContent = 'The game could not start. Try an up-to-date browser with hardware acceleration on.';
 });

@@ -231,6 +231,36 @@ body {
   text-align: center;
 }
 
+/* Takes the place of the form on phones and tablets, which can't play. */
+#phone {
+  display: none;
+  max-width: 24rem;
+  text-align: center;
+  font-size: 1.15rem;
+  text-shadow: 0 1px 4px #000;
+}
+
+#phone p {
+  margin: 0.5rem 0 0;
+}
+
+#phone p:first-child {
+  color: #ffe9bf;
+  font-size: 1.9rem;
+  font-weight: 800;
+  line-height: 1.2;
+}
+
+@media (pointer: coarse) {
+  #menu form {
+    display: none;
+  }
+
+  #phone {
+    display: block;
+  }
+}
+
 #menu label {
   text-shadow: 0 1px 4px #000;
 }

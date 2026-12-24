@@ -9,6 +9,9 @@
 An alcohol-fuelled game of reverse Jenga, played with friends around a campfire
 deep in the Québec countryside. In the browser, with real physics.
 
+**[Play it here](https://dominiquejb.github.io/franc-boisson/)**, on a computer with
+a keyboard and mouse.
+
 ![A campfire at night with a small tower of logs burning in it, surrounded by
 wooden benches. A woodpile stands to the right. Behind, a cabin with lit windows
 and a Québec flag on its wall sits next to three parked cars, in front of a dark
@@ -96,6 +99,9 @@ The pinned Rust version and wasm target install themselves on first build.
 | `npm run wasm:dev` | Rebuilds the wasm after a Rust change; the page reloads |
 | `npm test` | Runs the simulation tests |
 | `npm run build` | Optimised production build in `dist/` |
+
+Every push to `main` runs the tests, then puts the game online with GitHub Pages
+(`.github/workflows/publish.yml`).
 
 ## Layout
 

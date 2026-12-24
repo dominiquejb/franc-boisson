@@ -112,6 +112,7 @@ Open: the actual amounts, and how a match ends.
 | Physics | `rapier3d` Rust crate (not the npm package) | No JS/wasm crossing per body |
 | Wasm build | `wasm-pack --target web` | Vite needs no wasm or top-level-await plugins |
 | App | Vite + TypeScript | Fast dev server, simple static build |
+| Hosting | GitHub Pages | Free, and updates on every push to `main` |
 
 Design rules:
 

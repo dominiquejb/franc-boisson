@@ -202,7 +202,9 @@ Options, to be decided:
 Replace the placeholder cars with better ones: more detailed than now, but much
 simpler than a realistic model.
 
-- **BMW M4 (F82)**: done, in `src/scene/m4.ts`. About 2,900 triangles, written as
+- **Style**: blocky, with large flat faces and sharper angles than the real car, but
+  obviously that car. The proportions stay true.
+- **BMW M4 (F82)**: done, in `src/scene/m4.ts`. About 4,600 triangles, written as
   code, so no model file is needed. Only the proportions come from
   [this Sketchfab model](https://sketchfab.com/3d-models/bmw-m4-f82-d5ef4f7ef9de458fb2e0c8acf84d0231)
   by user `890244234`; none of its mesh is in the repo.
@@ -210,8 +212,10 @@ simpler than a realistic model.
   (such as `Meshesf82chassis…`) suggest that it was taken from a game or a mod. If
   so, that licence isn't valid.
 - **Next**: the hatchback and the pickup. Decide which real cars they should be.
-- **Method**: measure a reference, then write cross-sections along the car in code.
-  Aim for 2,000 to 5,000 triangles, flat colours, dark windows and no interior.
+- **Method**: measure a reference, then place named points along the car's real
+  creases and list the faces between them, with `src/scene/low-poly.ts`. Sink
+  windows, lights and grilles into the body. Aim for 2,000 to 5,000 triangles,
+  plain colours, dark windows and no interior. Check it at `/car.html`.
 - Downloaded references go in `reference/`, which git ignores.
 
 ### Characters

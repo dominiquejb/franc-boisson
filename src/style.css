@@ -153,6 +153,19 @@ body {
   padding: 0 1rem;
 }
 
+#volume {
+  position: absolute;
+  inset: 1rem 1.25rem auto auto;
+  margin: 0;
+  font-weight: 700;
+  opacity: 0;
+  transition: opacity 0.2s;
+}
+
+#volume.shown {
+  opacity: 1;
+}
+
 #version {
   position: fixed;
   inset: auto 0.75rem 0.5rem auto;

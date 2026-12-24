@@ -8,6 +8,7 @@ import { Hud, Phase } from './hud';
 import { Menu } from './menu';
 import { CanBurst } from './scene/can-burst';
 import { Scoring } from './scoring';
+import { Sounds } from './sound/sounds';
 import { Cooler } from './scene/cooler';
 import { Fire } from './scene/fire';
 import { Logs } from './scene/logs';
@@ -80,13 +81,17 @@ async function start() {
   // Handy for poking at the simulation from the console.
   if (import.meta.env.DEV) Object.assign(window, { game });
 
-  const scoring = new Scoring(game, cans);
+  const sounds = new Sounds(game);
+  const scoring = new Scoring(game, cans, sounds);
   const hud = new Hud(game, scoring);
   const controls = new Controls(canvas, camera, game, logs, cooler, () => {
     game.restart(randomSeed());
     logs.rebuild();
   });
-  const menu = new Menu(() => controls.start());
+  const menu = new Menu(() => {
+    sounds.start();
+    controls.start();
+  });
   const timer = new THREE.Timer();
   let fireSpeed = 1;
   await renderer.setAnimationLoop((now: number) => {
@@ -112,6 +117,7 @@ async function start() {
     fire.update(delta * fireSpeed, game.fire_level(), game.fire_flare(), camera);
     scoring.update(delta, camera, menu.playerName);
     cans.update(delta);
+    sounds.update(delta, camera, controls, cooler, fireSpeed);
     hud.update(controls.active, cooler.prompt);
     pipeline.render();
   });

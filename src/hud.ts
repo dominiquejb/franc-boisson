@@ -53,4 +53,4 @@ export class Hud {
 
 const formatHeight = (metres: number) => `${Math.round(metres * 100)} cm`;
 
-const PAUSED = 'Paused. Click to keep playing · WASD to walk · Shift to run · Space to jump · Mouse to look · Esc to pause';
+const PAUSED = 'Paused. Click to keep playing · WASD to walk · Shift to run · Space to jump · Mouse to look · Esc to pause · M to mute · + and − for volume';

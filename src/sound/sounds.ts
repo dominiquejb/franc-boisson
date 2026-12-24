@@ -1,0 +1,289 @@
+import * as THREE from 'three/webgpu';
+import type { Game } from '../wasm/game';
+import type { Controls } from '../controls';
+import type { Cooler } from '../scene/cooler';
+import { find, setText } from '../dom';
+import { Phase } from '../hud';
+import { ANIMALS, type Animal } from './nature';
+import { makeSounds } from './recipes';
+import { loadRecordings, loopOf, type RecordedName, type Takes } from './recordings';
+import { Speaker, type PlayOptions } from './speaker';
+
+const VOLUME_KEY = 'volume';
+const MUTED_KEY = 'muted';
+const VOLUME_STEP = 0.1;
+const NOTICE_SECONDS = 1.5;
+
+/** Metres between footsteps. */
+const STRIDE = { walk: 0.72, run: 1.15 };
+const WALKING_SPEED = 3.2;
+/** A log hitting at this speed is as loud as it gets. */
+const HARD_HIT = 4;
+/** Floats per hit from `take_hits`. */
+const HIT_SIZE = 6;
+const NIGHT_VOLUME = 0.3;
+const FIRE_AT = new THREE.Vector3(0, 0.35, 0);
+/** Sudden jumps in the fire's flare that throw sparks. */
+const SPARK_THRESHOLD = 0.15;
+/** Semitones above the first note, for as many as a score is worth. */
+const TUNE = [0, 4, 7, 12, 16, 19, 24, 28];
+
+/** Seconds of peace between animals. */
+const QUIET = { first: [10, 20], between: [30, 90], answer: [3.5, 7] } as const;
+
+const pick = <T>(list: T[]) => list[Math.floor(Math.random() * list.length)];
+const between = THREE.MathUtils.randFloat;
+
+function pickAnimal() {
+  let left = Math.random() * ANIMALS.reduce((sum, { share }) => sum + share, 0);
+  return ANIMALS.find(({ share }) => (left -= share) < 0) ?? ANIMALS[0];
+}
+
+/** Decides what is heard, and when. Silent until `start`. */
+export class Sounds {
+  private readonly made = makeSounds();
+  /** Everything to choose from. Recordings take over from generated sounds as they come in. */
+  private takes: Takes = { ...this.made, walking: this.made.footstep, running: this.made.footstep };
+  private readonly loading = loadRecordings().then((recorded) => {
+    this.takes = { ...this.takes, ...recorded };
+  });
+  private readonly notice = find('#volume');
+  private readonly at = new THREE.Vector3();
+  private readonly lastPlace = new THREE.Vector3();
+  private speaker?: Speaker;
+  private fire?: ReturnType<Speaker['loop']>;
+  private volume = Number(localStorage.getItem(VOLUME_KEY) ?? 0.8);
+  private muted = localStorage.getItem(MUTED_KEY) === 'true';
+  private readonly calls = new Map<string, AudioBuffer>();
+  /** Seconds until something calls out there, and what, if that's settled already. */
+  private quietLeft = between(...QUIET.first);
+  private next?: { animal: Animal; direction: number };
+  private noticeLeft = 0;
+  private walked = 0;
+  private foot = 1;
+  private wasFlying = false;
+  private wasOpen = false;
+  private wasHeld = false;
+  private wasActive = true;
+  private lastPhase: number = Phase.Grace;
+  private lastFlare = 0;
+
+  constructor(private readonly game: Game) {
+    window.addEventListener('keydown', this.onKeyDown);
+  }
+
+  /** Has to come from a click or key press. */
+  start() {
+    try {
+      this.speaker = new Speaker(this.made.clearing[0], this.made.valley[0]);
+    } catch (error) {
+      // Better a silent game than none.
+      console.error(error);
+      return;
+    }
+    const { speaker } = this;
+    void this.loading.then(() => this.startLoops(speaker));
+    void this.loadAnimals(speaker);
+    this.applyVolume();
+    this.lastPlace.set(this.game.player_x(), 0, this.game.player_z());
+    // Every good evening starts like this.
+    this.play('canOpening', { volume: 1.6 });
+  }
+
+  /** `fireSpeed` is how fast the fire moves, from 0 to 1. */
+  update(delta: number, camera: THREE.Camera, controls: Controls, cooler: Cooler, fireSpeed: number) {
+    this.noticeLeft -= delta;
+    this.notice.classList.toggle('shown', this.noticeLeft > 0);
+    if (!this.speaker) return;
+    if (controls.active !== this.wasActive) this.speaker.setPaused(!controls.active);
+    this.wasActive = controls.active;
+    if (!controls.active) return;
+
+    this.speaker.listenFrom(camera);
+    this.hearFire(fireSpeed, delta);
+    this.hearHits();
+    this.hearPlayer(delta, controls);
+    this.hearCooler(cooler);
+    this.hearAnimals(delta);
+
+    const isHeld = this.game.held_log() !== undefined;
+    if (isHeld && !this.wasHeld) this.play('scrape', { volume: 0.5, rate: between(0.9, 1.1) });
+    this.wasHeld = isHeld;
+
+    const phase = this.game.phase();
+    if (phase === Phase.Collapsed && this.lastPhase !== Phase.Collapsed) this.collapse();
+    this.lastPhase = phase;
+  }
+
+  /** A log scored: more notes for more points, and the cans raining down. */
+  score(points: number, at: THREE.Vector3) {
+    const notes = Math.min(TUNE.length, 3 + Math.floor(points / 170));
+    for (let i = 0; i < notes; i++) {
+      this.play('woodNote', { volume: 0.4, rate: 2 ** (TUNE[i] / 12), delay: i * 0.075 });
+    }
+    if (points >= 700) this.play('fanfare', { volume: 0.22, delay: notes * 0.075 });
+    const cans = Math.min(18, 5 + Math.floor(points / 60));
+    for (let i = 0; i < cans; i++) {
+      this.at.set(at.x + between(-1.8, 1.8), 0.1, at.z + between(-1.8, 1.8));
+      const delay = 0.75 + 1.3 * Math.random();
+      this.play('emptyCan', { at: this.at, volume: between(0.15, 0.45), rate: between(0.85, 1.2), delay });
+    }
+  }
+
+  /** The points reached the scoreboard, in the left corner. */
+  bank() {
+    this.play('register', { volume: 0.3, pan: -0.5 });
+  }
+
+  private startLoops(speaker: Speaker) {
+    const [fire] = this.takes.fire!;
+    // The generated one joins up with itself as it is.
+    this.fire = speaker.loop(fire, FIRE_AT, fire === this.made.fire[0] ? undefined : loopOf(fire));
+    const night = this.takes.night?.[0];
+    if (night) speaker.loop(night, undefined, loopOf(night)).set(NIGHT_VOLUME, 1);
+  }
+
+  /** Comes in while playing, as nothing calls out right away. */
+  private async loadAnimals(speaker: Speaker) {
+    const load = async (url: string) => {
+      try {
+        this.calls.set(url, await speaker.load(url));
+      } catch (error) {
+        console.error(error);
+      }
+    };
+    await Promise.all(ANIMALS.flatMap(({ calls }) => calls).map(load));
+  }
+
+  private hearAnimals(delta: number) {
+    this.quietLeft -= delta;
+    if (this.quietLeft > 0) return;
+    const { animal, direction } = this.next ?? { animal: pickAnimal(), direction: between(0, Math.PI * 2) };
+    const isAnswer = this.next !== undefined;
+    this.next = undefined;
+    this.quietLeft = between(...QUIET.between);
+    const call = this.calls.get(pick(animal.calls));
+    if (!call) return;
+    this.speaker?.playFar(call, {
+      direction,
+      distance: THREE.MathUtils.clamp(animal.distance + between(-0.15, 0.2), 0, 1),
+      volume: animal.volume * between(0.7, 1.1),
+      rate: between(0.95, 1.05),
+    });
+    if (isAnswer || Math.random() > animal.answers) return;
+    // From somewhere else entirely, so that it's clearly another one.
+    this.next = { animal, direction: direction + between(1.5, 4.5) };
+    this.quietLeft = call.duration + between(...QUIET.answer);
+  }
+
+  private play(name: RecordedName, options?: PlayOptions) {
+    const takes = this.takes[name];
+    if (takes) this.speaker?.play(pick(takes), options);
+  }
+
+  private hearFire(speed: number, delta: number) {
+    const level = this.game.fire_level();
+    const flare = this.game.fire_flare();
+    // Deep and slow while the tower is frozen, as the flames are.
+    this.fire?.set(0.7 + 1.2 * Math.min(1.4, level + flare * 0.5), 0.5 + 0.5 * speed);
+    const jump = flare - this.lastFlare;
+    this.lastFlare = flare;
+    const bursts = jump > SPARK_THRESHOLD ? Math.min(12, Math.round(jump * 14)) : 0;
+    for (let i = 0; i < bursts; i++) this.pop(between(0.3, 0.9), Math.random() ** 2 * 0.7);
+    if (Math.random() < delta * 0.9 * level * speed) this.pop(between(0.15, 0.7), 0);
+  }
+
+  private pop(volume: number, delay: number) {
+    this.at.set(between(-0.3, 0.3), 0.3, between(-0.3, 0.3));
+    this.play('firePop', { at: this.at, volume, rate: between(0.7, 1.4), delay });
+  }
+
+  private hearHits() {
+    const hits = this.game.take_hits();
+    for (let i = 0; i < hits.length; i += HIT_SIZE) {
+      const [log, x, y, z, speed, onWood] = hits.subarray(i, i + HIT_SIZE);
+      const force = Math.min(1, speed / HARD_HIT);
+      // Each log has its own pitch, so choosing one by ear is possible. In theory.
+      const pitch = 0.85 + 0.35 * ((log * 0.618) % 1);
+      this.at.set(x, y, z);
+      this.play(onWood ? 'knock' : 'thud', {
+        at: this.at,
+        volume: 0.12 + 1.1 * force,
+        rate: (onWood ? pitch : 0.7 + 0.3 * pitch) * between(0.97, 1.03),
+      });
+    }
+  }
+
+  private hearPlayer(delta: number, controls: Controls) {
+    this.at.set(this.game.player_x(), 0, this.game.player_z());
+    // Measured, so that pushing against the cabin doesn't sound like walking.
+    const distance = this.at.distanceTo(this.lastPlace);
+    this.lastPlace.copy(this.at);
+    const isFlying = controls.isAirborne;
+    if (isFlying && !this.wasFlying) this.play('walking', { volume: 0.4, rate: between(1.1, 1.2) });
+    if (!isFlying && this.wasFlying) {
+      // Both feet, almost together, and heavier than a step.
+      for (const side of [-1, 1]) {
+        this.play('running', { volume: 0.55, rate: between(0.75, 0.85), pan: side * 0.15, delay: Math.random() * 0.04 });
+      }
+      this.walked = 0;
+    }
+    this.wasFlying = isFlying;
+    if (isFlying || delta === 0) return;
+    if (distance === 0) {
+      // Standing still, so the next step is heard as soon as it's taken.
+      this.walked = STRIDE.walk * 0.7;
+      return;
+    }
+    const isRunning = distance / delta > WALKING_SPEED;
+    this.walked += distance;
+    if (this.walked < (isRunning ? STRIDE.run : STRIDE.walk)) return;
+    this.walked = 0;
+    this.foot = -this.foot;
+    this.play(isRunning ? 'running' : 'walking', {
+      volume: (isRunning ? 0.5 : 0.28) * between(0.85, 1.15),
+      rate: between(0.92, 1.08),
+      pan: this.foot * 0.12,
+    });
+  }
+
+  private hearCooler(cooler: Cooler) {
+    const { isOpen } = cooler;
+    if (isOpen === this.wasOpen) return;
+    this.wasOpen = isOpen;
+    this.at.setFromMatrixPosition(cooler.matrixWorld).y += 0.6;
+    if (isOpen) this.play('coolerOpening', { at: this.at, volume: 0.8 });
+    // The lid takes a moment to come down.
+    else this.play('coolerClosing', { at: this.at, volume: 0.9, delay: 0.35 });
+  }
+
+  private collapse() {
+    this.play('collapse', { at: FIRE_AT, volume: 1.1 });
+    this.play('sadTrombone', { volume: 0.3, delay: 1 });
+  }
+
+  private applyVolume() {
+    // Ears hear in multiples, so an even slide needs a curve.
+    this.speaker?.setVolume(this.muted ? 0 : this.volume ** 2);
+  }
+
+  private readonly onKeyDown = (event: KeyboardEvent) => {
+    if (event.ctrlKey || event.metaKey || event.altKey || event.target instanceof HTMLInputElement) return;
+    // By what the key types, as these move around between keyboards.
+    if (event.key.toLowerCase() === 'm') {
+      if (event.repeat) return;
+      this.muted = !this.muted;
+    } else if (event.key === '+' || event.key === '=' || event.key === '-') {
+      const change = event.key === '-' ? -VOLUME_STEP : VOLUME_STEP;
+      this.volume = THREE.MathUtils.clamp(Math.round((this.volume + change) * 10) / 10, 0, 1);
+      this.muted = false;
+    } else {
+      return;
+    }
+    localStorage.setItem(VOLUME_KEY, String(this.volume));
+    localStorage.setItem(MUTED_KEY, String(this.muted));
+    this.applyVolume();
+    setText(this.notice, this.muted ? 'Sound off' : `Volume ${Math.round(this.volume * 100)}%`);
+    this.noticeLeft = NOTICE_SECONDS;
+  };
+}

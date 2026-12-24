@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Sound board</title>
+    <style>
+      body { max-width: 44rem; margin: 2rem auto; padding: 0 1rem; font: 16px/1.5 system-ui; background: #0b0d14; color: #f3d9b8; }
+      .board { display: grid; grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr)); gap: 0.5rem; }
+      button { padding: 0.8rem; border: 0; border-radius: 6px; background: #ff8a2b; color: #241003; font: 700 1rem system-ui; cursor: pointer; }
+      button:hover { background: #ffa14d; }
+    </style>
+  </head>
+  <body>
+    <h1>Sound board</h1>
+    <h2>Made from scratch</h2>
+    <p>Dry and close up. Click again for another take. In the game, they also get distance, direction and an echo.</p>
+    <div class="board" id="made"></div>
+    <h2>Recorded</h2>
+    <p>Real animals, as cut for the game.</p>
+    <div class="board" id="recorded"></div>
+    <h2>Far away</h2>
+    <p>As heard in the game, from a random direction. Wear headphones.</p>
+    <div class="board" id="far"></div>
+    <script type="module" src="/src/sound/board.ts"></script>
+  </body>
+</html>

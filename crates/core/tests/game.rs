@@ -423,3 +423,36 @@ fn waiting_for_a_log_to_settle_costs_nothing() {
     assert_eq!((game.turn(), game.hint()), (1, Hint::Settling));
     assert!(bonus - game.speed_bonus() < 0.05);
 }
+
+#[test]
+fn dropped_logs_are_heard_once_and_louder_from_higher() {
+    let loudest = |height: f32| {
+        let mut game = Game::new(1);
+        run(&mut game, 1.0);
+        assert_eq!(game.take_hits(), [], "a settled pile is silent");
+        let log = split_logs(&game)[0];
+        game.grab(log);
+        // Up first, clear of the pile, then over open ground.
+        for at in [Vector::new(2.1, 1.9, -0.9), Vector::new(1.6, height, 1.6)] {
+            game.move_held(at, Rotation::IDENTITY);
+            run(&mut game, 1.5);
+        }
+        game.take_hits();
+        game.release();
+        run(&mut game, 2.0);
+        let hits = game.take_hits();
+        assert!((1..8).contains(&hits.len()), "{hits:?}");
+        assert!(hits.iter().all(|hit| hit.log == log && !hit.on_wood));
+        hits.iter().map(|hit| hit.speed).fold(0.0, f32::max)
+    };
+    let (low, high) = (loudest(0.6), loudest(1.8));
+    assert!(high > low * 1.3, "{low} {high}");
+}
+
+#[test]
+fn building_knocks_on_wood() {
+    let mut game = Game::new(1);
+    build(&mut game, 2);
+    let hits = game.take_hits();
+    assert!(hits.iter().any(|hit| hit.on_wood), "{hits:?}");
+}

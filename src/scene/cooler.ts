@@ -31,7 +31,7 @@ export class Cooler extends THREE.Group {
   private readonly toLocal = new THREE.Matrix4();
   private readonly outside = new THREE.Box3();
   private readonly hit = new THREE.Vector3();
-  private isOpen = false;
+  private opened = false;
   private isInReach = false;
 
   constructor() {
@@ -41,15 +41,19 @@ export class Cooler extends THREE.Group {
     this.add(createBody(), createIce(), ...createStock(), this.lid, this.lamp);
   }
 
+  get isOpen() {
+    return this.opened;
+  }
+
   /** What the player can do here, if they are looking at it from close by. */
   get prompt() {
     if (!this.isInReach) return undefined;
-    return this.isOpen ? 'Click to select your beer' : 'Click to open the cooler';
+    return this.opened ? 'Click to select your beer' : 'Click to open the cooler';
   }
 
   /** Opens the lid, if it's in reach. Taking a beer out isn't possible yet. */
   use() {
-    if (this.isInReach) this.isOpen = true;
+    if (this.isInReach) this.opened = true;
     return this.isInReach;
   }
 
@@ -59,17 +63,17 @@ export class Cooler extends THREE.Group {
     camera.getWorldDirection(this.ray.direction);
     this.ray.applyMatrix4(this.toLocal);
     const { x, z } = this.ray.origin;
-    if (Math.hypot(x, z) > CLOSE_DISTANCE) this.isOpen = false;
+    if (Math.hypot(x, z) > CLOSE_DISTANCE) this.opened = false;
 
     // The raised lid counts too.
-    const height = BODY_HEIGHT + (this.isOpen ? DEPTH : LID_HEIGHT);
+    const height = BODY_HEIGHT + (this.opened ? DEPTH : LID_HEIGHT);
     this.outside.min.set(-WIDTH / 2, 0, -DEPTH / 2);
     this.outside.max.set(WIDTH / 2, height, DEPTH / 2);
     const hit = this.ray.intersectBox(this.outside, this.hit);
     this.isInReach = isPlaying && hit !== null && hit.distanceTo(this.ray.origin) < REACH;
 
     const { rotation } = this.lid;
-    rotation.x = THREE.MathUtils.damp(rotation.x, this.isOpen ? OPEN_ANGLE : 0, 7, delta);
+    rotation.x = THREE.MathUtils.damp(rotation.x, this.opened ? OPEN_ANGLE : 0, 7, delta);
     this.lamp.intensity = 0.5 * (rotation.x / OPEN_ANGLE);
   }
 }

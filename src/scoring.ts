@@ -1,6 +1,7 @@
 import * as THREE from 'three/webgpu';
 import type { Game } from './wasm/game';
 import type { CanBurst } from './scene/can-burst';
+import type { Sounds } from './sound/sounds';
 import { find, setText } from './dom';
 import { pickShout } from './shouts';
 
@@ -31,6 +32,7 @@ export class Scoring {
   constructor(
     private readonly game: Game,
     private readonly cans: CanBurst,
+    private readonly sounds: Sounds,
   ) {}
 
   /** Whether this round has beaten an earlier one. */
@@ -63,7 +65,9 @@ export class Scoring {
     const total = this.game.score();
     // Saved right away, in case the page is closed before the tower falls.
     if (total > this.best) localStorage.setItem(BEST_KEY, String(total));
-    if (!this.isStill) this.cans.burst(this.at.set(x, y, z), 25 + points / 7);
+    this.at.set(x, y, z);
+    if (!this.isStill) this.cans.burst(this.at, 25 + points / 7);
+    this.sounds.score(points, this.at);
 
     const pop = document.createElement('div');
     pop.className = 'pop';
@@ -118,6 +122,7 @@ export class Scoring {
     pop.remove();
     if (round !== this.round) return;
     this.landed = total;
+    this.sounds.bank();
     if (this.isStill) return;
     this.score.animate([{ transform: 'scale(1.6)', color: '#fff' }, {}], { duration: 450, easing: 'ease-out' });
   }

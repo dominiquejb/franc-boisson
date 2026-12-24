@@ -1,6 +1,7 @@
 //! Game simulation. Knows nothing about the browser or rendering.
 
 mod fire;
+mod hits;
 mod layout;
 mod log_shape;
 mod player;
@@ -9,6 +10,8 @@ mod score;
 mod turns;
 
 use fire::{Burn, Fire};
+pub use hits::Hit;
+use hits::Hits;
 pub use layout::{Prop, PropKind};
 pub use log_shape::{LogShape, Surface};
 use player::Player;
@@ -74,6 +77,7 @@ pub struct Game {
     fire: Fire,
     turns: Turns,
     score: Score,
+    hits: Hits,
     player: Player,
     obstacles: Vec<layout::Obstacle>,
     ground: ColliderHandle,
@@ -150,6 +154,7 @@ impl Game {
             fire: Fire::new(),
             turns: Turns::new(),
             score: Score::default(),
+            hits: Hits::default(),
             player: Player::new(),
             obstacles: layout::obstacles(),
             ground,
@@ -204,6 +209,7 @@ impl Game {
         while self.accumulator >= TIMESTEP {
             self.accumulator -= TIMESTEP;
             self.step_physics();
+            self.listen_for_hits();
             self.step_fire();
             self.step_turn();
         }
@@ -329,6 +335,7 @@ impl Game {
         }
         self.world.step();
     }
+
     fn step_fire(&mut self) {
         let burn_speed = self.turns.burn_speed();
         let held = self.held_log();

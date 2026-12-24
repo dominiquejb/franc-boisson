@@ -157,6 +157,18 @@ impl Game {
         })
     }
 
+    /// What logs have hit since the last call. Six floats each: log, position, speed
+    /// lost, and 1 for wood or 0 for anything else.
+    pub fn take_hits(&mut self) -> Vec<f32> {
+        let mut out = Vec::new();
+        for hit in self.core.take_hits() {
+            out.push(hit.log as f32);
+            out.extend(hit.position.to_array());
+            out.extend([hit.speed, f32::from(hit.on_wood)]);
+        }
+        out
+    }
+
     pub fn speed_bonus(&self) -> f32 {
         self.core.speed_bonus()
     }

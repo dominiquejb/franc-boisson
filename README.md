@@ -2,9 +2,9 @@
 
 > [!WARNING]
 > **This is a work in progress: an early prototype, not even an alpha.**
-> Most of the game described below doesn't exist yet. There is no multiplayer,
-> no drinking and no sound. Expect bugs, placeholder visuals, and
-> rules that change without notice. See [Status](#status) for what works today.
+> You can already play alone for points, but there is no multiplayer and no drinking
+> yet. Expect bugs, placeholder visuals, and rules that change without
+> notice. See [Status](#status) for what works today.
 
 An alcohol-fuelled game of reverse Jenga, played with friends around a campfire
 deep in the Québec countryside. In the browser, with real physics.
@@ -12,12 +12,12 @@ deep in the Québec countryside. In the browser, with real physics.
 **[Play it here](https://dominiquejb.github.io/franc-boisson/)**, on a computer with
 a keyboard and mouse.
 
-![A campfire at night with a small tower of logs burning in it, surrounded by
-wooden benches. A woodpile stands to the right. Behind, a cabin with lit windows
-and a Québec flag on its wall sits next to three parked cars, in front of a dark
-tree line under a crescent moon.](docs/screenshot.jpg)
+![The words "Pas piqué des vers! +421" float over a tower of logs in a campfire, while
+empty beer cans of every colour fly in all directions. The scoreboard shows 1,537 points
+for Ti-Guy. Around the fire are benches, a woodpile, a big red cooler, a cabin with a lit
+window and three parked cars.](docs/screenshot.jpg)
 
-*The current prototype. Everything you see is a placeholder.*
+*A log scoring in version 0.2.0. A sober one, supposedly.*
 
 ## The game
 
@@ -37,9 +37,26 @@ lose points, while the players who went just before you gain some.
 - **Build your wizard staff.** Every empty can gets duct-taped to the last. The
   longer the staff, the more powerful you are.
 
+## Scoring
+
+*This part works today.*
+
+Every log that comes to rest on the tower scores **height × speed**:
+
+- **Height**: 4 points per centimetre, from the ground to the middle of the log.
+- **Speed**: ×3 at the start of a turn, dropping to ×1 over 30 seconds.
+- **Drunkenness**: will multiply the lot, once you can drink.
+
+The bigger the score, the bigger the shouting, the music and the fountain of empty
+tallboys. A log that lands on the coals or outside the fire scores nothing. The round
+ends when the tower falls, and your best score is kept in your browser.
+
+The shouts are listed in [shouts.txt](shouts.txt), sorted by score. To add one, open the
+file, add a line, save.
+
 ## The setting
 
-*Also the vision. Most of these details aren't in yet.*
+*Part vision: the birch, the road and the distant cars aren't in yet.*
 
 A clear night at a cabin in the woods, near the village of
 Saint-Franc-de-Boisson. Owls, coyotes and crickets, the odd tuned car pulling
@@ -48,16 +65,25 @@ trees, a birch with "Beau bouleau" carved into it.
 
 ## Status
 
-**Pre-alpha prototype.** You can stack logs alone and chase your best score, and that's about it.
+**Pre-alpha prototype.** You can stack logs alone and chase your best score, and that's
+about it. It does have a start menu, though.
+
+![The start menu: a glowing "Franc-Boisson" title over the campsite at night, a box for
+your name and an orange START button. Hundreds of empty beer cans cover the ground, the
+benches and the cooler.](docs/start-menu.jpg)
+
+*START cleans all of this up. If only.*
 
 | Playable now | Planned |
 | --- | --- |
-| First-person movement | Online multiplayer, joined by link |
+| Walking, running and jumping around the camp | Online multiplayer, joined by link |
 | Turns, grace period and collapse | Points lost and won when the tower falls |
-| Points for height and speed, and a best score | Points for being drunk |
+| Points for height and speed, shouts and a best score | Points for being drunk |
 | 36 uniquely shaped logs per pile | Beers, powers and the wizard staff |
-| Logs that catch fire, shrink and turn to ash | Sound, forest ambience and a campfire radio |
+| Logs that catch fire, shrink and turn to ash | Distant car pulls and a campfire radio |
 | A fire that grows and fades with its fuel | Québec trees, road sign and the birch |
+| Sound from all around, with owls and coyotes | Phones and tablets |
+| A cooler full of beers to admire, and a black 440i | Running smoothly on any computer |
 
 See [PLAN.md](PLAN.md) for the detailed rules, technology choices, milestones and
 ideas.
@@ -73,13 +99,10 @@ ideas.
 | Mouse | Look |
 | Hold right mouse | Turn the held log |
 | Scroll | Move the held log closer or further |
+| M | Mute |
+| + and − | Volume |
 | R | Rebuild after a collapse |
 | Esc | Pause |
-
-## Adding shouts
-
-The game shouts something each time a log scores. The whole list is in
-[shouts.txt](shouts.txt): open it, add a line, save.
 
 ## Setup (Windows and macOS)
 
@@ -113,13 +136,17 @@ the bottom of the game comes from `package.json`.
 
 - `crates/core`: the simulation (physics, log shapes, layout). No browser code.
 - `crates/wasm`: thin browser bindings for the core.
-- `src`: Three.js rendering and input.
+- `src`: Three.js rendering, input and sound.
+- `shouts.txt`: what the game shouts when you score.
+- [SOUNDS.md](SOUNDS.md): where every sound comes from, and why.
 
 Built with [Three.js](https://threejs.org), Rust compiled to WebAssembly, and the
 [Rapier](https://rapier.rs) physics engine.
 
 ## Credits
 
+- Fire, footsteps, logs, cans, crickets, coyotes and owls: public domain recordings from
+  [Freesound](https://freesound.org). [SOUNDS.md](SOUNDS.md) names everyone who made them.
 - The proportions of the BMW 440i were measured from
   ["BMW M4 F82"](https://sketchfab.com/3d-models/bmw-m4-f82-d5ef4f7ef9de458fb2e0c8acf84d0231)
   by Sketchfab user [890244234](https://sketchfab.com/890244234), listed under

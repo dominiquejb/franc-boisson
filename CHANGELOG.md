@@ -7,6 +7,16 @@ When something changes for players, add a section here and set the same number i
 `package.json`: the middle number goes up for new things to do, the last one for
 fixes and touch-ups.
 
+## 0.2.0 (2026-12-24)
+
+- Sound! The fire crackles, logs knock together, boots crunch, the cooler squeaks and
+  empties rain down when you score. Everything comes from where it happens.
+- The fire, footsteps, logs, beer cans and crickets are real recordings, with real owls
+  and coyotes calling from far off.
+- START now sounds the way every good evening starts.
+- Dropping the tower gets you the music you deserve.
+- M mutes, + and − change the volume.
+
 ## 0.1.1 (2026-12-24)
 
 - A lot more shouting: every score range now has a dozen shouts, picked at random.
@@ -18,9 +28,13 @@ The first version anyone can play, alone, at
 
 - Stack logs on the campfire, with real physics. Every log has its own shape.
 - The fire eats away at the tower, so don't dawdle.
-- Score points for every log: the higher and the faster, the better. Your best score
-  is kept.
+- The tower holds still for 5 seconds at the start of each turn, then burns on.
+- Score points for every log: height times speed, with up to ×3 for being quick. Your
+  best score is kept.
 - Get shouted at in Québécois, under a fountain of empty tallboys, when you score.
-- Walk, run and jump around the camp, and open the cooler to admire the beers.
-- A start menu buried in about 1,300 empties.
+- Walk, run and jump around the camp, all the way behind the cabin and the cars.
+- A big cooler by the woodpile. Click it to admire the beers.
+- A black 440i in the driveway, with carbon parts, next to two lesser cars.
+- A Québec flag on the cabin, in a light breeze.
+- A start menu with a glowing title, your name, and about 1,300 empties.
 - Phones and tablets are politely told to go find a computer.

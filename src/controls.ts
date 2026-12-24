@@ -83,6 +83,11 @@ export class Controls {
     return this.playing;
   }
 
+  /** Off the ground, after a jump. */
+  get isAirborne() {
+    return this.height > 0;
+  }
+
   private get locked() {
     return document.pointerLockElement === this.canvas;
   }

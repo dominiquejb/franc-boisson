@@ -190,14 +190,60 @@ forming your staff.
 - You get a beer's power by finishing it, so the staff shows how many you have.
 - The longer the staff, the higher your level and the more powerful you are.
 
-### Soundscape
+### Sound
 
-- Forest ambience for deep countryside Québec: owls, coyotes, crickets, etc.
-- Now and then, a tuned car doing spirited pulls on the backroads somewhere. It
-  should sound far away and echoey.
-- Sources: Dominique will provide the tuned car sounds. For nature, look for
-  authentic recordings in open sound banks, and note each file's licence and
-  credit in the repo.
+The goal is a camp you could recognise with your eyes closed.
+
+Done: the engine, the action sounds, the fire, the forest with its owls and coyotes, and
+the "far away" effect (`playFar` in `src/sound/speaker.ts`). A can being
+opened plays on START until beers can be taken out. A collapse earns a sad trombone.
+
+**Ambience**
+
+- A forest bed deep in the Québec countryside: wind in the trees, crickets.
+- Owls and coyotes now and then, each from its own direction.
+- Once in a while, a tuned car doing pulls on a backroad, very far away.
+
+**Actions**
+
+- Scoring points, with a bigger sound for a bigger score, to match the shouts and cans.
+- Footsteps, running and jumping, including the landing.
+- Opening a tallboy: the crack and the fizz. The cooler's lid too.
+- Wood: picking up a log, logs knocking together (louder when they hit harder), and the
+  tower coming down.
+- The fire: a steady crackle that follows its size, and pops with the sparks.
+
+**Positions (3D)**
+
+- A sound comes from its place in the world, gets quieter with distance, and shifts
+  as the player turns. It doesn't need to be perfect.
+- The fire, logs and cooler sound from where they are. Animals and cars get a random
+  direction each time, and it should be obvious which.
+
+**Making things sound far away**
+
+The car files are raw, close-up recordings, so the game changes them as they play:
+
+- Muffled: distance eats the high notes first.
+- Echoey: mostly reverb and faint, late echoes off the hills, with little of the
+  direct sound.
+- Quiet, swelling and fading as if the wind carried it.
+- Moving slowly along the road, with the pitch dropping a little as it passes.
+- A bit different every time: direction, distance, speed and length.
+
+Owls and coyotes can use the same effect, set less far.
+
+**Where sounds come from**
+
+[SOUNDS.md](SOUNDS.md) has the rules for choosing sounds, and the source of each one.
+
+**How**
+
+- The browser's own Web Audio does all of this: 3D positions, filters, echo and
+  generated sounds. No library needed to start.
+- Browsers block sound until the first click, so it begins with START.
+- A volume control and a mute key come with the first sounds.
+- Keep files small and few, so that the game still loads fast.
 
 ### Campfire music
 
@@ -255,6 +301,9 @@ simpler than a realistic model.
   by user `890244234`; none of its mesh is in the repo.
 - **Wheels**: a separate model in `src/scene/arc8.ts`, styled after the Apex ARC-8, so
   other cars can use it too.
+- **Stance (to do)**: push the 440i's wheels further out, for a more aggressive offset
+  than stock. At least flush with the arches, or poking out slightly, but nothing
+  crazy. It's a tuned sports car, after all.
 - **Why not reuse its mesh**: it's listed as CC BY 4.0, but its internal part names
   (such as `Meshesf82chassis…`) suggest that it was taken from a game or a mod. If
   so, that licence isn't valid.
@@ -330,13 +379,23 @@ setting only if that isn't enough.
 - [x] Scoring for each log, and a best score.
 - [ ] Points for a collapse, once there is multiplayer.
 - [ ] Tune the scoring by playing.
-- [ ] Game sounds: fire, wood knocks, collapse.
-- [ ] Ambient soundscape: find openly licensed nature recordings.
-- [ ] Tuned car sounds (waiting on files from Dominique).
+- [ ] Sound (see Sound above), in this order:
+  - [x] Sound engine: 3D positions, volume and mute, starting with START.
+  - [x] Generated action sounds: scoring, footsteps, jumping, wood, cooler, collapse.
+  - [x] Fire crackle, from the fire itself.
+  - [x] Forest ambience, owls and coyotes.
+  - [x] "Far away" effect.
+  - [x] Real recordings of the fire, footsteps, logs, cans and crickets.
+  - [ ] Pick the best recordings by ear, then delete the generated ones they replace.
+  - [ ] A real recording of a cooler lid.
+  - [ ] Distant car pulls: moving along the road, with the pitch dropping as they pass
+        (waiting on files from Dominique).
+  - [ ] Opening a beer can, once a can can be taken out of the cooler.
 - [ ] Radio near the benches: pick a music source (options above), then model it.
 - [ ] Québec tree species, and the "Beau bouleau" birch with the Opinel.
 - [x] Québec flag, on an angled pole on the dark side of the cabin.
 - [x] Detailed BMW 440i in the driveway.
+- [ ] BMW 440i: more aggressive wheel offset, flush with the arches or slightly out.
 - [ ] Detailed models for the hatchback and the pickup.
 - [ ] Road and Saint-Franc-de-Boisson sign. The driveway already leads off into
       the woods behind the cabin, so the road could meet it there.

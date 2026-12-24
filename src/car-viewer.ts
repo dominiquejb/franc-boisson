@@ -1,6 +1,6 @@
 import * as THREE from 'three/webgpu';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
-import { createM4 } from './scene/m4';
+import { createBmw440i } from './scene/bmw-440i';
 
 /*
  * Temporary: shows the car alone, at /car.html on the dev server. It isn't part of
@@ -16,6 +16,7 @@ const VIEWS: Record<string, [from: Position, to: Position]> = {
   4: [[0, 0.8, 6.5], [0, 0.6, 0]],
   5: [[0, 0.8, -6.5], [0, 0.6, 0]],
   6: [[0, 7.5, 0.01], [0, 0.6, 0]],
+  7: [[2, 0.45, 1.75], [0.9, 0.36, 1.52]],
 };
 
 const canvas = document.querySelector('canvas')!;
@@ -46,7 +47,7 @@ const night = new THREE.Group().add(
 );
 scene.add(ground, day, night);
 
-const car = createM4();
+const car = createBmw440i();
 scene.add(car);
 let triangles = 0;
 car.traverse((part) => {

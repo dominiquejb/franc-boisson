@@ -1,12 +1,13 @@
 import * as THREE from 'three/webgpu';
+import { ARC8_RADIUS, createArc8 } from './arc8';
+import { createCarbonFibre } from './carbon-fibre';
 import { LowPoly, type Point } from './low-poly';
 
 /*
- * A low-poly BMW M4 (F82), in metres, nose towards +Z. Its proportions are measured
+ * A low-poly BMW 440i (F32), in metres, nose towards +Z. Its proportions are measured
  * from the real shape, and each face follows one of its creases.
  */
 
-const WHEEL_RADIUS = 0.34;
 const WHEEL_X = 0.785;
 const REAR_AXLE = -1.29;
 const FRONT_AXLE = 1.525;
@@ -15,17 +16,22 @@ const RIDE_HEIGHT = 0.065;
 
 const paint = flat(0x16181c, 0.3);
 const carbon = flat(0x1b1d21, 0.45);
+const spoilerCarbon = createCarbonFibre(0.009);
+const mirrorCarbon = createCarbonFibre(0.0055);
 const trim = flat(0x0b0c0e, 0.5);
+const gloss = flat(0x0b0c0e, 0.2);
+const indicator = flat(0xd5dae0, 0.25);
 const glass = flat(0x141c27, 0.15);
 const mesh = flat(0x050506, 0.9);
 const gap = flat(0x050a14, 1);
 const underside = new THREE.MeshBasicMaterial({ color: 0x020203, side: THREE.DoubleSide });
-const rubber = flat(0x15161a, 0.9);
 const alloy = flat(0x9da2ab, 0.4);
-const wheelAlloy = flat(0x666b74, 0.4);
 const darkAlloy = flat(0x44474e, 0.45);
+const steel = flat(0x6d7077, 0.45);
 const caliper = flat(0x2340b0, 0.3);
 const lamp = flat(0xf6f1e4, 0.3);
+const badgeBlue = flat(0x1f5fae, 0.4);
+const badgeWhite = flat(0xf4f4f2, 0.4);
 const tailLight = flat(0xb3140f, 0.3);
 const tailGlow = flat(0xff4a35, 0.3);
 const plate = flat(0xe9edf2, 0.6);
@@ -79,7 +85,7 @@ const POINTS = {
   windowA: [0.75, 0.884, 0.681], windowB: [0.631, 1.115, 0.323], windowC: [0.595, 1.195, -0.085], windowD: [0.604, 1.184, -0.469],
   windowE: [0.64, 1.109, -1], windowF: [0.702, 0.983, -1.329], windowG: [0.74, 0.924, -1.199],
   windowH: [0.76, 0.898, -0.42], windowI: [0.769, 0.862, 0.249], windowJ: [0.602, 1.205, -0.523], windowK: [0.775, 0.89, -0.481],
-  // Boot lid with its raised lip, then the tail lights.
+  // Boot lid, then the tail lights.
   lid0: [0, 0.949, -2.247], lid1: [0.293, 0.944, -2.243], lid2: [0.568, 0.92, -2.145],
   tail0: [0, 0.759, -2.203], tailA: [0.351, 0.772, -2.207], tailB: [0.564, 0.794, -2.137], tailC: [0.729, 0.843, -2.041],
   tailD: [0.795, 0.784, -1.871], tailE: [0.811, 0.672, -1.997], tailF: [0.694, 0.662, -2.132], tailG: [0.403, 0.654, -2.207],
@@ -94,17 +100,37 @@ const POINTS = {
   reflectorA: [0.52, 0.362, -2.262], reflectorB: [0.69, 0.362, -2.19],
   glowA: [0.43, 0.688, -2.203], glowB: [0.69, 0.685, -2.112], glowC: [0.765, 0.7, -2.005],
   glowD: [0.42, 0.745, -2.198], glowE: [0.6, 0.762, -2.145],
-  ramp0: [0, 0.971, -2.159], ramp1: [0.3, 0.956, -2.14], ramp2: [0.545, 0.922, -2.051],
-  kick0: [0, 0.991, -2.287], kick1: [0.299, 0.976, -2.272], kick2: [0.571, 0.936, -2.159],
+  // Boot spoiler, from the middle outwards: front edge, crease, lip, underside of the lip, and
+  // where it meets the boot. The lip is cut lower between the first two columns.
+  spoilerA0: [0, 0.971, -2.06], spoilerA1: [0.285, 0.968, -2.05], spoilerA2: [0.335, 0.963, -2.043], spoilerA3: [0.47, 0.95, -2.015], spoilerA4: [0.56, 0.942, -1.985],
+  spoilerB0: [0, 0.98, -2.17], spoilerB1: [0.285, 0.977, -2.16], spoilerB2: [0.335, 0.981, -2.158], spoilerB3: [0.47, 0.968, -2.12], spoilerB4: [0.572, 0.946, -2.07],
+  spoilerC0: [0, 1.02, -2.272], spoilerC1: [0.285, 1.012, -2.262], spoilerC2: [0.335, 1.03, -2.285], spoilerC3: [0.47, 1.008, -2.235], spoilerC4: [0.585, 0.955, -2.145],
+  spoilerD0: [0, 1.008, -2.268], spoilerD1: [0.285, 1, -2.258], spoilerD2: [0.335, 1.018, -2.281], spoilerD3: [0.47, 0.996, -2.231], spoilerD4: [0.585, 0.943, -2.141],
+  spoilerE0: [0, 0.949, -2.247], spoilerE1: [0.285, 0.945, -2.243], spoilerE2: [0.335, 0.941, -2.229], spoilerE3: [0.47, 0.93, -2.181], spoilerE4: [0.575, 0.917, -2.141],
+  spoilerTip: [0.628, 0.902, -2.06],
+  // Mirror cap: the horn's tip, the scoop beneath it, the brow along the front, and the rear rim.
+  horn: [0.738, 0.977, 0.522], scoop1: [0.775, 0.95, 0.545], scoop2: [0.793, 0.92, 0.57],
+  brow1: [0.8, 0.962, 0.568], brow2: [0.845, 0.94, 0.595], brow3: [0.895, 0.945, 0.587], brow4: [0.96, 0.925, 0.545],
+  brow5: [0.99, 0.905, 0.505],
+  rim1: [0.815, 0.976, 0.505], rim2: [0.895, 0.968, 0.488], rim3: [0.965, 0.947, 0.473], rim4: [0.997, 0.915, 0.466],
+  // The indicator's top edge, the base's top and bottom edges, then the inner and lower back edges.
+  strip2: [0.89, 0.876, 0.613], strip3: [0.965, 0.883, 0.557], strip4: [0.998, 0.887, 0.511], strip5: [1.008, 0.889, 0.464],
+  base0: [0.797, 0.858, 0.585], base1: [0.872, 0.859, 0.622], base2: [0.89, 0.86, 0.614], base3: [0.966, 0.866, 0.558],
+  base4: [1, 0.87, 0.512], base5: [1.01, 0.872, 0.463],
+  foot0: [0.8, 0.835, 0.575], foot1: [0.872, 0.835, 0.595], foot3: [0.955, 0.842, 0.54], foot4: [0.985, 0.848, 0.505],
+  foot5: [0.995, 0.85, 0.466],
+  inner1: [0.785, 0.95, 0.512], inner2: [0.797, 0.915, 0.509], inner3: [0.8, 0.858, 0.508],
+  heel0: [0.808, 0.838, 0.507], heel1: [0.862, 0.831, 0.495],
   // Fender vent.
   ventA: [0.903, 0.625, 1.135], ventB: [0.9, 0.642, 1.05], ventC: [0.897, 0.555, 0.99], ventD: [0.898, 0.445, 1.03],
   strakeA: [0.902, 0.548, 1.085], strakeB: [0.898, 0.56, 0.945],
 } satisfies Record<string, Point>;
 
-export function createM4(): THREE.Group {
+export function createBmw440i(): THREE.Group {
   const body = new LowPoly(POINTS);
   addFront(body);
   addSides(body);
+  addMirrors(body);
   addCabin(body);
   addRear(body);
   addUnderside(body);
@@ -112,13 +138,18 @@ export function createM4(): THREE.Group {
   const shell = body.build();
   shell.position.y = RIDE_HEIGHT;
   const car = new THREE.Group().add(shell);
+  const wheel = createArc8();
+  const brakes = createBrakes();
   for (const z of [REAR_AXLE, FRONT_AXLE]) {
     for (const side of [-1, 1]) {
-      const wheel = createWheel(side);
-      wheel.position.set(side * WHEEL_X, WHEEL_RADIUS, z);
-      wheel.rotation.y = side < 0 ? Math.PI : 0;
-      car.add(wheel);
+      const corner = wheel.clone();
+      corner.position.set(side * WHEEL_X, ARC8_RADIUS, z);
+      corner.rotation.y = side < 0 ? Math.PI : 0;
+      car.add(corner);
     }
+    const pair = brakes.clone();
+    pair.position.set(0, ARC8_RADIUS, z);
+    car.add(pair);
   }
   return car;
 }
@@ -182,11 +213,13 @@ function addFront(body: Body) {
   addBadge(body, 0.75, [0, 0.603, 2.262]);
 }
 
+/** An eight-sided disc in blue and white quarters, blue at the top left. */
 function addBadge(body: Body, tilt: number, position: Point) {
-  const disc = (radius: number, height: number) =>
-    new THREE.CylinderGeometry(radius, radius, height, 8).rotateX(tilt).translate(...position);
-  body.add(trim, disc(0.042, 0.012));
-  body.add(plate, disc(0.028, 0.018));
+  const quarter = Math.PI / 2;
+  for (let i = 0; i < 4; i++) {
+    const wedge = new THREE.CylinderGeometry(0.042, 0.042, 0.016, 2, 1, false, i * quarter, quarter);
+    body.add(i % 2 === 0 ? badgeBlue : badgeWhite, wedge.rotateX(tilt).translate(...position));
+  }
 }
 
 function addSides(body: Body) {
@@ -233,22 +266,42 @@ function addSides(body: Body) {
   body.pair(paint, new THREE.BoxGeometry(0.03, 0.028, 0.2).rotateX(0.05).translate(0.893, 0.785, -0.29));
   body.faces(mesh, 'ventA ventB ventC ventD');
   body.bar(alloy, 'strakeA strakeB', 0.014);
+}
 
-  // Mirrors, narrower at the front and the outer end.
-  const housing = new THREE.BoxGeometry(1, 1, 1);
-  const corners = housing.getAttribute('position');
-  for (let i = 0; i < corners.count; i++) {
-    const [outer, top, front] = [corners.getX(i) > 0, corners.getY(i) > 0, corners.getZ(i) > 0];
-    corners.setXYZ(
-      i,
-      outer ? (front ? 0.965 : 1.01) : 0.835,
-      top ? (outer ? 0.955 : 0.975) - (front ? 0.025 : 0) : outer ? 0.85 : 0.862,
-      front ? (outer ? 0.585 : 0.63) : 0.5,
-    );
-  }
-  body.pair(paint, housing);
-  body.pair(glass, new THREE.BoxGeometry(0.15, 0.08, 0.01).translate(0.92, 0.91, 0.497));
-  body.pair(trim, new THREE.BoxGeometry(0.17, 0.03, 0.07).rotateZ(0.15).translate(0.81, 0.852, 0.565));
+/** M-style mirrors: a carbon cap with a horn reaching in towards the window, on a black base. */
+function addMirrors(body: Body) {
+  const middle: Point = [0.89, 0.9, 0.53];
+  body.faces(mirrorCarbon, `
+    horn scoop1 brow1, scoop1 scoop2 brow2 brow1, scoop2 base0 base1 brow2
+    horn brow1 rim1, brow1 brow2 rim1, brow2 rim2 rim1, brow2 brow3 rim2
+    brow3 brow4 rim3 rim2, brow4 brow5 rim4 rim3
+    brow2 base1 base2 brow3, base2 strip2 brow3, brow3 strip2 strip3 brow4, brow4 strip3 strip4 brow5
+    brow5 strip4 strip5 rim4
+  `, middle);
+  // The indicator, let into the lower edge of the cap.
+  body.faces(indicator, `
+    strip2 strip3 base3 base2, strip3 strip4 base4 base3, strip4 strip5 base5 base4
+  `, middle);
+  body.faces(gloss, `
+    base0 base1 foot1 foot0, base1 base2 base3 foot3 foot1, base3 base4 foot4 foot3, base4 base5 foot5 foot4
+    foot0 foot1 heel1 heel0, foot1 foot3 heel1, foot3 foot4 foot5 heel1
+    scoop2 base0 inner3 inner2, base0 foot0 heel0 inner3
+    horn rim1 inner1, rim1 rim2 rim3 rim4 strip5 base5 foot5 heel1 heel0 inner3 inner2 inner1
+  `, middle);
+  // Under the horn, which curls around the gap beside the window.
+  body.faces(gloss, 'horn scoop1 inner1, scoop1 scoop2 inner2 inner1', [0.79, 0.975, 0.525]);
+
+  const onBack = ([x, y]: number[]): Point => [x, y, 0.517 - 0.218 * (x - 0.738)];
+  const outline = [
+    [0.818, 0.95], [0.836, 0.961], [0.895, 0.955], [0.955, 0.938], [0.984, 0.91], [0.992, 0.87], [0.968, 0.854],
+    [0.862, 0.843], [0.836, 0.856],
+  ].map(onBack);
+  const pane = new THREE.BufferGeometry();
+  const fan = outline.slice(2).flatMap((point, i) => [outline[0], outline[i + 1], point]);
+  pane.setAttribute('position', new THREE.Float32BufferAttribute(fan.flat(), 3));
+  body.pair(glass, pane);
+  // The arm.
+  body.pair(gloss, new THREE.BoxGeometry(0.17, 0.034, 0.08).rotateZ(0.2).translate(0.795, 0.835, 0.57));
 }
 
 function addCabin(body: Body) {
@@ -304,20 +357,17 @@ function addRear(body: Body) {
   body.bar(tailGlow, 'glowA glowB glowC', 0.018);
   body.bar(tailGlow, 'glowD glowE', 0.014);
 
-  // Raised lip on the boot, fins and exhausts.
-  body.faces(carbon, `
-    ramp0 ramp1 kick1 kick0, ramp1 ramp2 kick2 kick1
-    kick0 kick1 lid1 lid0, kick1 kick2 lid2 lid1, ramp2 kick2 lid2
-  `);
+  addSpoiler(body);
+
+  // Fins and exhausts.
   for (const x of [0.08, 0.19]) {
     body.pair(carbon, new THREE.BoxGeometry(0.014, 0.08, 0.12).translate(x, 0.18, -2.215));
   }
-  for (const x of [0.272, 0.37]) {
-    const pipe = (radius: number, length: number, z: number) =>
-      new THREE.CylinderGeometry(radius, radius, length, 8).rotateX(Math.PI / 2).translate(x, 0.2, z);
-    body.pair(alloy, pipe(0.041, 0.2, -2.19));
-    body.pair(mesh, pipe(0.032, 0.01, -2.288));
-  }
+  // One on each side.
+  const pipe = (radius: number, length: number, z: number) =>
+    new THREE.CylinderGeometry(radius, radius, length, 8).rotateX(Math.PI / 2).translate(0.321, 0.2, z);
+  body.pair(alloy, pipe(0.041, 0.2, -2.19));
+  body.pair(mesh, pipe(0.032, 0.01, -2.288));
 
   addBadge(body, -1.9, [0, 0.855, -2.232]);
 
@@ -328,6 +378,20 @@ function addRear(body: Body) {
   body.add(plate, onPlate(0.31, 0.15, 0.668, 0.006));
   body.add(plateBlue, onPlate(0.23, 0.05, 0.658, 0.009));
   body.add(plateBlue, onPlate(0.1, 0.014, 0.718, 0.009));
+}
+
+/** A high-kick duckbill: it ramps up off the boot, with a notch either side of the middle. */
+function addSpoiler(body: Body) {
+  const rows = ['A', 'B', 'C', 'D', 'E'];
+  const faces: string[] = [];
+  for (let row = 0; row + 1 < rows.length; row++) {
+    const [front, back] = [`spoiler${rows[row]}`, `spoiler${rows[row + 1]}`];
+    for (let i = 0; i < 4; i++) {
+      faces.push(`${front}${i} ${front}${i + 1} ${back}${i + 1}`, `${front}${i} ${back}${i + 1} ${back}${i}`);
+    }
+    faces.push(`${front}4 spoilerTip ${back}4`);
+  }
+  body.faces(spoilerCarbon, faces.join(','));
 }
 
 /** The floor and wheel wells, only there to keep daylight out. */
@@ -354,44 +418,16 @@ function addUnderside(body: Body) {
   body.add(underside, floor(0.84, 1.93, 2.03, 0.075));
 }
 
-/** A wheel with five twin spokes, facing +X. The left ones (`side` -1) get turned around. */
-function createWheel(side: number) {
-  const wheel = new LowPoly({});
-  const sides = 14;
-  const lathe = (material: THREE.Material, profile: [radius: number, x: number][]) => {
-    const points = profile.map(([radius, x]) => new THREE.Vector2(radius, x));
-    wheel.add(material, new THREE.LatheGeometry(points, sides).rotateZ(-Math.PI / 2));
-  };
-  const rim = 0.25;
-  lathe(rubber, [
-    [rim, -0.12], [0.315, -0.125], [WHEEL_RADIUS, -0.09], [WHEEL_RADIUS, 0.09], [0.315, 0.125], [rim, 0.12],
-  ]);
-  lathe(wheelAlloy, [[rim, 0.12], [rim - 0.008, 0.13], [rim - 0.026, 0.112]]);
-  lathe(trim, [[rim - 0.026, 0.112], [rim - 0.035, 0.01], [0, 0.01]]);
-  lathe(darkAlloy, [[0.175, 0.01], [0.175, 0.03], [0, 0.03]]);
-  wheel.add(caliper, new THREE.BoxGeometry(0.05, 0.15, 0.065).translate(0.035, 0.03, side * -0.165));
-
-  for (let i = 0; i < 5; i++) {
-    for (const twin of [-1, 1]) {
-      const spoke = new THREE.BoxGeometry(1, 1, 1);
-      const corners = spoke.getAttribute('position');
-      for (let k = 0; k < corners.count; k++) {
-        const outer = corners.getY(k) > 0;
-        // Dished: the hub sits deeper than the rim.
-        const face = outer ? 0.12 : 0.095;
-        corners.setXYZ(
-          k,
-          corners.getX(k) > 0 ? face : face - 0.04,
-          outer ? rim - 0.018 : 0.03,
-          twin * (outer ? 0.05 : 0.02) + corners.getZ(k) * (outer ? 0.03 : 0.026),
-        );
-      }
-      wheel.add(wheelAlloy, spoke.rotateX((i / 5) * Math.PI * 2));
-    }
-  }
-  lathe(wheelAlloy, [[0.052, 0.07], [0.048, 0.104], [0.03, 0.108]]);
-  lathe(trim, [[0.03, 0.108], [0, 0.108]]);
-  return wheel.build();
+/** The discs and calipers of one axle, seen through the wheels. */
+function createBrakes() {
+  const brakes = new LowPoly({});
+  const disc = new THREE.CylinderGeometry(0.18, 0.18, 0.02, 16).rotateZ(Math.PI / 2);
+  brakes.pair(steel, disc.translate(WHEEL_X + 0.015, 0, 0));
+  const hat = new THREE.CylinderGeometry(0.1, 0.1, 0.03, 12).rotateZ(Math.PI / 2);
+  brakes.pair(darkAlloy, hat.translate(WHEEL_X + 0.02, 0, 0));
+  const block = new THREE.BoxGeometry(0.05, 0.15, 0.065).translate(WHEEL_X + 0.03, 0.03, -0.165);
+  brakes.pair(caliper, block);
+  return brakes.build();
 }
 
 /** A flat plate between two heights, with its outline seen from above: [x, z] points. */

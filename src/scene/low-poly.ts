@@ -36,10 +36,13 @@ export class LowPoly<Name extends string> {
     return group;
   }
 
-  /** Adds faces, given as lists of points, on both sides. They face away from the car. */
-  faces(material: THREE.Material, faces: string) {
+  /**
+   * Adds faces, given as lists of points, on both sides. They face away from the car, or
+   * from `inside` for a part that sticks out of it.
+   */
+  faces(material: THREE.Material, faces: string, inside?: Point) {
     for (const face of faces.trim().split(/\s*[,\n]\s*/)) {
-      const corners = this.outwards(this.find(face));
+      const corners = this.outwards(this.find(face), inside);
       this.polygon(material, corners);
       this.polygon(material, corners.map(mirror).reverse());
     }
@@ -99,10 +102,10 @@ export class LowPoly<Name extends string> {
     });
   }
 
-  /** Orders the corners of a face so that it faces away from the middle of the car. */
-  private outwards(corners: THREE.Vector3[]) {
+  /** Orders the corners of a face so that it faces away from `from`, or else the middle of the car. */
+  private outwards(corners: THREE.Vector3[], from?: Point) {
     const centre = average(corners);
-    const inside = new THREE.Vector3(0, 0.45, THREE.MathUtils.clamp(centre.z, -1.2, 1.2));
+    const inside = new THREE.Vector3(...(from ?? [0, 0.45, THREE.MathUtils.clamp(centre.z, -1.2, 1.2)]));
     return normalOf(corners).dot(centre.sub(inside)) < 0 ? [...corners].reverse() : corners;
   }
 

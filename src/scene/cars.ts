@@ -1,5 +1,5 @@
 import * as THREE from 'three/webgpu';
-import { createM4 } from './m4';
+import { createBmw440i } from './bmw-440i';
 
 /** Side view as [distance forward, height] points, in metres. */
 type Outline = [number, number][];
@@ -35,12 +35,12 @@ const PICKUP: CarModel = {
 };
 
 /**
- * Cars parked side by side along X, with their noses towards +Z. All but the M4 are
- * placeholders.
+ * Cars parked side by side along X, with their noses towards +Z. All but the 440i are
+ * placeholders. Move one, and its solid part in crates/core/src/layout.rs has to follow.
  */
 export function createParkedCars(): THREE.Group {
   const parked: [car: THREE.Group, x: number, z: number, turn: number][] = [
-    [createM4(), 0.1, 0.3, 0.1],
+    [createBmw440i(), 0.1, 0.3, 0.1],
     [createCar(HATCHBACK), 2.75, 0, -0.05],
     [createCar(PICKUP), 5.4, -0.4, 0.07],
   ];

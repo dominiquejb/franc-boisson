@@ -5,6 +5,7 @@ mod layout;
 mod log_shape;
 mod player;
 mod rng;
+mod score;
 mod turns;
 
 use fire::{Burn, Fire};
@@ -13,6 +14,8 @@ pub use log_shape::{LogShape, Surface};
 use player::Player;
 use rapier3d::prelude::*;
 use rng::Rng;
+pub use score::Award;
+use score::Score;
 use turns::Turns;
 pub use turns::{Hint, Phase};
 
@@ -70,6 +73,7 @@ pub struct Game {
     held: Option<Held>,
     fire: Fire,
     turns: Turns,
+    score: Score,
     player: Player,
     obstacles: Vec<layout::Obstacle>,
     ground: ColliderHandle,
@@ -145,6 +149,7 @@ impl Game {
             held: None,
             fire: Fire::new(),
             turns: Turns::new(),
+            score: Score::default(),
             player: Player::new(),
             obstacles: layout::obstacles(),
             ground,

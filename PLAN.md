@@ -51,9 +51,37 @@ Core loop, and the heart of the game:
 - Dawdling is punished. Once the grace period ends the fire burns the tower, so
   logs change shape and it will eventually shift by itself.
 
-### Points (Decided, not built)
+### Playing alone (Decided)
 
-When a player makes the tower collapse:
+The game must be fun with a single player: stack the highest tower and make the
+highest score before it crumbles. The best score is kept in the browser.
+
+### Scoring (Decided)
+
+Every log that comes to rest on the tower scores points:
+
+**height × speed × drunkenness**
+
+- **Height**: the higher the log lies, the more it's worth.
+- **Speed**: the faster it was chosen and placed, the better.
+- **Drunkenness**: the drunker the player, the more every log is worth. The rule is
+  built, but it stays at ×1 until drinking is.
+
+Players and their scores always show in the top left corner. Scoring is a party: the
+points pop out of the tower with a shout and a fountain of empty cans, then fly to
+the scoreboard. The more points, the bigger the fuss. The shouts are listed in
+`shouts.txt`: add one per line.
+
+First guesses, to be tuned:
+
+- 400 points per metre between the ground and the middle of the log.
+- The speed bonus starts at ×3 and drops steadily to ×1 over 30 seconds. The grace
+  period counts. Waiting for a log to settle doesn't.
+- Drunkenness goes from ×1 when sober to ×2 when fully drunk.
+
+### Points for a collapse (Decided, not built)
+
+For multiplayer, on top of the scoring above. When a player makes the tower collapse:
 
 - That player loses points.
 - The player who went just before them gains some points, the one before that a
@@ -123,9 +151,9 @@ Not being built now. The notes below are a starting point, not a decision.
    physics-driven logs that can be picked up and dropped.
 2. **Living fire** (done): logs catch, feed the flames, shrink and turn to ash.
 3. **Tower building** (in progress): first-person movement, turns, grace period
-   and collapse, played alone.
+   collapse and scoring, played alone.
 4. **Feel**: tuning, log handling, sound.
-5. **Multiplayer**: revisit the section above and decide, then add points.
+5. **Multiplayer**: revisit the section above and decide, then add points for a collapse.
 6. **Drinking**: see the ideas below.
 
 ## Ideas for later
@@ -269,7 +297,9 @@ In multiplayer, everyone should get the same event at the same time, so that
 
 ### To do
 
-- [ ] Points system (rules above).
+- [x] Scoring for each log, and a best score.
+- [ ] Points for a collapse, once there is multiplayer.
+- [ ] Tune the scoring by playing.
 - [ ] Game sounds: fire, wood knocks, collapse.
 - [ ] Ambient soundscape: find openly licensed nature recordings.
 - [ ] Tuned car sounds (waiting on files from Dominique).
@@ -286,5 +316,5 @@ In multiplayer, everyone should get the same event at the same time, so that
 - [ ] Wizard staff.
 - [ ] Carried burning logs should light their surroundings.
 - [ ] Decide what happens when the pile runs out.
-- [ ] Decide whether building outwards or low on the base is too safe, and if
-      height should be rewarded.
+- [ ] Decide whether building outwards or low on the base is too safe, now that
+      height is rewarded.

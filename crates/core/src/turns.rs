@@ -117,6 +117,7 @@ impl Game {
     pub(crate) fn step_turn(&mut self) {
         match self.turns.phase {
             Phase::Grace => {
+                self.score.tick(TIMESTEP);
                 self.turns.grace_left = (self.turns.grace_left - TIMESTEP).max(0.0);
                 if self.turns.grace_left == 0.0 || self.is_log_arriving() {
                     self.turns.grace_left = 0.0;
@@ -163,6 +164,7 @@ impl Game {
             })
             .collect();
         if added.is_empty() {
+            self.score.tick(TIMESTEP);
             self.turns.dawdled += TIMESTEP;
             self.turns.calm = 0.0;
             self.turns.settling = 0.0;
@@ -196,12 +198,30 @@ impl Game {
             self.turns.hint = Hint::Settling;
             return;
         }
-        if added.iter().any(|&i| self.rests_on_tower(i)) {
+        let highest = added
+            .iter()
+            .filter(|&&i| self.rests_on_tower(i))
+            .filter_map(|&i| Some(self.body(i)?.translation()))
+            .max_by(|a, b| a.y.total_cmp(&b.y));
+        if let Some(position) = highest {
             self.start_next_turn();
+            self.score.award(position, self.measure_tower());
         } else {
+            self.score.tick(TIMESTEP);
             self.turns.hint = Hint::OnCoals;
             self.turns.dawdled += TIMESTEP;
         }
+    }
+
+    /// Top of the highest log in the tower.
+    fn measure_tower(&self) -> f32 {
+        self.tower()
+            .filter_map(|i| self.body(i))
+            .map(|body| {
+                let collider = &self.world.colliders[body.colliders()[0]];
+                collider.compute_aabb().maxs.y
+            })
+            .fold(0.0, f32::max)
     }
 
     fn rests_on_tower(&self, log: usize) -> bool {

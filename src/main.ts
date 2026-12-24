@@ -5,6 +5,8 @@ import init, { Game } from './wasm/game';
 import { Controls } from './controls';
 import { Hud, Phase } from './hud';
 import { Menu } from './menu';
+import { CanBurst } from './scene/can-burst';
+import { Scoring } from './scoring';
 import { Cooler } from './scene/cooler';
 import { Fire } from './scene/fire';
 import { Logs } from './scene/logs';
@@ -37,6 +39,7 @@ async function start() {
   const fire = new Fire();
   const logs = new Logs(game, memory, fire.flameMaterial);
   const cooler = new Cooler();
+  const cans = new CanBurst();
   const party = new Party(game.props());
   scene.add(
     new THREE.HemisphereLight(0x3a4f86, 0x3a2415, 1.1),
@@ -47,6 +50,7 @@ async function start() {
     logs,
     fire,
     party,
+    cans,
   );
 
   // A faint glow around the player, so a log held up against the fire is more
@@ -73,7 +77,8 @@ async function start() {
   // Handy for poking at the simulation from the console.
   if (import.meta.env.DEV) Object.assign(window, { game });
 
-  const hud = new Hud(game);
+  const scoring = new Scoring(game, cans);
+  const hud = new Hud(game, scoring);
   const controls = new Controls(canvas, camera, game, logs, cooler, () => {
     game.restart(randomSeed());
     logs.rebuild();
@@ -102,7 +107,9 @@ async function start() {
     cooler.update(delta, camera, controls.active && game.held_log() === undefined);
     logs.update(timer.getElapsed(), camera);
     fire.update(delta * fireSpeed, game.fire_level(), game.fire_flare(), camera);
-    hud.update(controls.active, menu.playerName, cooler.prompt);
+    scoring.update(delta, camera, menu.playerName);
+    cans.update(delta);
+    hud.update(controls.active, cooler.prompt);
     pipeline.render();
   });
 }

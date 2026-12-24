@@ -3,7 +3,7 @@
 > [!WARNING]
 > **This is a work in progress: an early prototype, not even an alpha.**
 > Most of the game described below doesn't exist yet. There is no multiplayer,
-> no scoring, no drinking and no sound. Expect bugs, placeholder visuals, and
+> no drinking and no sound. Expect bugs, placeholder visuals, and
 > rules that change without notice. See [Status](#status) for what works today.
 
 An alcohol-fuelled game of reverse Jenga, played with friends around a campfire
@@ -45,12 +45,13 @@ trees, a birch with "Beau bouleau" carved into it.
 
 ## Status
 
-**Pre-alpha prototype.** You can stack logs alone, and that's about it.
+**Pre-alpha prototype.** You can stack logs alone and chase your best score, and that's about it.
 
 | Playable now | Planned |
 | --- | --- |
 | First-person movement | Online multiplayer, joined by link |
-| Turns, grace period and collapse | Points |
+| Turns, grace period and collapse | Points lost and won when the tower falls |
+| Points for height and speed, and a best score | Points for being drunk |
 | 36 uniquely shaped logs per pile | Beers, powers and the wizard staff |
 | Logs that catch fire, shrink and turn to ash | Sound, forest ambience and a campfire radio |
 | A fire that grows and fades with its fuel | Québec trees, road sign and the birch |
@@ -71,6 +72,11 @@ ideas.
 | Scroll | Move the held log closer or further |
 | R | Rebuild after a collapse |
 | Esc | Pause |
+
+## Adding shouts
+
+The game shouts something each time a log scores. The whole list is in
+[shouts.txt](shouts.txt): open it, add a line, save.
 
 ## Setup (Windows and macOS)
 

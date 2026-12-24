@@ -1,0 +1,124 @@
+import * as THREE from 'three/webgpu';
+import type { Game } from './wasm/game';
+import type { CanBurst } from './scene/can-burst';
+import { find, setText } from './dom';
+import { pickShout } from './shouts';
+
+const BEST_KEY = 'best-score';
+/** The points hang in the air this long before flying to the scoreboard. */
+const HANG_MS = 1300;
+const FLIGHT_MS = 450;
+
+export const formatPoints = (points: number) => Math.round(points).toLocaleString('en');
+
+/** The scoreboard in the corner, and the fuss made about every log that scores. */
+export class Scoring {
+  /** Best score of the rounds before this one. */
+  private best = Number(localStorage.getItem(BEST_KEY)) || 0;
+  private readonly root = find('#hud');
+  private readonly name = find('#player');
+  private readonly score = find('#score');
+  private readonly bestLine = find('#best');
+  private readonly isStill = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  private readonly at = new THREE.Vector3();
+  private turn = 1;
+  /** The score that has reached the scoreboard, and what it shows while counting up to them. */
+  private landed = 0;
+  private shown = 0;
+  /** Counts restarts, so that points still in the air from an earlier round don't land. */
+  private round = 0;
+
+  constructor(
+    private readonly game: Game,
+    private readonly cans: CanBurst,
+  ) {}
+
+  /** Whether this round has beaten an earlier one. */
+  get isNewBest() {
+    return this.best > 0 && this.game.score() > this.best;
+  }
+
+  update(delta: number, camera: THREE.Camera, playerName: string) {
+    const turn = this.game.turn();
+    if (turn < this.turn) this.reset();
+    else if (turn > this.turn) this.celebrate(camera);
+    this.turn = turn;
+
+    this.shown = THREE.MathUtils.damp(this.shown, this.landed, 9, delta);
+    if (this.landed - this.shown < 1) this.shown = this.landed;
+    setText(this.name, playerName);
+    setText(this.score, formatPoints(this.shown));
+    setText(this.bestLine, `Best ${formatPoints(Math.max(this.best, this.shown))}`);
+  }
+
+  private reset() {
+    this.round++;
+    this.landed = this.shown = 0;
+    this.best = Number(localStorage.getItem(BEST_KEY)) || 0;
+    for (const pop of this.root.querySelectorAll('.pop')) pop.remove();
+  }
+
+  private celebrate(camera: THREE.Camera) {
+    const [points, height, speed, drink, x, y, z] = this.game.last_award();
+    const total = this.game.score();
+    // Saved right away, in case the page is closed before the tower falls.
+    if (total > this.best) localStorage.setItem(BEST_KEY, String(total));
+    if (!this.isStill) this.cans.burst(this.at.set(x, y, z), 25 + points / 7);
+
+    const pop = document.createElement('div');
+    pop.className = 'pop';
+    const add = (className: string, text: string) => {
+      const line = document.createElement('p');
+      line.className = className;
+      line.textContent = text;
+      pop.append(line);
+    };
+    add('shout', pickShout(points));
+    add('points', `+${formatPoints(points)}`);
+    const drunk = drink > 1 ? ` · Drunk ×${drink.toFixed(1)}` : '';
+    add('sums', `Height ${formatPoints(height)} · Speed ×${speed.toFixed(1)}${drunk}`);
+    // Bigger scores get bigger letters.
+    pop.style.setProperty('--size', String(THREE.MathUtils.clamp(0.75 + points / 900, 0.8, 1.7)));
+
+    const [left, top] = this.onScreen(camera, x, y + 0.25, z);
+    pop.style.left = `${left}px`;
+    pop.style.top = `${top}px`;
+    this.root.append(pop);
+    void this.fly(pop, total);
+  }
+
+  /** Where a place in the world is on screen, kept clear of the edges. */
+  private onScreen(camera: THREE.Camera, x: number, y: number, z: number) {
+    const { innerWidth, innerHeight } = window;
+    this.at.set(x, y, z).project(camera);
+    // Behind the player, everything comes out mirrored.
+    if (this.at.z > 1) this.at.set(0, 0, 0);
+    const within = (value: number) => THREE.MathUtils.clamp(value, -0.55, 0.55);
+    return [
+      ((within(this.at.x) + 1) / 2) * innerWidth,
+      ((1 - within(this.at.y)) / 2) * innerHeight,
+    ];
+  }
+
+  private async fly(pop: HTMLElement, total: number) {
+    const { round } = this;
+    const from = pop.getBoundingClientRect();
+    const to = this.score.getBoundingClientRect();
+    const x = to.x + to.width / 2 - (from.x + from.width / 2);
+    const y = to.y + to.height / 2 - (from.y + from.height / 2);
+    const end = this.isStill ? { opacity: 0 } : { transform: `translate(${x}px, ${y}px) scale(0.15)`, opacity: 0.4 };
+    const flight = pop.animate([{}, end], {
+      delay: HANG_MS,
+      duration: FLIGHT_MS,
+      easing: 'cubic-bezier(0.6, 0, 0.9, 0.5)',
+      fill: 'forwards',
+    });
+    // Cancelled if a new round removes it.
+    await flight.finished.catch(() => undefined);
+    pop.remove();
+    if (round !== this.round) return;
+    this.landed = total;
+    if (this.isStill) return;
+    this.score.animate([{ transform: 'scale(1.6)', color: '#fff' }, {}], { duration: 450, easing: 'ease-out' });
+  }
+}

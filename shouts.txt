@@ -1,0 +1,22 @@
+# What the game shouts when a log scores.
+#
+# One shout per line. Add as many as you like, save, and the game picks one at
+# random from the section that matches the points scored.
+#
+# [250] means "250 points or more", up to the next section. You can change the
+# numbers or add sections. Lines starting with # are ignored.
+
+[0]
+Pas pire!
+
+[250]
+Malade!
+
+[450]
+Tabarnouche!
+
+[700]
+Câlisse!!
+
+[1000]
+TABARNAK!!!

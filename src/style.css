@@ -40,6 +40,97 @@ body {
   scale: 0 1;
 }
 
+#speed {
+  margin: 0.4rem 0 0;
+  font-variant-numeric: tabular-nums;
+}
+
+#scoreboard {
+  position: absolute;
+  top: 1.25rem;
+  left: 1.25rem;
+  min-width: 11rem;
+  padding: 0.7rem 1rem;
+  border-radius: 6px;
+  background: #0b0d14b3;
+  text-align: left;
+  font-variant-numeric: tabular-nums;
+}
+
+#scoreboard p {
+  margin: 0;
+}
+
+#scoreboard .player {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 1.5rem;
+}
+
+#score {
+  color: #ffc86b;
+  font-size: 1.7rem;
+  font-weight: 800;
+  line-height: 1.2;
+}
+
+/* Leaves the top of a narrow window to the scoreboard. */
+@media (max-width: 52rem) {
+  #turn {
+    margin-top: 7rem;
+  }
+}
+
+/* Points for a log, centred on where it landed. */
+.pop {
+  position: absolute;
+  width: max-content;
+  translate: -50% -50%;
+  font-size: calc(var(--size) * 1rem);
+  /* Keeps the letters readable in front of the flames. */
+  filter: drop-shadow(0 0 2px #1c0a02) drop-shadow(0 2px 6px #1c0a02);
+}
+
+.pop p {
+  margin: 0;
+  animation: pop 0.5s both cubic-bezier(0.2, 1.9, 0.4, 1);
+}
+
+.pop .shout {
+  color: #fff;
+  font-size: 1.7em;
+  font-weight: 800;
+  rotate: -5deg;
+  /* In front of the number below it. */
+  position: relative;
+  z-index: 1;
+  animation-delay: 0.12s;
+}
+
+.pop .points {
+  color: #ffe9bf;
+  font: 800 5em/1 Rockwell, Superclarendon, 'Roboto Slab', 'Bookman Old Style', Georgia, serif;
+  text-shadow:
+    0 0 0.04em #ffd27a,
+    0 0 0.16em #ff9d2e,
+    0 0 0.4em #ff6a14,
+    0 0 0.9em #d63a06;
+}
+
+.pop .sums {
+  font-size: 1rem;
+  font-weight: 600;
+  animation-delay: 0.3s;
+}
+
+@keyframes pop {
+  from {
+    scale: 0;
+    opacity: 0;
+  }
+}
+
 #crosshair {
   position: absolute;
   inset: 50% auto auto 50%;
@@ -200,7 +291,8 @@ body {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  #menu h1 {
+  #menu h1,
+  .pop p {
     animation: none;
   }
 }

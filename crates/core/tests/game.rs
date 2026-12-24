@@ -359,3 +359,67 @@ fn the_cabin_and_cars_are_solid() {
         assert!(missed > 1.9, "walked into {x}, {z}");
     }
 }
+
+#[test]
+fn higher_logs_score_more() {
+    let mut game = Game::new(1);
+    assert_eq!((game.score(), game.last_award()), (0, None));
+    build(&mut game, 1);
+    let first = game.last_award().unwrap();
+    assert_eq!(game.score(), first.points);
+    let mut game = Game::new(1);
+    build(&mut game, 5);
+    let fifth = game.last_award().unwrap();
+    assert!(
+        fifth.height_points > first.height_points * 1.5,
+        "{first:?} {fifth:?}"
+    );
+    assert!(game.score() > first.points + fifth.points);
+    assert!(game.tower_height() > fifth.position.y);
+}
+
+#[test]
+fn faster_logs_score_more() {
+    let award = |waited: f32| {
+        let mut game = Game::new(1);
+        run(&mut game, waited);
+        build(&mut game, 1);
+        game.last_award().unwrap()
+    };
+    let (fast, slow, slowest) = (award(0.0), award(10.0), award(60.0));
+    assert!(fast.points > slow.points && slow.points > slowest.points);
+    assert!(fast.speed < 3.0);
+    assert_eq!(slowest.speed, 1.0);
+}
+
+#[test]
+fn drinking_multiplies_points() {
+    let award = |drunkenness: f32| {
+        let mut game = Game::new(1);
+        game.set_drunkenness(drunkenness);
+        build(&mut game, 1);
+        game.last_award().unwrap()
+    };
+    let (sober, drunk) = (award(0.0), award(1.0));
+    assert_eq!((sober.drink, drunk.drink), (1.0, 2.0));
+    assert!(drunk.points.abs_diff(sober.points * 2) <= 1);
+}
+
+#[test]
+fn waiting_for_a_log_to_settle_costs_nothing() {
+    let mut game = Game::new(1);
+    let log = split_logs(&game)[0];
+    carry(
+        &mut game,
+        log,
+        Vector::new(0.0, 0.0, 0.0),
+        Rotation::IDENTITY,
+    );
+    game.move_held(Vector::new(0.0, 0.4, 0.0), Rotation::IDENTITY);
+    run(&mut game, 1.0);
+    game.release();
+    let bonus = game.speed_bonus();
+    run(&mut game, 0.5);
+    assert_eq!((game.turn(), game.hint()), (1, Hint::Settling));
+    assert!(bonus - game.speed_bonus() < 0.05);
+}

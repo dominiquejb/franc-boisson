@@ -1,4 +1,5 @@
 import * as THREE from 'three/webgpu';
+import { find } from './dom';
 
 const NAME_KEY = 'player-name';
 const DEFAULT_NAME = 'Player 1';
@@ -11,8 +12,6 @@ const COOLER_EDGE = new THREE.Vector3(4.25, 0.35, -0.52);
 const UP = new THREE.Vector3(0, 1, 0);
 /** How long the camera takes to reach the player's eyes after starting. */
 const ARRIVAL_SECONDS = 1.4;
-
-const find = <E extends HTMLElement>(selector: string) => document.querySelector<E>(selector)!;
 
 /** The start menu, shown over the campsite until the player presses START. */
 export class Menu {

@@ -138,6 +138,33 @@ impl Game {
         self.core.tower_size()
     }
 
+    pub fn score(&self) -> u32 {
+        self.core.score()
+    }
+
+    /// How the latest log scored: points, points for height, speed and drink
+    /// multipliers, then its position. Empty before the first one.
+    pub fn last_award(&self) -> Vec<f32> {
+        self.core.last_award().map_or_else(Vec::new, |award| {
+            let mut out = vec![
+                award.points as f32,
+                award.height_points,
+                award.speed,
+                award.drink,
+            ];
+            out.extend(award.position.to_array());
+            out
+        })
+    }
+
+    pub fn speed_bonus(&self) -> f32 {
+        self.core.speed_bonus()
+    }
+
+    pub fn tower_height(&self) -> f32 {
+        self.core.tower_height()
+    }
+
     pub fn release(&mut self) {
         self.core.release();
     }

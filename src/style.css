@@ -131,6 +131,95 @@ body {
   }
 }
 
+/* Waits a moment, so that the tower is seen falling first. */
+#over {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 1rem;
+  padding: 0 1rem;
+  background: radial-gradient(#04060dd9, #04060d8c);
+  animation: appear 0.4s 0.7s both;
+}
+
+#over[hidden] {
+  display: none;
+}
+
+#over > * {
+  margin: 0;
+  animation: pop 0.5s 0.8s both cubic-bezier(0.2, 1.9, 0.4, 1);
+}
+
+#over .shout {
+  color: #fff;
+  font-size: clamp(1.4rem, 3.5vw, 2.4rem);
+  font-weight: 800;
+  rotate: -4deg;
+  /* In front of the glow below it. */
+  position: relative;
+  z-index: 1;
+}
+
+#over h2 {
+  color: #ffe9bf;
+  font: 800 clamp(3rem, 12vw, 9rem) / 1 Rockwell, Superclarendon, 'Roboto Slab', 'Bookman Old Style', Georgia, serif;
+  text-shadow:
+    0 0 0.04em #ffd27a,
+    0 0 0.16em #ff9d2e,
+    0 0 0.4em #ff6a14,
+    0 0 0.9em #d63a06;
+}
+
+#over .result {
+  font-size: 1.3rem;
+  font-weight: 600;
+}
+
+#over .again {
+  margin-top: 1.5rem;
+  color: #fff;
+  font-size: 2rem;
+  font-weight: 800;
+  animation-delay: 1.2s;
+}
+
+#over kbd {
+  display: inline-block;
+  min-width: 1.1em;
+  margin: 0 0.2em;
+  padding: 0.15em 0.35em;
+  border-radius: 0.2em;
+  background: #ff8a2b;
+  box-shadow: 0 0.15em 0 #a84b08;
+  color: #241003;
+  font: inherit;
+  text-shadow: none;
+  animation: press 1.2s 2s infinite;
+}
+
+/* Points still in the air would fly over it. */
+.over .pop,
+.over #crosshair {
+  visibility: hidden;
+}
+
+@keyframes appear {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes press {
+  50% {
+    translate: 0 0.12em;
+    box-shadow: 0 0.03em 0 #a84b08;
+  }
+}
+
 #crosshair {
   position: absolute;
   inset: 50% auto auto 50%;
@@ -346,7 +435,10 @@ body {
 
 @media (prefers-reduced-motion: reduce) {
   #menu h1,
-  .pop p {
+  .pop p,
+  #over,
+  #over > *,
+  #over kbd {
     animation: none;
   }
 }

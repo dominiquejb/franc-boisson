@@ -49,9 +49,11 @@ Every log that comes to rest on the tower scores **height × speed**:
 
 The bigger the score, the bigger the shouting, the music and the fountain of empty
 tallboys. A log that lands on the coals or outside the fire scores nothing. The round
-ends when the tower falls, and your best score is kept in your browser.
+ends when the tower falls: press R to start again with a bare fire, a fresh pile of logs
+and no points. Your best score is kept in your browser.
 
-The shouts are listed in [shouts.txt](shouts.txt), sorted by score. To add one, open the
+The shouts are listed in [shouts.txt](shouts.txt), sorted by score, with a section for
+when the tower falls. To add one, open the
 file, add a line, save.
 
 ## The setting
@@ -101,7 +103,7 @@ ideas.
 | Scroll | Move the held log closer or further |
 | M | Mute |
 | + and − | Volume |
-| R | Rebuild after a collapse |
+| R | Start again after a collapse |
 | Esc | Pause |
 
 ## Setup (Windows and macOS)

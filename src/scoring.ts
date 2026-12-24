@@ -14,7 +14,6 @@ export const formatPoints = (points: number) => Math.round(points).toLocaleStrin
 
 /** The scoreboard in the corner, and the fuss made about every log that scores. */
 export class Scoring {
-  /** Best score of the rounds before this one. */
   private best = Number(localStorage.getItem(BEST_KEY)) || 0;
   private readonly root = find('#hud');
   private readonly name = find('#player');
@@ -34,6 +33,11 @@ export class Scoring {
     private readonly cans: CanBurst,
     private readonly sounds: Sounds,
   ) {}
+
+  /** Best score of the rounds before this one. */
+  get earlierBest() {
+    return this.best;
+  }
 
   /** Whether this round has beaten an earlier one. */
   get isNewBest() {

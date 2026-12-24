@@ -101,6 +101,9 @@ Open: the actual amounts, and how a match ends.
 - Logs already in the tower can't be picked up.
 - The tower has collapsed if any of its logs leaves the fire pit or drops
   by more than 25 cm during a turn, or if it all burns away.
+- After a collapse, everything starts again: the fire goes back to its two base logs,
+  the pile is refilled with new logs, and the score and turns go back to the start.
+  Nothing carries over but the best score. It waits for the player to press R.
 - The longer a turn goes on, the faster the tower burns.
 
 ## Technology (Decided)

@@ -7,6 +7,12 @@ When something changes for players, add a section here and set the same number i
 `package.json`: the middle number goes up for new things to do, the last one for
 fixes and touch-ups.
 
+## 0.2.1 (2026-12-24)
+
+- Dropping the tower now ends the game loud and clear: a giant GAME OVER, your score,
+  a kind word in Québécois, and a big R to press to play again.
+- R works after a collapse even when the game is paused.
+
 ## 0.2.0 (2026-12-24)
 
 - Sound! The fire crackles, logs knock together, boots crunch, the cooler squeaks and

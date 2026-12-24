@@ -215,14 +215,19 @@ export class Controls {
   };
 
   private readonly onKeyDown = (event: KeyboardEvent) => {
-    if (!this.playing || event.ctrlKey || event.metaKey) return;
+    if (event.ctrlKey || event.metaKey) return;
+    // Works while paused too, as the screen says so either way.
+    if (event.code === 'KeyR' && this.game.phase() === Phase.Collapsed) {
+      this.onRestart();
+      if (!this.playing) this.start();
+      return;
+    }
+    if (!this.playing) return;
     if (event.code === 'Escape') {
       this.pause();
     } else if (event.code in KEYS || event.code === JUMP_KEY || RUN_KEYS.includes(event.code)) {
       event.preventDefault();
       this.keys.add(event.code);
-    } else if (event.code === 'KeyR' && this.game.phase() === Phase.Collapsed) {
-      this.onRestart();
     }
   };
 

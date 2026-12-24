@@ -1,10 +1,13 @@
 import list from '../shouts.txt?raw';
 
 interface Section {
-  /** Fewest points that get a shout from this section. */
+  /** Fewest points that get a shout from this section, or `FAIL`. */
   least: number;
   shouts: string[];
 }
+
+/** Below any score. */
+const FAIL = -1;
 
 /** Reads the format explained at the top of `shouts.txt`. */
 function parse(text: string): Section[] {
@@ -14,7 +17,8 @@ function parse(text: string): Section[] {
     const line = raw.trim();
     if (!line || line.startsWith('#')) continue;
     const heading = line.match(/^\[\s*(\d+).*\]$/);
-    if (heading) section = { least: Number(heading[1]), shouts: [] };
+    if (/^\[\s*fail\s*\]$/i.test(line)) section = { least: FAIL, shouts: [] };
+    else if (heading) section = { least: Number(heading[1]), shouts: [] };
     else if (section.shouts.push(line) === 1) sections.push(section);
   }
   return sections.sort((a, b) => b.least - a.least);
@@ -31,3 +35,6 @@ export function pickShout(points: number) {
   last = choices[Math.floor(Math.random() * choices.length)] ?? '';
   return last;
 }
+
+/** A random shout for dropping the tower. */
+export const pickFailShout = () => pickShout(FAIL);

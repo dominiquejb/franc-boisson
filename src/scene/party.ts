@@ -39,8 +39,10 @@ export class Party extends THREE.Group {
     }
     this.total = places.length;
     this.cans = createCans(places, random, { isEmpty: true, shine: 0.16 });
+    // The label is most of a can, so it casts the shadow for all of it.
+    this.cans[1].castShadow = true;
     for (const part of this.cans) {
-      part.castShadow = part.receiveShadow = true;
+      part.receiveShadow = true;
       part.frustumCulled = false;
       this.add(part);
     }

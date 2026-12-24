@@ -255,6 +255,19 @@ body {
   opacity: 1;
 }
 
+#stats {
+  position: fixed;
+  inset: auto auto 0.75rem 0.75rem;
+  z-index: 1;
+  margin: 0;
+  padding: 0.5rem 0.75rem;
+  border-radius: 6px;
+  pointer-events: none;
+  background: #0b0d14d9;
+  color: #f3d9b8;
+  font: 500 0.8rem/1.4 ui-monospace, monospace;
+}
+
 #version {
   position: fixed;
   inset: auto 0.75rem 0.5rem auto;

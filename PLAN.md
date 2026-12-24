@@ -353,29 +353,33 @@ In multiplayer, everyone should get the same event at the same time, so that
 **Goal**: super smooth on any computer, old laptops included.
 
 First report (December 2026, v0.1.0): a lot of input lag when looking around, in
-Chrome on Windows.
+Chrome on Windows. **Still to be confirmed as fixed on that computer.** Ask for a
+screenshot after pressing F, which shows the frame rate, resolution and graphics card.
+If the card is called SwiftShader or "Basic Render", Chrome isn't using the real one.
 
-The mouse turns the camera directly, with no smoothing, so the likely cause is slow
-drawing. That isn't confirmed yet. Measure first, on that computer if possible:
+Done in 0.2.2, measured on a Mac:
 
-- Show the frame rate, the graphics card and whether WebGPU or WebGL2 is in use,
-  behind a key press, so that friends can send a screenshot.
-- Rule out Chrome drawing without the graphics card, or a laptop using its weaker one.
+- 76 draws per frame instead of 273. Fixed scenery is merged (`src/scene/merge.ts`), and
+  all logs are one mesh that the graphics card moves (`src/scene/logs.ts`). With the
+  processor slowed down 6 times, a frame went from about 13 ms to 7.
+- The resolution drops by itself on slow graphics cards, and only if that helps
+  (`src/resolution.ts`). Resolution was by far the biggest cost there.
+- The player's ears move only when the player does. Updating them in every frame cost
+  more than any other code of ours.
+- Four times fewer triangles behind the start menu.
+- Unused sounds are no longer generated, which froze the page at first.
 
-Suspects, to be measured:
+Left, if that isn't enough:
 
-- The fire's shadows. A light that shines all around draws the scene up to six more
-  times, every frame.
-- Resolution: up to twice the window's in each direction, plus antialiasing.
-- The glow effect over the whole screen.
-- Seven lights on every surface, and each log drawn separately.
-
-Then lower the resolution by itself when the frame rate drops, and add a quality
-setting only if that isn't enough.
+- The fire's shadows, about a quarter of the graphics card's time. They could update every
+  other frame.
+- The glow over the whole screen.
+- Seven lights on every surface.
+- A quality setting.
 
 ### To do
 
-- [ ] **Next**: make it run super smooth anywhere (see Performance above).
+- [ ] **Next**: confirm that it runs smoothly on slower computers (see Performance above).
 - [ ] Mobile support: touch controls for walking, looking, and picking up, turning and
       placing logs, and a layout that fits. It replaces the message phones get now.
       Needs the performance work first.

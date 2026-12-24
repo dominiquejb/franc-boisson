@@ -85,7 +85,7 @@ benches and the cooler.](docs/start-menu.jpg)
 | Logs that catch fire, shrink and turn to ash | Distant car pulls and a campfire radio |
 | A fire that grows and fades with its fuel | Québec trees, road sign and the birch |
 | Sound from all around, with owls and coyotes | Phones and tablets |
-| A cooler full of beers to admire, and a black 440i | Running smoothly on any computer |
+| A cooler full of beers to admire, and a black 440i | A beer to actually drink |
 
 See [PLAN.md](PLAN.md) for the detailed rules, technology choices, milestones and
 ideas.
@@ -103,6 +103,7 @@ ideas.
 | Scroll | Move the held log closer or further |
 | M | Mute |
 | + and − | Volume |
+| F | Show the frame rate and graphics card |
 | R | Start again after a collapse |
 | Esc | Pause |
 

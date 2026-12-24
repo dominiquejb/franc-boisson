@@ -116,28 +116,6 @@ function footstep() {
   return finish(out, 0.8);
 }
 
-/** Pushing off, with a rustle of clothes. */
-function jump() {
-  const out = silence(0.32);
-  const push = rumble(300);
-  add(out, 0, 0.1, (t) => 0.8 * push() * decay(t, 0.02));
-  const cloth = band((t) => 500 + 2600 * t, 1);
-  add(out, 0.02, 0.28, (t) => 0.4 * cloth(t) * Math.sin((Math.PI * t) / 0.28) ** 2);
-  return finish(out, 0.7);
-}
-
-function landing() {
-  const out = silence(0.4);
-  add(out, 0, 0.3, (t) => 0.8 * Math.sin(TAU * (75 * t + 2 * (1 - decay(t, 0.02)))) * decay(t, 0.05));
-  for (const start of [0, between(0.015, 0.04)]) {
-    const boot = rumble(360);
-    add(out, start, 0.2, (t) => 0.7 * boot() * decay(t, 0.03));
-  }
-  const grit = band(3000, 1);
-  add(out, 0.02, 0.2, (t) => 0.12 * grit(t) * decay(t, 0.05));
-  return finish(out, 0.9);
-}
-
 /** Bark scraping, as a log leaves the pile. */
 function scrape() {
   const out = silence(0.3);
@@ -341,31 +319,39 @@ function valley() {
   return toBuffer(ear(), ear());
 }
 
-/** Several takes of the same sound, so that it doesn't repeat itself exactly. */
-const takes = (count: number, make: () => AudioBuffer) => Array.from({ length: count }, make);
+/** How to make each sound, and in how many versions, so that it doesn't repeat itself exactly. */
+const RECIPES = {
+  knock: [5, knock],
+  thud: [3, thud],
+  footstep: [6, footstep],
+  scrape: [3, scrape],
+  coolerOpening: [1, coolerOpening],
+  coolerClosing: [1, coolerClosing],
+  canOpening: [1, canOpening],
+  emptyCan: [5, emptyCan],
+  woodNote: [1, woodNote],
+  register: [1, register],
+  sadTrombone: [1, sadTrombone],
+  fanfare: [1, fanfare],
+  collapse: [1, collapse],
+  firePop: [6, firePop],
+  fire: [1, fire],
+  clearing: [1, clearing],
+  valley: [1, valley],
+} as const;
 
-export function makeSounds() {
-  return {
-    knock: takes(5, knock),
-    thud: takes(3, thud),
-    footstep: takes(6, footstep),
-    jump: takes(2, jump),
-    landing: takes(2, landing),
-    scrape: takes(3, scrape),
-    coolerOpening: takes(1, coolerOpening),
-    coolerClosing: takes(1, coolerClosing),
-    canOpening: takes(1, canOpening),
-    emptyCan: takes(5, emptyCan),
-    woodNote: takes(1, woodNote),
-    register: takes(1, register),
-    sadTrombone: takes(1, sadTrombone),
-    fanfare: takes(1, fanfare),
-    collapse: takes(1, collapse),
-    firePop: takes(6, firePop),
-    fire: takes(1, fire),
-    clearing: takes(1, clearing),
-    valley: takes(1, valley),
-  };
+export type SoundName = keyof typeof RECIPES;
+export const SOUND_NAMES = Object.keys(RECIPES) as SoundName[];
+
+const made = new Map<SoundName, AudioBuffer[]>();
+
+/** All versions of a sound. The first call makes them, which can take a while. */
+export function makeSound(name: SoundName) {
+  let versions = made.get(name);
+  if (!versions) {
+    const [count, make] = RECIPES[name];
+    versions = Array.from({ length: count }, make);
+    made.set(name, versions);
+  }
+  return versions;
 }
-
-export type SoundName = keyof ReturnType<typeof makeSounds>;

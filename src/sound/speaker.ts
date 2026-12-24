@@ -29,6 +29,13 @@ export interface FarOptions {
 /** Far enough that walking around the camp doesn't change the direction. */
 const HORIZON = 200;
 
+/** Moves in metres and turns in radians too small to hear, and the least time between updates. */
+const MOVED = 0.02;
+const TURNED = 0.01;
+const LISTEN_SECONDS = 0.03;
+/** Changes to a loop's volume or speed too small to hear. */
+const AUDIBLE = 0.01;
+
 /** Plays sounds around the player. Browsers only allow it after a click or key press. */
 export class Speaker {
   private readonly context: AudioContext;
@@ -38,6 +45,9 @@ export class Speaker {
   private readonly forward = new THREE.Vector3();
   private readonly up = new THREE.Vector3();
   private readonly position = new THREE.Vector3();
+  private readonly heardFrom = new THREE.Vector3(Infinity);
+  private readonly heardTurn = new THREE.Quaternion();
+  private heardAt = 0;
   private voices = 0;
   private paused = false;
 
@@ -73,6 +83,14 @@ export class Speaker {
   listenFrom(camera: THREE.Camera) {
     const { listener } = this.context;
     const { x, y, z } = this.position.setFromMatrixPosition(camera.matrixWorld);
+    // Each change below waits for the audio thread, which adds up over many frames.
+    const { currentTime } = this.context;
+    const isStill =
+      this.position.distanceTo(this.heardFrom) < MOVED && camera.quaternion.angleTo(this.heardTurn) < TURNED;
+    if (isStill || currentTime - this.heardAt < LISTEN_SECONDS) return;
+    this.heardFrom.copy(this.position);
+    this.heardTurn.copy(camera.quaternion);
+    this.heardAt = currentTime;
     camera.getWorldDirection(this.forward);
     this.up.setFromMatrixColumn(camera.matrixWorld, 1);
     const { forward: f, up: u } = this;
@@ -157,8 +175,11 @@ export class Speaker {
     source.connect(gain);
     (at ? gain.connect(this.panner(at)) : gain).connect(this.master);
     source.start(0, loopStart);
+    let [lastVolume, lastRate] = [0, 1];
     return {
       set: (volume: number, rate: number) => {
+        if (Math.abs(volume - lastVolume) < AUDIBLE && Math.abs(rate - lastRate) < AUDIBLE) return;
+        [lastVolume, lastRate] = [volume, rate];
         gain.gain.setTargetAtTime(volume, this.context.currentTime, 0.15);
         source.playbackRate.setTargetAtTime(rate, this.context.currentTime, 0.15);
       },

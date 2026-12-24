@@ -1,10 +1,10 @@
-import { ANIMALS, FOREST } from './nature';
-import { makeSounds } from './recipes';
+import { ANIMALS } from './nature';
+import forest from './nature/forest.mp3';
+import { makeSound, SOUND_NAMES } from './recipes';
 import { Speaker } from './speaker';
 
 /* For judging the sounds one by one, at /sounds.html on the dev server. Not published. */
 
-const made = makeSounds();
 let context: AudioContext | undefined;
 let playing: AudioBufferSourceNode | undefined;
 let speaker: Speaker | undefined;
@@ -24,24 +24,27 @@ function playDry(sound: AudioBuffer) {
   playing.start();
 }
 
-for (const [name, takes] of Object.entries(made)) {
+for (const name of SOUND_NAMES) {
   if (name === 'clearing' || name === 'valley') continue; // The echoes themselves.
   let next = 0;
   const label = name.replace(/([A-Z])/g, ' $1').toLowerCase();
-  addButton('#made', label, () => playDry(takes[next++ % takes.length]));
+  addButton('#made', label, () => {
+    const takes = makeSound(name);
+    playDry(takes[next++ % takes.length]);
+  });
 }
 
 const load = async (url: string) => {
   context ??= new AudioContext();
   return context.decodeAudioData(await (await fetch(url)).arrayBuffer());
 };
-addButton('#recorded', 'forest', async () => playDry(await load(FOREST.url)));
+addButton('#recorded', 'Charlevoix night', async () => playDry(await load(forest)));
 for (const { name, calls, distance, volume } of ANIMALS) {
   let next = 0;
   addButton('#recorded', name, async () => playDry(await load(calls[next++ % calls.length])));
   let nextFar = 0;
   addButton('#far', `${name}, far away`, async () => {
-    speaker ??= new Speaker(made.clearing[0], made.valley[0]);
+    speaker ??= new Speaker(makeSound('clearing')[0], makeSound('valley')[0]);
     speaker.setVolume(0.64);
     const call = await speaker.load(calls[nextFar++ % calls.length]);
     speaker.playFar(call, { direction: Math.random() * Math.PI * 2, distance, volume });

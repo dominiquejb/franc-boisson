@@ -4,7 +4,16 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Franc Boisson</title>
+    <meta name="description" content="Reverse Jenga around a campfire, deep in the Québec countryside. Stack logs on the fire, get shouted at." />
+    <meta property="og:title" content="Franc-Boisson" />
+    <meta property="og:description" content="Reverse Jenga around a campfire, deep in the Québec countryside. Stack logs on the fire, get shouted at." />
+    <meta property="og:image" content="https://dominiquejb.github.io/franc-boisson/preview.jpg" />
+    <meta property="og:url" content="https://dominiquejb.github.io/franc-boisson/" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" href="/icon.svg" type="image/svg+xml" />
     <link rel="stylesheet" href="/src/style.css" />
+    <!-- Starts it right away, rather than once the scripts are in. -->
+    <link rel="preload" href="/src/wasm/game_bg.wasm" as="fetch" type="application/wasm" crossorigin />
   </head>
   <body>
     <canvas id="game"></canvas>
@@ -38,6 +47,7 @@
         <p>You can't stack logs with your thumbs. Put down the phone, crack open a tallboy, and come back on a computer with a keyboard and mouse.</p>
       </div>
     </div>
+    <pre id="stats" hidden></pre>
     <small id="version"></small>
     <script type="module" src="/src/main.ts"></script>
   </body>

@@ -7,6 +7,14 @@ When something changes for players, add a section here and set the same number i
 `package.json`: the middle number goes up for new things to do, the last one for
 fixes and touch-ups.
 
+## 0.2.2 (2026-12-24)
+
+- Runs a lot smoother on slower computers. If the graphics card still can't keep up, the
+  picture gets a bit coarser by itself.
+- Starts faster, with less freezing.
+- F shows the frame rate and graphics card, for when it's slow anyway.
+- The tab has an icon, and shared links show a picture.
+
 ## 0.2.1 (2026-12-24)
 
 - Dropping the tower now ends the game loud and clear: a giant GAME OVER, your score,

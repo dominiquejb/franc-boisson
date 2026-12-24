@@ -3,6 +3,7 @@ import { color, mix, mx_noise_float, positionWorld, smoothstep } from 'three/tsl
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { createParkedCars } from './cars';
 import { createFlagpole } from './flag';
+import { mergeFixed } from './merge';
 import { seededRandom } from './random';
 
 /** Everything beyond the play area: ground, tree line, cabin, flag and driveway. */
@@ -15,7 +16,7 @@ export function createSurroundings(): THREE.Group {
   yard.add(createCabin(), createDriveway(), flagpole);
   yard.position.copy(CABIN);
   yard.lookAt(0, 0, 0);
-  yard.updateMatrixWorld();
+  mergeFixed(yard);
   group.add(createGround(), createTrees(yard), yard);
   return group;
 }

@@ -1,5 +1,6 @@
 import * as THREE from 'three/webgpu';
 import type { Cooler } from './cooler';
+import { mergeFixed } from './merge';
 import { seededRandom } from './random';
 
 /** Matches `PropKind` in crates/core/src/layout.rs. */
@@ -32,7 +33,6 @@ export function createProps(data: Float32Array, cooler: Cooler): THREE.Group {
       // Its origin is on the ground rather than in the middle.
       cooler.position.set(x, y - b, z);
       cooler.quaternion.set(qx, qy, qz, qw);
-      group.add(cooler);
       continue;
     }
     let mesh: THREE.Mesh;
@@ -60,5 +60,7 @@ export function createProps(data: Float32Array, cooler: Cooler): THREE.Group {
     mesh.receiveShadow = true;
     group.add(mesh);
   }
-  return group;
+  mergeFixed(group);
+  // Its lid moves.
+  return group.add(cooler);
 }

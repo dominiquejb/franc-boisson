@@ -6,9 +6,11 @@ import { version } from '../package.json';
 import { Controls } from './controls';
 import { Hud, Phase } from './hud';
 import { Menu } from './menu';
+import { Resolution } from './resolution';
 import { CanBurst } from './scene/can-burst';
 import { Scoring } from './scoring';
 import { Sounds } from './sound/sounds';
+import { Stats } from './stats';
 import { Cooler } from './scene/cooler';
 import { Fire } from './scene/fire';
 import { Logs } from './scene/logs';
@@ -28,7 +30,12 @@ document.querySelector('#version')!.textContent = `v${version}`;
 
 async function start() {
   const canvas = document.querySelector<HTMLCanvasElement>('#game')!;
-  const renderer = new THREE.WebGPURenderer({ canvas, antialias: true });
+  const renderer = new THREE.WebGPURenderer({
+    canvas,
+    antialias: true,
+    // For laptops with two graphics cards.
+    powerPreference: 'high-performance',
+  });
   const [{ memory }] = await Promise.all([init(), renderer.init()]);
   renderer.shadowMap.enabled = true;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -70,16 +77,17 @@ async function start() {
 
   const resize = () => {
     const { innerWidth, innerHeight } = window;
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.setPixelRatio(resolution.pixelRatio);
     renderer.setSize(innerWidth, innerHeight, false);
     camera.aspect = innerWidth / innerHeight;
     camera.updateProjectionMatrix();
   };
+  const resolution = new Resolution(resize);
   window.addEventListener('resize', resize);
   resize();
 
   // Handy for poking at the simulation from the console.
-  if (import.meta.env.DEV) Object.assign(window, { game });
+  if (import.meta.env.DEV) Object.assign(window, { game, renderer, scene, camera });
 
   const sounds = new Sounds(game);
   const scoring = new Scoring(game, cans, sounds);
@@ -92,10 +100,13 @@ async function start() {
     sounds.start();
     controls.start();
   });
+  const stats = new Stats(renderer);
   const timer = new THREE.Timer();
   let fireSpeed = 1;
   await renderer.setAnimationLoop((now: number) => {
     timer.update(now);
+    resolution.update(now);
+    stats.update(now);
     // A long stall shouldn't become a leap.
     const delta = Math.min(timer.getDelta(), 0.1);
     if (menu.isOpen) {

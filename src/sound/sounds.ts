@@ -5,7 +5,7 @@ import type { Cooler } from '../scene/cooler';
 import { find, setText } from '../dom';
 import { Phase } from '../hud';
 import { ANIMALS, type Animal } from './nature';
-import { makeSounds } from './recipes';
+import { makeSound, SOUND_NAMES } from './recipes';
 import { loadRecordings, loopOf, type RecordedName, type Takes } from './recordings';
 import { Speaker, type PlayOptions } from './speaker';
 
@@ -41,11 +41,10 @@ function pickAnimal() {
 
 /** Decides what is heard, and when. Silent until `start`. */
 export class Sounds {
-  private readonly made = makeSounds();
-  /** Everything to choose from. Recordings take over from generated sounds as they come in. */
-  private takes: Takes = { ...this.made, walking: this.made.footstep, running: this.made.footstep };
+  private recorded: Takes = {};
   private readonly loading = loadRecordings().then((recorded) => {
-    this.takes = { ...this.takes, ...recorded };
+    this.recorded = recorded;
+    void this.prepare();
   });
   private readonly notice = find('#volume');
   private readonly at = new THREE.Vector3();
@@ -75,7 +74,7 @@ export class Sounds {
   /** Has to come from a click or key press. */
   start() {
     try {
-      this.speaker = new Speaker(this.made.clearing[0], this.made.valley[0]);
+      this.speaker = new Speaker(makeSound('clearing')[0], makeSound('valley')[0]);
     } catch (error) {
       // Better a silent game than none.
       console.error(error);
@@ -135,11 +134,29 @@ export class Sounds {
     this.play('register', { volume: 0.3, pan: -0.5 });
   }
 
+  /** Recordings if there are any, or else the generated version. */
+  private takesOf(name: RecordedName): AudioBuffer[] {
+    const recorded = this.recorded[name];
+    if (recorded) return recorded;
+    if (name === 'night') return [];
+    return makeSound(name === 'walking' || name === 'running' ? 'footstep' : name);
+  }
+
+  /** Makes the sounds that aren't recorded, one at a time so that nothing stutters. */
+  private async prepare() {
+    const { recorded } = this;
+    for (const name of SOUND_NAMES) {
+      if (recorded[name] || (name === 'footstep' && recorded.walking && recorded.running)) continue;
+      await new Promise((resolve) => setTimeout(resolve, 50));
+      makeSound(name);
+    }
+  }
+
   private startLoops(speaker: Speaker) {
-    const [fire] = this.takes.fire!;
+    const [fire] = this.takesOf('fire');
     // The generated one joins up with itself as it is.
-    this.fire = speaker.loop(fire, FIRE_AT, fire === this.made.fire[0] ? undefined : loopOf(fire));
-    const night = this.takes.night?.[0];
+    this.fire = speaker.loop(fire, FIRE_AT, this.recorded.fire ? loopOf(fire) : undefined);
+    const night = this.recorded.night?.[0];
     if (night) speaker.loop(night, undefined, loopOf(night)).set(NIGHT_VOLUME, 1);
   }
 
@@ -177,8 +194,8 @@ export class Sounds {
   }
 
   private play(name: RecordedName, options?: PlayOptions) {
-    const takes = this.takes[name];
-    if (takes) this.speaker?.play(pick(takes), options);
+    const takes = this.takesOf(name);
+    if (takes.length) this.speaker?.play(pick(takes), options);
   }
 
   private hearFire(speed: number, delta: number) {

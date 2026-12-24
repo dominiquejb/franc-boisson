@@ -25,6 +25,7 @@ const plastic = (hex: number) =>
 
 export class Cooler extends THREE.Group {
   private readonly lid = createLid();
+  private readonly contents = [createIce(), ...createStock()];
   /** Lights the cans from the lid while it's open, as nothing else out here would. */
   private readonly lamp = new THREE.PointLight(0xe4efff, 0, 1.8, 1.6);
   private readonly ray = new THREE.Ray();
@@ -38,7 +39,7 @@ export class Cooler extends THREE.Group {
     super();
     this.lid.position.set(0, BODY_HEIGHT + 0.002, -DEPTH / 2);
     this.lamp.position.set(0, BODY_HEIGHT + 0.42, -0.12);
-    this.add(createBody(), createIce(), ...createStock(), this.lid, this.lamp);
+    this.add(createBody(), ...this.contents, this.lid, this.lamp);
   }
 
   get isOpen() {
@@ -75,6 +76,8 @@ export class Cooler extends THREE.Group {
     const { rotation } = this.lid;
     rotation.x = THREE.MathUtils.damp(rotation.x, this.opened ? OPEN_ANGLE : 0, 7, delta);
     this.lamp.intensity = 0.5 * (rotation.x / OPEN_ANGLE);
+    const isShut = Math.abs(rotation.x) < 0.001;
+    for (const part of this.contents) part.visible = !isShut;
   }
 }
 

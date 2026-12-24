@@ -3,17 +3,10 @@ import barredOwl2 from './nature/barred-owl-2.mp3';
 import barredOwl3 from './nature/barred-owl-3.mp3';
 import coyotes1 from './nature/coyotes-1.mp3';
 import coyotes2 from './nature/coyotes-2.mp3';
-import forest from './nature/forest.mp3';
 import hornedOwl1 from './nature/horned-owl-1.mp3';
 import hornedOwl2 from './nature/horned-owl-2.mp3';
 
 /* Real recordings. Their sources are in SOUNDS.md. */
-
-export const FOREST = {
-  url: forest,
-  /** The part that joins up with itself. A little more on both sides hides the seam. */
-  loop: [0.5, 40.5] as const,
-};
 
 export interface Animal {
   name: string;

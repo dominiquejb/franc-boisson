@@ -2,6 +2,7 @@ import * as THREE from 'three/webgpu';
 import { pass } from 'three/tsl';
 import { bloom } from 'three/addons/tsl/display/BloomNode.js';
 import init, { Game } from './wasm/game';
+import { version } from '../package.json';
 import { Controls } from './controls';
 import { Hud, Phase } from './hud';
 import { Menu } from './menu';
@@ -21,6 +22,8 @@ const GRACE_SPEED = 0.2;
 const randomSeed = () => crypto.getRandomValues(new Uint32Array(1))[0];
 
 const message = document.querySelector<HTMLElement>('#message')!;
+
+document.querySelector('#version')!.textContent = `v${version}`;
 
 async function start() {
   const canvas = document.querySelector<HTMLCanvasElement>('#game')!;

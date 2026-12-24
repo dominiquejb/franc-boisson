@@ -1,2 +1,7 @@
 [target.wasm32-unknown-unknown]
 rustflags = ["-C", "target-feature=+simd128"]
+
+# For `npm run test:wasm`. The path is relative to `crates/core`.
+[target.wasm32-wasip1]
+rustflags = ["-C", "target-feature=+simd128"]
+runner = ["node", "--no-warnings", "run-wasm-test.mjs"]

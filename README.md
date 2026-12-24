@@ -98,10 +98,16 @@ The pinned Rust version and wasm target install themselves on first build.
 | `npm run dev` | Builds the wasm quickly and starts the dev server |
 | `npm run wasm:dev` | Rebuilds the wasm after a Rust change; the page reloads |
 | `npm test` | Runs the simulation tests |
+| `npm run test:wasm` | Runs them as wasm, like the published game; slower, but the same on every computer |
 | `npm run build` | Optimised production build in `dist/` |
 
 Every push to `main` runs the tests, then puts the game online with GitHub Pages
 (`.github/workflows/publish.yml`).
+
+## Versions
+
+[CHANGELOG.md](CHANGELOG.md) lists what changed in each version. The number shown at
+the bottom of the game comes from `package.json`.
 
 ## Layout
 

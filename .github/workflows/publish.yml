@@ -16,20 +16,22 @@ concurrency:
 
 jobs:
   test:
-    # The physics tests are tuned on an Apple chip. Rounding differs a little on other
-    # processors, enough for logs to land elsewhere and fail them. The published wasm
-    # isn't affected, since it computes the same everywhere.
-    runs-on: macos-latest
+    # Run as wasm, like the published game. Compiled for this machine's own processor,
+    # rounding differs enough for logs to land elsewhere and fail the tests.
+    runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
       - uses: actions/cache@v6
         with:
           path: |
             ~/.cargo/registry
             target
-          key: test-${{ runner.os }}-${{ hashFiles('Cargo.lock', 'rust-toolchain.toml') }}
+          key: test-${{ hashFiles('Cargo.lock', 'rust-toolchain.toml') }}
       - run: rustup toolchain install
-      - run: cargo test --workspace --locked
+      - run: npm run test:wasm
 
   build:
     runs-on: ubuntu-latest

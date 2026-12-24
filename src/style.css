@@ -153,6 +153,17 @@ body {
   padding: 0 1rem;
 }
 
+#version {
+  position: fixed;
+  inset: auto 0.75rem 0.5rem auto;
+  z-index: 1;
+  pointer-events: none;
+  color: #f3d9b8;
+  opacity: 0.65;
+  font: 500 0.75rem/1 system-ui, sans-serif;
+  text-shadow: 0 1px 3px #000;
+}
+
 /* The menu's first frames come before the scene, so it starts from its own dark sky. */
 #menu {
   position: fixed;

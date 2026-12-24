@@ -8,15 +8,70 @@
 
 [0]
 Pas pire!
+Pas si pire!
+Tiguidou!
+C'est un début!
+Mieux que rien!
+Ça fait la job!
+Envoye, envoye!
+On lâche pas!
+Moyen moyen...
+Bof, ça compte!
+Ma grand-mère fait mieux!
+C'est droit, mettons!
 
 [250]
 Malade!
+Écœurant!
+Ben coudonc!
+Attache ta tuque!
+Wô les moteurs!
+Ça chauffe!
+C'est l'fun en titi!
+Ça, c'est d'la bûche!
+Swigne ta bûche!
+Pas piqué des vers!
+Heille, ça fesse!
+Sors la poutine!
 
 [450]
 Tabarnouche!
+Tabarouette!
+Câline de bine!
+Cibole!
+Mautadit!
+Torrieux!
+Batinse!
+Caltor!
+Bonyenne!
+Crime pof!
+Ayoye donc!
+Saint-Franc-de-Boisson!
 
 [700]
 Câlisse!!
+Crisse!!
+Ciboire!!
+Simonac!!
+Sacrament!!
+Calvaire!!
+Viarge!!
+Baptême!!
+Ostie qu'c'est beau!!
+Câlisse de belle bûche!!
+Crisse que ça monte!!
+Maudit calvaire!!
 
 [1000]
 TABARNAK!!!
+OSTIE D'TABARNAK!!!
+CRISSE DE TABARNAK!!!
+CÂLISSE DE CIBOIRE!!!
+SAINT-CIBOIRE!!!
+VIARGE DE CÂLISSE!!!
+CALVAIRE D'OSTIE!!!
+TABARNAK DE TOUR!!!
+MON OSTIE D'MALADE!!!
+APPELLE LES POMPIERS!!!
+LE CURÉ VA NOUS TUER!!!
+J'EN PISSE DE JOIE!!!

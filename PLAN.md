@@ -296,8 +296,37 @@ miss, and never announced.
 In multiplayer, everyone should get the same event at the same time, so that
 "did you see that?" works.
 
+### Performance
+
+**Goal**: super smooth on any computer, old laptops included.
+
+First report (December 2026, v0.1.0): a lot of input lag when looking around, in
+Chrome on Windows.
+
+The mouse turns the camera directly, with no smoothing, so the likely cause is slow
+drawing. That isn't confirmed yet. Measure first, on that computer if possible:
+
+- Show the frame rate, the graphics card and whether WebGPU or WebGL2 is in use,
+  behind a key press, so that friends can send a screenshot.
+- Rule out Chrome drawing without the graphics card, or a laptop using its weaker one.
+
+Suspects, to be measured:
+
+- The fire's shadows. A light that shines all around draws the scene up to six more
+  times, every frame.
+- Resolution: up to twice the window's in each direction, plus antialiasing.
+- The glow effect over the whole screen.
+- Seven lights on every surface, and each log drawn separately.
+
+Then lower the resolution by itself when the frame rate drops, and add a quality
+setting only if that isn't enough.
+
 ### To do
 
+- [ ] **Next**: make it run super smooth anywhere (see Performance above).
+- [ ] Mobile support: touch controls for walking, looking, and picking up, turning and
+      placing logs, and a layout that fits. It replaces the message phones get now.
+      Needs the performance work first.
 - [x] Scoring for each log, and a best score.
 - [ ] Points for a collapse, once there is multiplayer.
 - [ ] Tune the scoring by playing.

@@ -7,6 +7,10 @@ When something changes for players, add a section here and set the same number i
 `package.json`: the middle number goes up for new things to do, the last one for
 fixes and touch-ups.
 
+## 0.1.1 (2026-12-24)
+
+- A lot more shouting: every score range now has a dozen shouts, picked at random.
+
 ## 0.1.0 (2026-12-24)
 
 The first version anyone can play, alone, at

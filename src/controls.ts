@@ -6,6 +6,10 @@ import type { Logs } from './scene/logs';
 
 const EYE_HEIGHT = 1.6;
 const WALK_SPEED = 2.4;
+const RUN_SPEED = 5;
+/** Upwards, in metres per second. Enough to clear about half a metre. */
+const JUMP_SPEED = 3.2;
+const GRAVITY = 9.8;
 const LOOK_SPEED = 0.0022;
 const TURN_SPEED = 0.008;
 const MAX_PITCH = 1.45;
@@ -28,6 +32,9 @@ const KEYS: Record<string, [x: number, z: number]> = {
   ArrowRight: [1, 0],
 };
 
+const RUN_KEYS = ['ShiftLeft', 'ShiftRight'];
+const JUMP_KEY = 'Space';
+
 const UP = new THREE.Vector3(0, 1, 0);
 const RIGHT = new THREE.Vector3(1, 0, 0);
 
@@ -41,6 +48,9 @@ export class Controls {
   private readonly pointer = new THREE.Vector2();
   private readonly keys = new Set<string>();
   private turning = false;
+  /** Height of the player's feet, and how fast they are rising. */
+  private height = 0;
+  private rising = 0;
   private holdDistance = HOLD_DISTANCE.start;
   /** Orientation of the held log relative to where the player faces. */
   private readonly heldTurn = new THREE.Quaternion();
@@ -77,22 +87,32 @@ export class Controls {
     return document.pointerLockElement === this.canvas;
   }
 
+  /** Starts or resumes playing. Has to come from a click or key press, to lock the mouse. */
+  start() {
+    this.playing = true;
+    this.canvas.style.cursor = 'none';
+    void this.lock();
+  }
+
   /** Call before advancing the simulation. */
   update(delta: number) {
     if (this.playing && !this.locked && !this.turning) this.turnAtEdges(delta);
     this.facing.setFromAxisAngle(UP, this.yaw);
     this.step.set(0, 0, 0);
     for (const key of this.keys) {
+      if (!(key in KEYS)) continue;
       const [x, z] = KEYS[key];
       this.step.x += x;
       this.step.z += z;
     }
     if (this.step.lengthSq() > 0) {
-      this.step.normalize().multiplyScalar(WALK_SPEED * delta).applyQuaternion(this.facing);
+      const speed = RUN_KEYS.some((key) => this.keys.has(key)) ? RUN_SPEED : WALK_SPEED;
+      this.step.normalize().multiplyScalar(speed * delta).applyQuaternion(this.facing);
       this.game.walk(this.step.x, this.step.z);
     }
 
-    this.camera.position.set(this.game.player_x(), EYE_HEIGHT, this.game.player_z());
+    this.jump(delta);
+    this.camera.position.set(this.game.player_x(), EYE_HEIGHT + this.height, this.game.player_z());
     this.camera.rotation.set(this.pitch, this.yaw, 0);
     this.camera.updateMatrixWorld();
     this.camera.getWorldDirection(this.look);
@@ -104,6 +124,14 @@ export class Controls {
       this.game.move_held(target.x, target.y, target.z, turn.x, turn.y, turn.z, turn.w);
     }
     this.logs.highlight(held === undefined && this.playing ? this.pick() : undefined);
+  }
+
+  /** Only lifts the view. Obstacles still block the player in the air. */
+  private jump(delta: number) {
+    if (this.height === 0 && this.keys.has(JUMP_KEY)) this.rising = JUMP_SPEED;
+    this.height += this.rising * delta - (GRAVITY * delta ** 2) / 2;
+    this.rising -= GRAVITY * delta;
+    if (this.height <= 0) this.height = this.rising = 0;
   }
 
   private turnAtEdges(delta: number) {
@@ -124,9 +152,7 @@ export class Controls {
 
   private readonly onMouseDown = (event: MouseEvent) => {
     if (!this.playing) {
-      this.playing = true;
-      this.canvas.style.cursor = 'none';
-      void this.lock();
+      this.start();
       return;
     }
     if (event.button === 2) this.turning = true;
@@ -187,7 +213,7 @@ export class Controls {
     if (!this.playing || event.ctrlKey || event.metaKey) return;
     if (event.code === 'Escape') {
       this.pause();
-    } else if (event.code in KEYS) {
+    } else if (event.code in KEYS || event.code === JUMP_KEY || RUN_KEYS.includes(event.code)) {
       event.preventDefault();
       this.keys.add(event.code);
     } else if (event.code === 'KeyR' && this.game.phase() === Phase.Collapsed) {

@@ -5,6 +5,19 @@ played with friends.
 
 Status key: **Decided**, **Leaning** (current preference, not committed), **Open**.
 
+## Tone (Decided)
+
+**The game is ridiculous and doesn't take itself seriously.** Every idea should be
+weighed against this.
+
+- When in doubt, go way too far. The start menu buries the camp in about 1,300 empty
+  tallboys. That was far more than expected, and it stays exactly because of that.
+- Don't tone a joke down to be tasteful or realistic.
+- Play it straight around the joke. The scene looks good and the physics is fair, which
+  makes the nonsense funnier.
+- The joke never gets in the way of playing. The empties vanish on START, so the game
+  begins with a clean camp.
+
 ## Setting (Decided)
 
 Outside in the woods at night, at a cabin with friends, around a campfire, deep

@@ -3,8 +3,8 @@ import type { Cooler } from './cooler';
 import { seededRandom } from './random';
 
 /** Matches `PropKind` in crates/core/src/layout.rs. */
-const Kind = { Stone: 0, Bench: 1, Stake: 2, BurningLog: 3, Cooler: 4 } as const;
-const STRIDE = 11;
+export const Kind = { Stone: 0, Bench: 1, Stake: 2, BurningLog: 3, Cooler: 4 } as const;
+export const STRIDE = 11;
 
 /** Draws the fixed scenery the simulation reports, and puts the cooler in its place. */
 export function createProps(data: Float32Array, cooler: Cooler): THREE.Group {

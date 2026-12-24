@@ -12,7 +12,15 @@
       <p id="turn"></p>
       <div id="grace-track"><div id="grace"></div></div>
       <div id="crosshair"></div>
-      <p id="message">Lighting the fire…</p>
+      <p id="message"></p>
+    </div>
+    <div id="menu">
+      <h1>Franc-Boisson</h1>
+      <form autocomplete="off">
+        <label for="player-name">Your name</label>
+        <input id="player-name" type="text" maxlength="16" spellcheck="false" />
+        <button id="start" type="submit" disabled>Lighting the fire…</button>
+      </form>
     </div>
     <script type="module" src="/src/main.ts"></script>
   </body>

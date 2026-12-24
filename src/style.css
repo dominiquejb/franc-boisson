@@ -61,3 +61,146 @@ body {
   margin: 0;
   padding: 0 1rem;
 }
+
+/* The menu's first frames come before the scene, so it starts from its own dark sky. */
+#menu {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: center;
+  box-sizing: border-box;
+  padding: 9vh 1.5rem 7vh;
+  overflow: auto;
+  color: #f3d9b8;
+  font: 500 1rem/1.4 system-ui, sans-serif;
+  background: linear-gradient(#04060dcc, #04060d00 45%, #04060d00 55%, #04060dd9);
+  transition:
+    opacity 0.7s,
+    visibility 0.7s;
+}
+
+#menu.closed {
+  opacity: 0;
+  visibility: hidden;
+}
+
+/* The menu covers these until the game starts. */
+#hud:has(~ #menu:not(.closed)) {
+  visibility: hidden;
+}
+
+#menu h1 {
+  margin: 0;
+  font: 700 clamp(2.6rem, 11vw, 8rem) / 1 Rockwell, Superclarendon, 'Roboto Slab', 'Bookman Old Style',
+    Georgia, serif;
+  letter-spacing: 0.01em;
+  text-align: center;
+  color: #ffe9bf;
+  text-shadow:
+    0 0 0.04em #ffd27a,
+    0 0 0.16em #ff9d2e,
+    0 0 0.4em #ff6a14,
+    0 0 0.9em #d63a06;
+  animation: flicker 5s infinite;
+}
+
+/* Uneven, like firelight. */
+@keyframes flicker {
+  0%,
+  100% {
+    filter: brightness(1);
+  }
+  13% {
+    filter: brightness(1.12);
+  }
+  21% {
+    filter: brightness(0.93);
+  }
+  38% {
+    filter: brightness(1.08);
+  }
+  52% {
+    filter: brightness(0.96);
+  }
+  60% {
+    filter: brightness(1.14);
+  }
+  83% {
+    filter: brightness(0.9);
+  }
+}
+
+#menu form {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  width: min(22rem, 100%);
+  text-align: center;
+}
+
+#menu label {
+  text-shadow: 0 1px 4px #000;
+}
+
+#menu input,
+#menu button {
+  box-sizing: border-box;
+  width: 100%;
+  border-radius: 6px;
+  font: inherit;
+  text-align: center;
+}
+
+#menu input {
+  padding: 0.7rem;
+  border: 1px solid #f3d9b866;
+  background: #0b0d14cc;
+  color: inherit;
+  font-size: 1.2rem;
+}
+
+#menu input::placeholder {
+  color: #f3d9b899;
+}
+
+#menu button {
+  margin-top: 0.5rem;
+  padding: 1rem;
+  border: 0;
+  background: #ff8a2b;
+  color: #241003;
+  font-size: 1.9rem;
+  font-weight: 800;
+  line-height: 1.2;
+  letter-spacing: 0.08em;
+  cursor: pointer;
+}
+
+#menu button:hover:enabled {
+  background: #ffa14d;
+}
+
+#menu button:active:enabled {
+  background: #ec7415;
+}
+
+#menu button:disabled {
+  background: #3a2a1e;
+  color: #f3d9b8;
+  font-size: 1.2rem;
+  letter-spacing: normal;
+  cursor: progress;
+}
+
+#menu :is(input, button):focus-visible {
+  outline: 3px solid #ffe9bf;
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #menu h1 {
+    animation: none;
+  }
+}

@@ -1,5 +1,6 @@
 import * as THREE from 'three/webgpu';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import { createCans } from './cans';
 import { seededRandom } from './random';
 
 /*
@@ -19,10 +20,6 @@ const REACH = 2;
 /** Walking this far away lets the lid fall shut. */
 const CLOSE_DISTANCE = 2.2;
 
-const LABELS = [
-  0xc8201e, 0x1646b8, 0x0f8a3c, 0xf2b705, 0xe8641b, 0x6b2fa0, 0x12a5a8, 0xe04a8b, 0xf0ede2, 0x15171c,
-];
-
 const plastic = (hex: number) =>
   new THREE.MeshStandardMaterial({ color: hex, roughness: 0.55, flatShading: true });
 
@@ -41,7 +38,7 @@ export class Cooler extends THREE.Group {
     super();
     this.lid.position.set(0, BODY_HEIGHT + 0.002, -DEPTH / 2);
     this.lamp.position.set(0, BODY_HEIGHT + 0.42, -0.12);
-    this.add(createBody(), createIce(), createCans(), this.lid, this.lamp);
+    this.add(createBody(), createIce(), ...createStock(), this.lid, this.lamp);
   }
 
   /** What the player can do here, if they are looking at it from close by. */
@@ -214,37 +211,15 @@ function createIce() {
 /** The contents rise a little towards the back, to show every row. */
 const slope = (z: number) => -0.1 * z;
 
-function createCans() {
+/** Rows of cans stuck in the ice, leaning back to show their labels. */
+function createStock() {
   const random = seededRandom(23);
-  const sides = 12;
-  const profile = [
-    [0, 0.004], [0.024, 0], [0.033, 0.012], [0.033, 0.136], [0.0265, 0.151],
-    [0.0275, 0.157], [0.025, 0.157], [0.024, 0.153], [0, 0.153],
-  ].map(([r, y]) => new THREE.Vector2(r, y));
-  const shell = mergeGeometries([
-    new THREE.LatheGeometry(profile, sides),
-    // The tab.
-    box(0.013, 0.002, 0.024, 0, 0.1555, 0.004),
-  ]);
-  const label = new THREE.CylinderGeometry(0.0334, 0.0334, 0.104, sides, 1, true).translate(0, 0.072, 0);
-
-  // Metal is only as good as what it reflects.
-  const envMap = createReflections();
-  const aluminium = new THREE.MeshStandardMaterial({
-    color: 0xd9dce0, metalness: 1, roughness: 0.24, envMap, flatShading: true,
-  });
-  // Printed straight onto the can, so it shines as well.
-  const ink = new THREE.MeshStandardMaterial({
-    metalness: 0.65, roughness: 0.3, envMap, flatShading: true,
-  });
-
   const places: THREE.Matrix4[] = [];
   const can = new THREE.Object3D();
   const add = () => {
     can.updateMatrix();
     places.push(can.matrix.clone());
   };
-  // Rows stuck in the ice, leaning back to show their labels.
   const [columns, rows] = [14, 5];
   for (let row = 0; row < rows; row++) {
     for (let column = 0; column < columns; column++) {
@@ -260,50 +235,5 @@ function createCans() {
       add();
     }
   }
-
-  const shells = new THREE.InstancedMesh(shell, aluminium, places.length);
-  const labels = new THREE.InstancedMesh(label, ink, places.length);
-  const tint = new THREE.Color();
-  let last = -1;
-  places.forEach((place, i) => {
-    let pick = Math.floor(random(0, LABELS.length - 1));
-    // Never the same twice in a row.
-    if (pick >= last && last >= 0) pick++;
-    last = pick;
-    shells.setMatrixAt(i, place);
-    labels.setMatrixAt(i, place);
-    labels.setColorAt(i, tint.setHex(LABELS[pick]));
-  });
-  const cans = new THREE.Group();
-  cans.add(shells, labels);
-  return cans;
-}
-
-/** A made-up night around the cans: dark sky, the fire to one side, the lid's lamp above. */
-function createReflections() {
-  const [width, height] = [64, 32];
-  const data = new Uint16Array(width * height * 4);
-  const bump = (at: number, middle: number, size: number) =>
-    Math.exp(-(((at - middle) / size) ** 2));
-  for (let y = 0; y < height; y++) {
-    for (let x = 0; x < width; x++) {
-      const [u, up] = [x / width, y / height];
-      const fire = 2.2 * bump(u, 0.3, 0.07) * bump(up, 0.55, 0.16);
-      const lamp = 3 * bump(up, 0.8, 0.07) * (bump(u, 0.75, 0.13) + bump(u, 0.45, 0.05));
-      const sky = 0.1 + 0.25 * up;
-      const rgb = [
-        sky * 0.7 + fire + lamp * 0.9,
-        sky * 0.85 + fire * 0.5 + lamp * 0.96,
-        sky * 1.2 + fire * 0.18 + lamp,
-      ];
-      const at = (y * width + x) * 4;
-      rgb.forEach((value, i) => (data[at + i] = THREE.DataUtils.toHalfFloat(value)));
-      data[at + 3] = THREE.DataUtils.toHalfFloat(1);
-    }
-  }
-  const texture = new THREE.DataTexture(data, width, height, THREE.RGBAFormat, THREE.HalfFloatType);
-  texture.mapping = THREE.EquirectangularReflectionMapping;
-  texture.magFilter = texture.minFilter = THREE.LinearFilter;
-  texture.needsUpdate = true;
-  return texture;
+  return createCans(places, random);
 }

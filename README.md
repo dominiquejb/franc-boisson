@@ -62,8 +62,10 @@ ideas.
 
 | Input | Action |
 | --- | --- |
-| Click | Start playing, pick up a log, let go of it |
+| Click | Pick up a log, let go of it, open the cooler, resume after a pause |
 | WASD or arrows | Walk |
+| Shift | Run while held |
+| Space | Jump |
 | Mouse | Look |
 | Hold right mouse | Turn the held log |
 | Scroll | Move the held log closer or further |

@@ -15,14 +15,14 @@ export class Hud {
   constructor(private readonly game: Game) {}
 
   /** `nearby` is what the player can do with the thing they are looking at. */
-  update(active: boolean, nearby?: string) {
+  update(active: boolean, playerName: string, nearby?: string) {
     const { game } = this;
     const phase = game.phase();
     const logs = game.tower_size();
-    setText(this.turn, `Turn ${game.turn()} · ${logs} ${logs === 1 ? 'log' : 'logs'} in the tower`);
+    setText(this.turn, `${playerName} · Turn ${game.turn()} · ${logs} ${logs === 1 ? 'log' : 'logs'} in the tower`);
     this.grace.style.scale = `${game.grace_left()} 1`;
     this.root.classList.toggle('active', active);
-    setText(this.message, active ? (nearby ?? this.prompt(phase)) : START);
+    setText(this.message, active ? (nearby ?? this.prompt(phase)) : PAUSED);
   }
 
   private prompt(phase: number) {
@@ -42,7 +42,7 @@ export class Hud {
   }
 }
 
-const START = 'Click to play · WASD to walk · Mouse to look · Esc to pause';
+const PAUSED = 'Paused. Click to keep playing · WASD to walk · Shift to run · Space to jump · Mouse to look · Esc to pause';
 
 function setText(element: HTMLElement, text: string) {
   if (element.textContent !== text) element.textContent = text;

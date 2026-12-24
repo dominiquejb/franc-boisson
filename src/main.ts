@@ -4,9 +4,11 @@ import { bloom } from 'three/addons/tsl/display/BloomNode.js';
 import init, { Game } from './wasm/game';
 import { Controls } from './controls';
 import { Hud, Phase } from './hud';
+import { Menu } from './menu';
 import { Cooler } from './scene/cooler';
 import { Fire } from './scene/fire';
 import { Logs } from './scene/logs';
+import { Party } from './scene/party';
 import { createProps } from './scene/props';
 import { createSky } from './scene/sky';
 import { createSurroundings } from './scene/surroundings';
@@ -35,6 +37,7 @@ async function start() {
   const fire = new Fire();
   const logs = new Logs(game, memory, fire.flameMaterial);
   const cooler = new Cooler();
+  const party = new Party(game.props());
   scene.add(
     new THREE.HemisphereLight(0x3a4f86, 0x3a2415, 1.1),
     moonlight,
@@ -43,6 +46,7 @@ async function start() {
     createProps(game.props(), cooler),
     logs,
     fire,
+    party,
   );
 
   // A faint glow around the player, so a log held up against the fire is more
@@ -74,13 +78,20 @@ async function start() {
     game.restart(randomSeed());
     logs.rebuild();
   });
+  const menu = new Menu(() => controls.start());
   const timer = new THREE.Timer();
   let fireSpeed = 1;
   await renderer.setAnimationLoop((now: number) => {
     timer.update(now);
     // A long stall shouldn't become a leap.
     const delta = Math.min(timer.getDelta(), 0.1);
-    controls.update(delta);
+    if (menu.isOpen) {
+      menu.frame(camera, timer.getElapsed());
+    } else {
+      controls.update(delta);
+      menu.arrive(camera, delta);
+      party.tidy(delta);
+    }
     // The game waits while the player is in a menu or another tab.
     if (controls.active) game.advance(delta);
 
@@ -91,12 +102,13 @@ async function start() {
     cooler.update(delta, camera, controls.active && game.held_log() === undefined);
     logs.update(timer.getElapsed(), camera);
     fire.update(delta * fireSpeed, game.fire_level(), game.fire_flare(), camera);
-    hud.update(controls.active, cooler.prompt);
+    hud.update(controls.active, menu.playerName, cooler.prompt);
     pipeline.render();
   });
 }
 
 start().catch((error: unknown) => {
   console.error(error);
+  document.querySelector('#menu')!.remove();
   message.textContent = 'The game could not start. Try an up-to-date browser with hardware acceleration on.';
 });

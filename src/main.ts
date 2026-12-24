@@ -4,6 +4,7 @@ import { bloom } from 'three/addons/tsl/display/BloomNode.js';
 import init, { Game } from './wasm/game';
 import { Controls } from './controls';
 import { Hud, Phase } from './hud';
+import { Cooler } from './scene/cooler';
 import { Fire } from './scene/fire';
 import { Logs } from './scene/logs';
 import { createProps } from './scene/props';
@@ -33,12 +34,13 @@ async function start() {
   moonlight.position.set(-3, 5, -8);
   const fire = new Fire();
   const logs = new Logs(game, memory, fire.flameMaterial);
+  const cooler = new Cooler();
   scene.add(
     new THREE.HemisphereLight(0x3a4f86, 0x3a2415, 1.1),
     moonlight,
     createSky(),
     createSurroundings(),
-    createProps(game.props()),
+    createProps(game.props(), cooler),
     logs,
     fire,
   );
@@ -68,7 +70,7 @@ async function start() {
   if (import.meta.env.DEV) Object.assign(window, { game });
 
   const hud = new Hud(game);
-  const controls = new Controls(canvas, camera, game, logs, () => {
+  const controls = new Controls(canvas, camera, game, logs, cooler, () => {
     game.restart(randomSeed());
     logs.rebuild();
   });
@@ -82,11 +84,14 @@ async function start() {
     // The game waits while the player is in a menu or another tab.
     if (controls.active) game.advance(delta);
 
-    const targetSpeed = game.phase() === Phase.Grace ? GRACE_SPEED : 1;
+    // On the first turn there is no tower to freeze yet, so the fire burns normally.
+    const isFrozen = game.phase() === Phase.Grace && game.turn() > 1;
+    const targetSpeed = isFrozen ? GRACE_SPEED : 1;
     fireSpeed = THREE.MathUtils.damp(fireSpeed, targetSpeed, 5, delta);
+    cooler.update(delta, camera, controls.active && game.held_log() === undefined);
     logs.update(timer.getElapsed(), camera);
     fire.update(delta * fireSpeed, game.fire_level(), game.fire_flare(), camera);
-    hud.update(controls.active);
+    hud.update(controls.active, cooler.prompt);
     pipeline.render();
   });
 }

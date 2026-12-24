@@ -1,12 +1,13 @@
 import * as THREE from 'three/webgpu';
+import type { Cooler } from './cooler';
 import { seededRandom } from './random';
 
 /** Matches `PropKind` in crates/core/src/layout.rs. */
-const Kind = { Stone: 0, Bench: 1, Stake: 2, BurningLog: 3 } as const;
+const Kind = { Stone: 0, Bench: 1, Stake: 2, BurningLog: 3, Cooler: 4 } as const;
 const STRIDE = 11;
 
-/** Draws the fixed scenery the simulation reports: stones, benches, stakes. */
-export function createProps(data: Float32Array): THREE.Group {
+/** Draws the fixed scenery the simulation reports, and puts the cooler in its place. */
+export function createProps(data: Float32Array, cooler: Cooler): THREE.Group {
   const random = seededRandom(3);
   const material = (hex: number) =>
     new THREE.MeshStandardMaterial({ color: hex, roughness: 0.95, flatShading: true });
@@ -27,6 +28,13 @@ export function createProps(data: Float32Array): THREE.Group {
   const group = new THREE.Group();
   for (let i = 0; i < data.length; i += STRIDE) {
     const [kind, x, y, z, qx, qy, qz, qw, a, b, c] = data.subarray(i, i + STRIDE);
+    if (kind === Kind.Cooler) {
+      // Its origin is on the ground rather than in the middle.
+      cooler.position.set(x, y - b, z);
+      cooler.quaternion.set(qx, qy, qz, qw);
+      group.add(cooler);
+      continue;
+    }
     let mesh: THREE.Mesh;
     switch (kind) {
       case Kind.Stone:

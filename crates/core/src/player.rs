@@ -1,12 +1,11 @@
 //! Walking around the camp.
 
-use crate::layout::Obstacle;
+use crate::layout::{self, Obstacle};
 use rapier3d::prelude::Vector;
 
 const RADIUS: f32 = 0.25;
 /// How close anyone wants to stand to the middle of the fire.
 const FIRE_RADIUS: f32 = 0.8;
-const CAMP_RADIUS: f32 = 7.0;
 
 pub struct Player {
     /// Feet position. Y is always 0.
@@ -36,8 +35,8 @@ impl Player {
                     self.position = obstacle.push_out(self.position, RADIUS);
                 }
                 let distance = self.position.length().max(1e-3);
-                let allowed = distance.clamp(FIRE_RADIUS + RADIUS, CAMP_RADIUS);
-                self.position *= allowed / distance;
+                self.position *= distance.max(FIRE_RADIUS + RADIUS) / distance;
+                self.position = layout::keep_in_bounds(self.position);
             }
         }
     }

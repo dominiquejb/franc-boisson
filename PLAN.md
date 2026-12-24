@@ -52,7 +52,7 @@ Open: the actual amounts, and how a match ends.
 ### Prototype rules (first guesses, to be tuned)
 
 - The tower stands on two charred base logs that never burn.
-- The grace period lasts 15 seconds, and ends early if a log is brought to the
+- The grace period lasts 5 seconds, and ends early if a log is brought to the
   fire. The tower is fully frozen during it.
 - A turn is done when the new log has come to rest on the base or the tower.
   Logs lying on the coals don't count. They can be picked up again. If nothing
@@ -132,6 +132,9 @@ A system that tempts players to keep drinking, as a double-edged sword.
 
 **Beers.** All of them are tallboy cans, and all are famous Québec beers.
 
+The cooler beside the log pile already opens on a click and shows the cans, in
+plain colours. Taking one out is still to be built.
+
 - Each beer gives its own unique powers.
 - The higher the alcohol content, the stronger the powers.
 - Beers have rarity tiers. Messorem and Auval are rare, **legendary**-tier beers.
@@ -204,10 +207,12 @@ simpler than a realistic model.
 
 - **Style**: blocky, with large flat faces and sharper angles than the real car, but
   obviously that car. The proportions stay true.
-- **BMW M4 (F82)**: done, in `src/scene/m4.ts`. About 4,600 triangles, written as
+- **BMW 440i (F32)**: done, in `src/scene/bmw-440i.ts`. About 6,000 triangles, written as
   code, so no model file is needed. Only the proportions come from
   [this Sketchfab model](https://sketchfab.com/3d-models/bmw-m4-f82-d5ef4f7ef9de458fb2e0c8acf84d0231)
   by user `890244234`; none of its mesh is in the repo.
+- **Wheels**: a separate model in `src/scene/arc8.ts`, styled after the Apex ARC-8, so
+  other cars can use it too.
 - **Why not reuse its mesh**: it's listed as CC BY 4.0, but its internal part names
   (such as `Meshesf82chassis…`) suggest that it was taken from a game or a mod. If
   so, that licence isn't valid.
@@ -258,7 +263,7 @@ In multiplayer, everyone should get the same event at the same time, so that
 - [ ] Radio near the benches: pick a music source (options above), then model it.
 - [ ] Québec tree species, and the "Beau bouleau" birch with the Opinel.
 - [x] Québec flag, on an angled pole on the dark side of the cabin.
-- [x] Detailed BMW M4 in the driveway.
+- [x] Detailed BMW 440i in the driveway.
 - [ ] Detailed models for the hatchback and the pickup.
 - [ ] Road and Saint-Franc-de-Boisson sign. The driveway already leads off into
       the woods behind the cabin, so the road could meet it there.

@@ -1,6 +1,7 @@
 import * as THREE from 'three/webgpu';
 import type { Game } from './wasm/game';
 import { Phase } from './hud';
+import type { Cooler } from './scene/cooler';
 import type { Logs } from './scene/logs';
 
 const EYE_HEIGHT = 1.6;
@@ -53,6 +54,7 @@ export class Controls {
     private readonly camera: THREE.PerspectiveCamera,
     private readonly game: Game,
     private readonly logs: Logs,
+    private readonly cooler: Cooler,
     private readonly onRestart: () => void,
   ) {
     camera.rotation.order = 'YXZ';
@@ -134,6 +136,7 @@ export class Controls {
       this.game.release();
       return;
     }
+    if (this.cooler.use()) return;
     const log = this.pick();
     if (log === undefined) return;
     this.game.grab(log);

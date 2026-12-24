@@ -110,6 +110,11 @@ fn split_logs(game: &Game) -> Vec<usize> {
 
 fn carry(game: &mut Game, log: usize, to: Vector, rotation: Rotation) {
     game.grab(log);
+    // Straight up first, or it can fling its neighbours off the pile and into the fire.
+    let from = game.log_pose(log);
+    let above = Vector::new(from.translation.x, 1.8, from.translation.z);
+    game.move_held(above, from.rotation);
+    run(game, 0.7);
     game.move_held(Vector::new(1.2, 1.8, 0.0), rotation);
     run(game, 1.0);
     game.move_held(Vector::new(to.x, 1.8, to.z), rotation);
@@ -118,6 +123,8 @@ fn carry(game: &mut Game, log: usize, to: Vector, rotation: Rotation) {
 
 /// Lowers a log until it touches down, lets go, and waits for the outcome.
 fn place(game: &mut Game, log: usize, x: f32, z: f32, rotation: Rotation) {
+    // The turn can end before the log is let go, so don't wait for another.
+    let turn = game.turn();
     carry(game, log, Vector::new(x, 0.0, z), rotation);
     let mut y = 1.8;
     while y > 0.1 && game.log_pose(log).translation.y - y < 0.03 {
@@ -126,7 +133,6 @@ fn place(game: &mut Game, log: usize, x: f32, z: f32, rotation: Rotation) {
         run(game, 0.05);
     }
     game.release();
-    let turn = game.turn();
     for _ in 0..60 {
         if game.turn() != turn || game.phase() == Phase::Collapsed || game.hint() == Hint::OnCoals {
             break;
@@ -171,7 +177,7 @@ fn the_grace_period_freezes_the_tower_then_ends() {
     build(&mut game, 2);
     let before = positions(&game);
     let burned = game.log_burned(split_logs(&game)[0]);
-    run(&mut game, 14.5);
+    run(&mut game, 4.5);
     assert_eq!(game.phase(), Phase::Grace);
     assert_eq!(positions(&game), before);
     assert_eq!(game.log_burned(split_logs(&game)[0]), burned);
@@ -237,7 +243,7 @@ fn dawdling_lets_the_fire_bring_the_tower_down() {
     for seed in 1..5 {
         let mut game = Game::new(seed);
         build(&mut game, 6);
-        run(&mut game, 15.0 + 15.0);
+        run(&mut game, 5.0 + 15.0);
         assert_eq!(game.phase(), Phase::Building, "seed {seed}: fell too soon");
         let mut waited = 15;
         while game.phase() != Phase::Collapsed && waited < 180 {
@@ -253,7 +259,7 @@ fn dawdling_lets_the_fire_bring_the_tower_down() {
 fn letting_a_small_tower_burn_away_loses_it() {
     let mut game = Game::new(1);
     build(&mut game, 1);
-    run(&mut game, 15.0 + 120.0);
+    run(&mut game, 5.0 + 120.0);
     assert_eq!(game.phase(), Phase::Collapsed);
 }
 
@@ -293,4 +299,63 @@ fn the_player_cannot_walk_through_things() {
     assert!(at.z > -0.5, "walked into the pile at {at}");
     game.walk(-100.0, 100.0);
     assert!(game.player_position().length() < 7.1);
+}
+
+#[test]
+fn the_player_can_walk_up_to_the_cooler_but_not_through_it() {
+    let mut game = Game::new(1);
+    game.walk(3.3, 0.0);
+    game.walk(0.0, -10.0);
+    let at = game.player_position();
+    assert!(at.z > -0.6 && at.z < 0.0, "stopped at {at}");
+}
+
+/// Walks in a straight line to a place given from the cabin, facing the fire.
+fn walk_in_yard(game: &mut Game, x: f32, z: f32) -> f32 {
+    let turn = Rotation::from_rotation_y(8.5_f32.atan2(11.0));
+    let target = Vector::new(-8.5, 0.0, -11.0) + turn * Vector::new(x, 0.0, z);
+    for _ in 0..2000 {
+        let step = (target - game.player_position()).clamp_length_max(0.04);
+        game.walk(step.x, step.z);
+    }
+    game.player_position().distance(target)
+}
+
+#[test]
+fn the_player_can_walk_around_the_cabin_and_cars() {
+    let mut game = Game::new(1);
+    game.walk(-1.6, 0.0);
+    // In front of the cabin, all the way around it, then between it and the 440i.
+    let around_cabin = [
+        (-3.5, 9.0),
+        (-3.5, 4.0),
+        (-3.5, -3.0),
+        (3.2, -3.0),
+        (3.2, 4.0),
+    ];
+    // Around the 440i, squeezing past the hatchback, then around all the cars.
+    let around_cars = [
+        (4.7, 4.0),
+        (6.1, 3.0),
+        (6.1, -3.5),
+        (4.7, -5.5),
+        (12.0, -5.0),
+        (12.0, 4.0),
+        (4.7, 6.0),
+    ];
+    for (x, z) in around_cabin.into_iter().chain(around_cars) {
+        let missed = walk_in_yard(&mut game, x, z);
+        assert!(missed < 0.05, "stuck {missed} m from {x}, {z}");
+    }
+}
+
+#[test]
+fn the_cabin_and_cars_are_solid() {
+    for (x, z) in [(0.0, 0.0), (4.7, 0.3), (7.35, 0.0), (10.0, -0.4)] {
+        let mut game = Game::new(1);
+        game.walk(-1.6, 0.0);
+        walk_in_yard(&mut game, x, 6.0);
+        let missed = walk_in_yard(&mut game, x, z);
+        assert!(missed > 1.9, "walked into {x}, {z}");
+    }
 }

@@ -14,14 +14,15 @@ export class Hud {
 
   constructor(private readonly game: Game) {}
 
-  update(active: boolean) {
+  /** `nearby` is what the player can do with the thing they are looking at. */
+  update(active: boolean, nearby?: string) {
     const { game } = this;
     const phase = game.phase();
     const logs = game.tower_size();
     setText(this.turn, `Turn ${game.turn()} · ${logs} ${logs === 1 ? 'log' : 'logs'} in the tower`);
     this.grace.style.scale = `${game.grace_left()} 1`;
     this.root.classList.toggle('active', active);
-    setText(this.message, active ? this.prompt(phase) : START);
+    setText(this.message, active ? (nearby ?? this.prompt(phase)) : START);
   }
 
   private prompt(phase: number) {

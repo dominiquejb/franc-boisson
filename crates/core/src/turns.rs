@@ -5,7 +5,7 @@ use crate::{Game, TIMESTEP, fire};
 use rapier3d::prelude::*;
 
 /// How long the tower stays frozen at the start of a turn.
-const GRACE_SECONDS: f32 = 15.0;
+const GRACE_SECONDS: f32 = 5.0;
 /// A held log this close to the fire's axis ends the grace period.
 const APPROACH_RADIUS: f32 = 0.95;
 /// After this long, the tower burns one time faster, and so on.

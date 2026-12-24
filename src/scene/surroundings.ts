@@ -33,12 +33,20 @@ function createGround() {
   return ground;
 }
 
-/** The cabin and driveway share a frame here, with +Z facing the campfire. */
+/**
+ * The cabin and driveway share a frame here, with +Z facing the campfire. Matches
+ * `YARD` in crates/core/src/layout.rs, as do the solid parts of the cabin and cars.
+ */
 const CABIN = new THREE.Vector3(-8.5, 0, -11);
 
 /** Gravel areas beside the cabin, in the yard's frame. */
 const PARKING = { left: 3.2, right: 11.2, back: -3.4, front: 3.2 };
 const LANE = { left: 3.6, right: 7, back: -34, front: -3 };
+
+/** Where the player can walk around the cabin and cars, as in crates/core/src/layout.rs. */
+const WALKABLE = { left: -5, right: 12.7, back: -6 };
+/** How far a tree's branches can reach. */
+const BRANCHES = 1.9;
 
 function createDriveway() {
   const driveway = new THREE.Group();
@@ -78,6 +86,12 @@ function isOnDriveway({ x, z }: THREE.Vector3) {
   );
 }
 
+/** Whether a tree here would have the player walking through its branches. */
+function isInTheWay({ x, z }: THREE.Vector3) {
+  const { left, right, back } = WALKABLE;
+  return x > left - BRANCHES && x < right + BRANCHES && z > back - BRANCHES;
+}
+
 function createTrees(yard: THREE.Object3D) {
   const random = seededRandom(5);
   const layers = [
@@ -100,9 +114,13 @@ function createTrees(yard: THREE.Object3D) {
     tree.position.set(Math.cos(angle) * radius, 0, Math.sin(angle) * radius);
     if (tree.position.distanceTo(CABIN) < 5) continue;
     if (isOnDriveway(yard.worldToLocal(inYard.copy(tree.position)))) continue;
+    // In the yard's frame, so nothing past the fire counts.
+    const isHidden = inYard.z < CABIN.length() && isInTheWay(inYard);
     const height = random(4.5, 7.5) * (0.8 + radius / 70);
     tree.scale.set(height * random(0.8, 1.1), height, height * random(0.8, 1.1));
     tree.rotation.set(random(-0.04, 0.04), random(0, Math.PI), random(-0.04, 0.04));
+    // Shrunk away rather than skipped, which would rearrange the whole forest.
+    if (isHidden) tree.scale.setScalar(0);
     tree.updateMatrix();
     trees.setMatrixAt(placed++, tree.matrix);
   }
@@ -135,6 +153,9 @@ function createCabin() {
     }
   }
   cabin.add(new THREE.Mesh(mergeGeometries(walls), wood));
+  // The logs have slits between them, which would show the lit windows from behind.
+  const core = new THREE.BoxGeometry(width, height, depth).translate(0, height / 2, 0);
+  cabin.add(new THREE.Mesh(core, dark));
 
   const gable = new THREE.Shape([
     new THREE.Vector2(-depth / 2 - 0.5, 0),

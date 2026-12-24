@@ -17,6 +17,8 @@ pub enum PropKind {
     Stake = 2,
     /// Same as `Stake`, but burning in the fire.
     BurningLog = 3,
+    /// `size` holds half extents.
+    Cooler = 4,
 }
 
 pub struct Prop {
@@ -30,7 +32,7 @@ impl Prop {
         let s = self.size;
         match self.kind {
             PropKind::Stone => ColliderBuilder::ball(s.x),
-            PropKind::Bench => ColliderBuilder::cuboid(s.x, s.y, s.z),
+            PropKind::Bench | PropKind::Cooler => ColliderBuilder::cuboid(s.x, s.y, s.z),
             PropKind::Stake | PropKind::BurningLog => ColliderBuilder::cylinder(s.y, s.x),
         }
         .position(self.pose)
@@ -40,6 +42,12 @@ impl Prop {
 
 pub const PILE_CENTER: Vector = Vector::new(2.1, 0.0, -0.9);
 pub const PILE_HALF_WIDTH: f32 = 0.7;
+
+/// The beer cooler, past the end of the log pile. Its front is local +Z. The size
+/// matches src/scene/cooler.ts.
+const COOLER_CENTER: Vector = Vector::new(3.65, 0.0, -0.95);
+const COOLER_TURN: f32 = -0.2;
+const COOLER_HALF: Vector = Vector::new(0.6, 0.335, 0.31);
 
 const BASE_LOG_RADIUS: f32 = 0.085;
 const BASE_SPACING: f32 = 0.16;
@@ -102,6 +110,13 @@ pub fn props(rng: &mut Rng) -> Vec<Prop> {
             );
         }
     }
+
+    add(
+        PropKind::Cooler,
+        COOLER_CENTER + Vector::Y * COOLER_HALF.y,
+        Rotation::from_rotation_y(COOLER_TURN),
+        COOLER_HALF,
+    );
     props
 }
 
@@ -111,6 +126,51 @@ fn bench_pose(degrees: f32) -> (Vector, Rotation) {
     // Local Z points away from the fire.
     let turn = Rotation::from_rotation_y(std::f32::consts::FRAC_PI_2 - angle);
     (center, turn)
+}
+
+/// The cabin's place. It faces the fire, and the cars are parked to its right.
+/// Matches `CABIN` in src/scene/surroundings.ts.
+const YARD: Vector = Vector::new(-8.5, 0.0, -11.0);
+/// Where the player may walk around the cabin and cars, from the cabin: left,
+/// right, and behind. It reaches forward to the fire. Matches `WALKABLE` in
+/// src/scene/surroundings.ts, which keeps trees out of it.
+const YARD_LEFT: f32 = -5.0;
+const YARD_RIGHT: f32 = 12.7;
+const YARD_BACK: f32 = -6.0;
+/// How far from the fire the player may go in other directions.
+const CAMP_RADIUS: f32 = 7.0;
+
+/// The cabin, then the cars, from the cabin: middle, turn and half size. Matches
+/// src/scene/surroundings.ts and src/scene/cars.ts.
+const YARD_OBSTACLES: [([f32; 2], f32, [f32; 2]); 4] = [
+    ([0.0, 0.0], 0.0, [2.7, 2.0]),
+    ([4.7, 0.3], 0.1, [0.97, 2.34]),
+    ([7.35, 0.0], -0.05, [0.86, 2.0]),
+    ([10.0, -0.4], 0.07, [0.98, 2.7]),
+];
+
+fn yard_turn() -> Rotation {
+    Rotation::from_rotation_y((-YARD.x).atan2(-YARD.z))
+}
+
+/// Nearest place to `position` where the player is allowed.
+pub fn keep_in_bounds(position: Vector) -> Vector {
+    let distance = position.length();
+    if distance <= CAMP_RADIUS {
+        return position;
+    }
+    let turn = yard_turn();
+    let local = turn.inverse() * (position - YARD);
+    let min = Vector::new(YARD_LEFT, 0.0, YARD_BACK);
+    let max = Vector::new(YARD_RIGHT, 0.0, YARD.length());
+    let in_yard = YARD + turn * local.clamp(min, max);
+    let in_camp = position * (CAMP_RADIUS / distance);
+    let nearest = if in_yard.distance(position) < in_camp.distance(position) {
+        in_yard
+    } else {
+        in_camp
+    };
+    Vector::new(nearest.x, position.y, nearest.z)
 }
 
 /// A box on the ground that the player can't walk through.
@@ -137,6 +197,19 @@ pub fn obstacles() -> Vec<Obstacle> {
         turn: Rotation::IDENTITY,
         half: Vector::new(PILE_HALF_WIDTH + 0.06, 0.0, 0.33),
     });
+    obstacles.push(Obstacle {
+        center: COOLER_CENTER,
+        turn: Rotation::from_rotation_y(COOLER_TURN),
+        half: COOLER_HALF,
+    });
+    let turn = yard_turn();
+    obstacles.extend(
+        YARD_OBSTACLES.map(|([x, z], own_turn, [half_x, half_z])| Obstacle {
+            center: YARD + turn * Vector::new(x, 0.0, z),
+            turn: turn * Rotation::from_rotation_y(own_turn),
+            half: Vector::new(half_x, 0.0, half_z),
+        }),
+    );
     obstacles
 }
 

@@ -5,27 +5,15 @@ Dominique's. Nothing here is decided. Move what you like to the plan and delete 
 
 Size: **S** is one sitting, **M** a few, **L** a project of its own.
 
-## If you only read five
-
-1. **Drink the beer** (M). It's the name of the game, the scoring already has a slot for it,
-   and the cooler already opens. Start with a single beer and no powers: click a can,
-   drink it, the view sways, and every log is worth more. See if that's fun before
-   designing twenty beers.
-2. **"Beat my tower" link** (S). After GAME OVER, a button copies a link and a boast:
-   "1,874 points, 55 cm. Fais mieux, champion." Whoever opens it plays with the same pile
-   and sees the score to beat. It's a taste of multiplayer with no server.
-3. **Instant replay of the collapse** (M). The last 4 seconds again in slow motion from a
-   dramatic angle, trombone included. Dropping the tower should be the best part.
-4. **Pass the keyboard** (S). Two to six names typed in the menu, one computer, turns in
-   order. It allows points for a collapse, and playing with real friends and real beer,
-   long before online multiplayer.
-5. **A first-turn helper** (S). New players don't know that a held log can be turned with
-   the right mouse button. Show it once, big, the first time they hold one.
+Triaged so far (25 December 2026): the first-turn tip, the landing shadow, the settings
+page, drinking and the collapse replay are in the plan as next steps. The "Beat my tower"
+link is there too, for later. Everything below is still waiting for a verdict.
 
 ## Playing
 
-- **Shadow where the log will land** (S). A faint outline under the held log. Depth is hard
-  to judge at night, and losing because of that feels unfair.
+- **Pass the keyboard** (S). Two to six names typed in the menu, one computer, turns in
+  order. It allows points for a collapse, and playing with real friends and real beer,
+  long before online multiplayer.
 - **Pile of the day** (S). Everyone gets the same logs each day, with a separate best score.
 - **Weird logs** (S to M). One or two per pile: a frozen one that won't burn for a minute, a
   huge one worth double, a hockey stick, a canoe paddle, a 2×4 with a nail in it.
@@ -61,7 +49,6 @@ Size: **S** is one sitting, **M** a few, **L** a project of its own.
 
 ## Settings people will ask for
 
-- **Mouse speed, and inverted up and down** (S).
 - **Remappable keys** (S). WASD already works by position on other keyboards.
 - **French** (S). The shouts are in Québécois and the rest is in English. That's funny as it
   is, but a French version could be funnier.

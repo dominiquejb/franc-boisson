@@ -1,6 +1,7 @@
 import * as THREE from 'three/webgpu';
 import type { Game } from './wasm/game';
 import { Phase } from './hud';
+import { settings } from './settings';
 import type { Cooler } from './scene/cooler';
 import type { Logs } from './scene/logs';
 
@@ -16,6 +17,9 @@ const MAX_PITCH = 1.45;
 /** Without mouse lock, resting the pointer this close to an edge keeps turning. */
 const EDGE = 0.12;
 const EDGE_SPEED = 2.2;
+/** Radians a player has to turn a log before they've got the idea. */
+const LEARNED_TURN = 1;
+const LEARNED_KEY = 'learned-turning';
 /** A lock lost sooner than this was refused, not released by the player. */
 const LOCK_GRACE_MS = 500;
 const HOLD_DISTANCE = { min: 0.55, start: 1.2, max: 2.2 };
@@ -48,6 +52,8 @@ export class Controls {
   private readonly pointer = new THREE.Vector2();
   private readonly keys = new Set<string>();
   private turning = false;
+  /** Radians of log turned so far, until there's no more to learn. */
+  private practice = localStorage.getItem(LEARNED_KEY) ? LEARNED_TURN : 0;
   /** Height of the player's feet, and how fast they are rising. */
   private height = 0;
   private rising = 0;
@@ -86,6 +92,11 @@ export class Controls {
   /** Off the ground, after a jump. */
   get isAirborne() {
     return this.height > 0;
+  }
+
+  /** Holding a log without ever having turned one, which nobody guesses is possible. */
+  get needsTurningTip() {
+    return this.playing && this.practice < LEARNED_TURN && this.game.held_log() !== undefined;
   }
 
   private get locked() {
@@ -194,16 +205,26 @@ export class Controls {
       (event.clientY / window.innerHeight) * 2 - 1,
     );
     if (!this.playing) return;
+    const { mouseSpeed, invertY } = settings.values;
+    const x = event.movementX * mouseSpeed;
+    const y = event.movementY * mouseSpeed;
     if (this.turning && this.game.held_log() !== undefined) {
       this.heldTurn
-        .premultiply(this.spin.setFromAxisAngle(UP, event.movementX * TURN_SPEED))
-        .premultiply(this.spin.setFromAxisAngle(RIGHT, event.movementY * TURN_SPEED))
+        .premultiply(this.spin.setFromAxisAngle(UP, x * TURN_SPEED))
+        .premultiply(this.spin.setFromAxisAngle(RIGHT, y * TURN_SPEED))
         .normalize();
+      this.practiseTurning(Math.hypot(x, y) * TURN_SPEED);
       return;
     }
-    this.yaw -= event.movementX * LOOK_SPEED;
-    this.tilt(-event.movementY * LOOK_SPEED);
+    this.yaw -= x * LOOK_SPEED;
+    this.tilt((invertY ? y : -y) * LOOK_SPEED);
   };
+
+  private practiseTurning(angle: number) {
+    if (this.practice >= LEARNED_TURN) return;
+    this.practice += angle;
+    if (this.practice >= LEARNED_TURN) localStorage.setItem(LEARNED_KEY, 'true');
+  }
 
   private readonly onWheel = (event: WheelEvent) => {
     event.preventDefault();

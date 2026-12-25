@@ -177,6 +177,11 @@ impl Game {
         self.core.tower_height()
     }
 
+    /// Metres the held log would fall before touching something.
+    pub fn held_drop(&self) -> Option<f32> {
+        self.core.held_drop()
+    }
+
     pub fn release(&mut self) {
         self.core.release();
     }

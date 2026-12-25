@@ -75,13 +75,6 @@ body {
   line-height: 1.2;
 }
 
-/* Leaves the top of a narrow window to the scoreboard. */
-@media (max-width: 52rem) {
-  #turn {
-    margin-top: 7rem;
-  }
-}
-
 /* Points for a log, centred on where it landed. */
 .pop {
   position: absolute;
@@ -242,6 +235,73 @@ body {
   padding: 0 1rem;
 }
 
+/* Big, as nobody guesses that logs can be turned. High up, clear of the log and the fire. */
+#tip {
+  position: absolute;
+  inset: 6.5rem auto auto 50%;
+  translate: -50% 0;
+  display: flex;
+  align-items: center;
+  gap: 1.25rem;
+  width: max-content;
+  max-width: calc(100% - 4rem);
+  box-sizing: border-box;
+  padding: 1rem 1.75rem;
+  border-radius: 10px;
+  background: #0b0d14d9;
+  color: #fff;
+  font-size: 1.5rem;
+  text-align: left;
+  visibility: hidden;
+  opacity: 0;
+  transition:
+    opacity 0.3s,
+    visibility 0.3s;
+}
+
+#tip.shown {
+  visibility: visible;
+  opacity: 1;
+}
+
+#tip p {
+  margin: 0;
+}
+
+#tip strong {
+  color: #ffc86b;
+}
+
+#tip svg {
+  flex: none;
+  width: 2.6rem;
+  fill: none;
+  stroke: #f3d9b8;
+  stroke-width: 3;
+  animation: wiggle 1.6s infinite ease-in-out;
+}
+
+#tip .button {
+  fill: #ff8a2b;
+}
+
+/* Leaves the top of a narrow window to the scoreboard. */
+@media (max-width: 52rem) {
+  #turn {
+    margin-top: 7rem;
+  }
+
+  #tip {
+    top: 12.5rem;
+  }
+}
+
+@keyframes wiggle {
+  50% {
+    translate: 0.5rem 0;
+  }
+}
+
 #volume {
   position: absolute;
   inset: 1rem 1.25rem auto auto;
@@ -387,6 +447,11 @@ body {
   }
 }
 
+/* The settings page takes its place. */
+#menu[inert] form {
+  visibility: hidden;
+}
+
 #menu label {
   text-shadow: 0 1px 4px #000;
 }
@@ -441,6 +506,122 @@ body {
   cursor: progress;
 }
 
+#menu #open-settings {
+  margin-top: 0;
+  padding: 0.6rem;
+  background: #0b0d14cc;
+  color: inherit;
+  font-size: 1.1rem;
+  font-weight: 600;
+  letter-spacing: normal;
+}
+
+#menu #open-settings:hover {
+  background: #2a2320;
+}
+
+#settings {
+  position: fixed;
+  inset: 0;
+  z-index: 2;
+  width: min(30rem, 100% - 2rem);
+  height: fit-content;
+  max-height: calc(100% - 2rem);
+  margin: auto;
+  box-sizing: border-box;
+  padding: 1.25rem 1.75rem 1.5rem;
+  border-radius: 10px;
+  overflow: auto;
+  background: #0b0d14f2;
+  color: #f3d9b8;
+  accent-color: #ff8a2b;
+  font: 500 1rem/1.4 system-ui, sans-serif;
+}
+
+#settings[hidden] {
+  display: none;
+}
+
+#settings h2 {
+  margin: 0;
+  color: #ffe9bf;
+  font-size: 1.7rem;
+  line-height: 1.2;
+}
+
+#settings h3 {
+  margin: 1rem 0 0.25rem;
+  color: #ffc86b;
+  font-size: 1rem;
+}
+
+#settings .slider {
+  display: grid;
+  grid-template-columns: 11rem 1fr 3.2rem;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.15rem 0;
+}
+
+#settings .slider input {
+  width: 100%;
+  margin: 0;
+}
+
+#settings output {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+#settings .check {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  width: fit-content;
+  padding: 0.25rem 0;
+}
+
+#settings .check input {
+  width: 1.1rem;
+  height: 1.1rem;
+  margin: 0;
+}
+
+#settings .keys {
+  margin: 0.9rem 0;
+  font-size: 0.875rem;
+}
+
+#settings .buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+#settings button {
+  padding: 0.7rem 1.1rem;
+  border: 0;
+  border-radius: 6px;
+  background: #2a2320;
+  color: inherit;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+#settings #close-settings {
+  flex: 1;
+  background: #ff8a2b;
+  color: #241003;
+  font-size: 1.2rem;
+  font-weight: 800;
+}
+
+#settings button:hover {
+  filter: brightness(1.15);
+}
+
+#settings :is(input, button):focus-visible,
 #menu :is(input, button):focus-visible {
   outline: 3px solid #ffe9bf;
   outline-offset: 2px;
@@ -448,6 +629,7 @@ body {
 
 @media (prefers-reduced-motion: reduce) {
   #menu h1,
+  #tip svg,
   .pop p,
   #over,
   #over > *,

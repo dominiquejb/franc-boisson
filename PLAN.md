@@ -158,15 +158,37 @@ Not being built now. The notes below are a starting point, not a decision.
    collapse and scoring, played alone.
 4. **Feel**: tuning, log handling, sound.
 5. **Multiplayer**: revisit the section above and decide, then add points for a collapse.
-6. **Drinking**: see the ideas below.
+6. **Drinking**: a first version comes before multiplayer (see Up next). The rest is in the ideas below.
+
+## Up next (Decided)
+
+In this order, from the triage of [IDEAS.md](IDEAS.md) on 25 December 2026:
+
+1. **Turning tip** (done): a big hint while a log is held, until the player has turned one.
+2. **Landing shadow** (done): a faint outline of where the held log will land.
+3. **Settings page** (done, volumes still to be tuned by ear): mouse speed, and a volume for each kind of sound. Dominique uses the
+   volumes to find the right level for everything, those become the new 100%, and the page
+   stays for players.
+4. **Drinking**, sooner rather than later. Start with one beer: click a can in the cooler,
+   drink it, the view sways and every log is worth more. The powers come after, once
+   that's fun. See Drinking below.
+5. **Slow-motion replay of the collapse**, trombone included. Losing the tower should be a
+   real end-of-game event, impossible to miss. Starting the next game stays quick and
+   smooth: R at any moment, even during the replay, without going back to the start menu.
 
 ## Ideas for later
 
 Not being built yet.
 
+### "Beat my tower" link
+
+A good idea to keep, but not now. After GAME OVER, a button copies a link and a boast:
+"1,874 points, 55 cm. Fais mieux, champion." Whoever opens it plays with the same pile and
+sees the score to beat. It's a taste of multiplayer with no server.
+
 ### Drinking
 
-A system that tempts players to keep drinking, as a double-edged sword.
+Its first version is up next (see above). A system that tempts players to keep drinking, as a double-edged sword.
 
 - **Cost**: the drunker you are, the hazier your vision and the more your
   controls shake and sway.
@@ -379,7 +401,10 @@ Left, if that isn't enough:
 
 ### To do
 
-- [ ] **Next**: confirm that it runs smoothly on slower computers (see Performance above).
+- [ ] **Next**: the rest of [Up next](#up-next-decided), starting with drinking.
+- [ ] Tune the volumes by ear on the settings page, press "Copy levels" (dev server only)
+      and make the result the new 100%.
+- [ ] Confirm that it runs smoothly on slower computers (see Performance above).
 - [ ] Mobile support: touch controls for walking, looking, and picking up, turning and
       placing logs, and a layout that fits. It replaces the message phones get now.
       Needs the performance work first.

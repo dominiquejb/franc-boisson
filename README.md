@@ -84,7 +84,7 @@ benches and the cooler.](docs/start-menu.jpg)
 | 36 uniquely shaped logs per pile | Beers, powers and the wizard staff |
 | Logs that catch fire, shrink and turn to ash | Distant car pulls and a campfire radio |
 | A fire that grows and fades with its fuel | Québec trees, road sign and the birch |
-| Sound from all around, with owls and coyotes | Phones and tablets |
+| Sound from all around, with a volume for each kind | Phones and tablets |
 | A cooler full of beers to admire, and a black 440i | A beer to actually drink |
 
 See [PLAN.md](PLAN.md) for the detailed rules, technology choices, milestones and
@@ -105,7 +105,7 @@ ideas.
 | + and − | Volume |
 | F | Show the frame rate and graphics card |
 | R | Start again after a collapse |
-| Esc | Pause |
+| Esc | Pause, and open the settings |
 
 ## Setup (Windows and macOS)
 

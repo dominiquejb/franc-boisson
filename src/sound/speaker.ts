@@ -128,7 +128,8 @@ export class Speaker {
 
   /**
    * Plays something as if it were far away. Distance takes the high pitches first, then
-   * most of the direct sound, until there's little left but the hills echoing it.
+   * most of the direct sound, until there's little left but the hills echoing it. Returns
+   * a way to stop it.
    */
   playFar(sound: AudioBuffer, { direction, distance, volume = 1, rate = 1 }: FarOptions) {
     if (this.paused) return;
@@ -159,6 +160,7 @@ export class Speaker {
       this.horizon(faint, direction + side);
     }
     source.start();
+    return () => source.stop();
   }
 
   /** Reads a sound file. */

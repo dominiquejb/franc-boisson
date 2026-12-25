@@ -2,17 +2,45 @@ import * as THREE from 'three/webgpu';
 import type { Game } from '../wasm/game';
 import type { Controls } from '../controls';
 import type { Cooler } from '../scene/cooler';
-import { find, setText } from '../dom';
+import { find, isTyping, setText } from '../dom';
 import { Phase } from '../hud';
+import { settings, type SoundGroup } from '../settings';
 import { ANIMALS, type Animal } from './nature';
 import { makeSound, SOUND_NAMES } from './recipes';
 import { loadRecordings, loopOf, type RecordedName, type Takes } from './recordings';
 import { Speaker, type PlayOptions } from './speaker';
 
-const VOLUME_KEY = 'volume';
-const MUTED_KEY = 'muted';
 const VOLUME_STEP = 0.1;
 const NOTICE_SECONDS = 1.5;
+/** How long sound carries on after changing a volume, when the game is paused. */
+const PREVIEW_MS = 4000;
+
+/** The other two are only echoes. */
+type PlayedName = Exclude<RecordedName, 'clearing' | 'valley'>;
+
+const GROUPS: Record<PlayedName, SoundGroup> = {
+  fire: 'fire',
+  firePop: 'fire',
+  night: 'night',
+  footstep: 'steps',
+  walking: 'steps',
+  running: 'steps',
+  knock: 'logs',
+  thud: 'logs',
+  scrape: 'logs',
+  collapse: 'logs',
+  coolerOpening: 'cooler',
+  coolerClosing: 'cooler',
+  canOpening: 'cooler',
+  emptyCan: 'points',
+  woodNote: 'points',
+  register: 'points',
+  fanfare: 'points',
+  sadTrombone: 'points',
+};
+
+/** Ears hear in multiples, so an even slide needs a curve. */
+const loudness = (level: number) => level ** 2;
 
 /** Metres between footsteps. */
 const STRIDE = { walk: 0.72, run: 1.15 };
@@ -51,8 +79,11 @@ export class Sounds {
   private readonly lastPlace = new THREE.Vector3();
   private speaker?: Speaker;
   private fire?: ReturnType<Speaker['loop']>;
-  private volume = Number(localStorage.getItem(VOLUME_KEY) ?? 0.8);
-  private muted = localStorage.getItem(MUTED_KEY) === 'true';
+  private night?: ReturnType<Speaker['loop']>;
+  /** Volume and speed of the fire, before the player's settings. */
+  private fireSound: [volume: number, rate: number] = [1.9, 1];
+  private previewTimer = 0;
+  private stopPreview?: () => void;
   private readonly calls = new Map<string, AudioBuffer>();
   /** Seconds until something calls out there, and what, if that's settled already. */
   private quietLeft = between(...QUIET.first);
@@ -63,16 +94,84 @@ export class Sounds {
   private wasFlying = false;
   private wasOpen = false;
   private wasHeld = false;
-  private wasActive = true;
+  private isActive = false;
   private lastPhase: number = Phase.Grace;
   private lastFlare = 0;
 
   constructor(private readonly game: Game) {
     window.addEventListener('keydown', this.onKeyDown);
+    settings.onChange(() => this.applyVolumes());
   }
 
   /** Has to come from a click or key press. */
   start() {
+    this.turnOn();
+    this.endPreview();
+    this.isActive = true;
+    this.speaker?.setPaused(false);
+    this.lastPlace.set(this.game.player_x(), 0, this.game.player_z());
+    // Every good evening starts like this.
+    this.play('canOpening', { volume: 1.6 });
+  }
+
+  /**
+   * Plays an example of one kind of sound, or a bit of everything, along with the fire and
+   * the crickets to compare it with. Has to come from a click or key press.
+   */
+  preview(group?: SoundGroup) {
+    this.turnOn();
+    const { speaker } = this;
+    if (!speaker) return;
+    this.endPreview();
+    speaker.setPaused(false);
+    void this.loading.then(() => this.playExample(speaker, group));
+    this.previewTimer = window.setTimeout(() => {
+      this.endPreview();
+      speaker.setPaused(!this.isActive);
+    }, PREVIEW_MS);
+  }
+
+  private endPreview() {
+    clearTimeout(this.previewTimer);
+    this.stopPreview?.();
+    this.stopPreview = undefined;
+  }
+
+  private playExample(speaker: Speaker, group?: SoundGroup) {
+    switch (group) {
+      case 'fire':
+        for (let i = 0; i < 5; i++) this.pop(between(0.3, 0.8), i * 0.4 * Math.random());
+        break;
+      case 'animals': {
+        const { calls, distance, volume } = pickAnimal();
+        const call = this.calls.get(pick(calls));
+        if (!call) break;
+        const direction = between(0, Math.PI * 2);
+        this.stopPreview = speaker.playFar(call, { direction, distance, volume: volume * this.level('animals') });
+        break;
+      }
+      case 'steps':
+        for (let i = 0; i < 5; i++) this.play('walking', { volume: 0.28, pan: i % 2 ? 0.12 : -0.12, delay: i * 0.45 });
+        break;
+      case 'cooler':
+        this.play('coolerOpening', { volume: 0.4 });
+        this.play('canOpening', { volume: 1.6, delay: 0.9 });
+        break;
+      case 'points':
+        for (let i = 0; i < 5; i++) this.play('woodNote', { volume: 0.4, rate: 2 ** (TUNE[i] / 12), delay: i * 0.075 });
+        for (let i = 0; i < 6; i++) this.play('emptyCan', { volume: between(0.08, 0.2), delay: 0.5 + Math.random() });
+        break;
+      case 'night':
+        break;
+      default:
+        this.play('knock', { at: FIRE_AT, volume: 0.6 });
+        this.play('knock', { at: FIRE_AT, volume: 0.9, delay: 0.5, rate: 1.1 });
+        this.play('thud', { at: FIRE_AT, volume: 0.9, delay: 1 });
+    }
+  }
+
+  private turnOn() {
+    if (this.speaker) return;
     try {
       this.speaker = new Speaker(makeSound('clearing')[0], makeSound('valley')[0]);
     } catch (error) {
@@ -83,10 +182,7 @@ export class Sounds {
     const { speaker } = this;
     void this.loading.then(() => this.startLoops(speaker));
     void this.loadAnimals(speaker);
-    this.applyVolume();
-    this.lastPlace.set(this.game.player_x(), 0, this.game.player_z());
-    // Every good evening starts like this.
-    this.play('canOpening', { volume: 1.6 });
+    this.applyVolumes();
   }
 
   /** `fireSpeed` is how fast the fire moves, from 0 to 1. */
@@ -94,8 +190,11 @@ export class Sounds {
     this.noticeLeft -= delta;
     this.notice.classList.toggle('shown', this.noticeLeft > 0);
     if (!this.speaker) return;
-    if (controls.active !== this.wasActive) this.speaker.setPaused(!controls.active);
-    this.wasActive = controls.active;
+    if (controls.active !== this.isActive) {
+      this.isActive = controls.active;
+      this.endPreview();
+      this.speaker.setPaused(!controls.active);
+    }
     if (!controls.active) return;
 
     this.speaker.listenFrom(camera);
@@ -157,7 +256,8 @@ export class Sounds {
     // The generated one joins up with itself as it is.
     this.fire = speaker.loop(fire, FIRE_AT, this.recorded.fire ? loopOf(fire) : undefined);
     const night = this.recorded.night?.[0];
-    if (night) speaker.loop(night, undefined, loopOf(night)).set(NIGHT_VOLUME, 1);
+    if (night) this.night = speaker.loop(night, undefined, loopOf(night));
+    this.applyVolumes();
   }
 
   /** Comes in while playing, as nothing calls out right away. */
@@ -184,7 +284,7 @@ export class Sounds {
     this.speaker?.playFar(call, {
       direction,
       distance: THREE.MathUtils.clamp(animal.distance + between(-0.15, 0.2), 0, 1),
-      volume: animal.volume * between(0.7, 1.1),
+      volume: animal.volume * between(0.7, 1.1) * this.level('animals'),
       rate: between(0.95, 1.05),
     });
     if (isAnswer || Math.random() > animal.answers) return;
@@ -193,16 +293,18 @@ export class Sounds {
     this.quietLeft = call.duration + between(...QUIET.answer);
   }
 
-  private play(name: RecordedName, options?: PlayOptions) {
+  private play(name: PlayedName, options: PlayOptions = {}) {
+    const volume = (options.volume ?? 1) * this.level(GROUPS[name]);
     const takes = this.takesOf(name);
-    if (takes.length) this.speaker?.play(pick(takes), options);
+    if (volume > 0 && takes.length) this.speaker?.play(pick(takes), { ...options, volume });
   }
 
   private hearFire(speed: number, delta: number) {
     const level = this.game.fire_level();
     const flare = this.game.fire_flare();
     // Deep and slow while the tower is frozen, as the flames are.
-    this.fire?.set(0.7 + 1.2 * Math.min(1.4, level + flare * 0.5), 0.5 + 0.5 * speed);
+    this.fireSound = [0.7 + 1.2 * Math.min(1.4, level + flare * 0.5), 0.5 + 0.5 * speed];
+    this.applyFire();
     const jump = flare - this.lastFlare;
     this.lastFlare = flare;
     const bursts = jump > SPARK_THRESHOLD ? Math.min(12, Math.round(jump * 14)) : 0;
@@ -279,28 +381,38 @@ export class Sounds {
     this.play('sadTrombone', { volume: 0.3, delay: 1 });
   }
 
-  private applyVolume() {
-    // Ears hear in multiples, so an even slide needs a curve.
-    this.speaker?.setVolume(this.muted ? 0 : this.volume ** 2);
+  private level(group: SoundGroup) {
+    return loudness(settings.values.levels[group]);
+  }
+
+  private applyFire() {
+    const [volume, rate] = this.fireSound;
+    this.fire?.set(volume * this.level('fire'), rate);
+  }
+
+  private applyVolumes() {
+    const { muted, volume } = settings.values;
+    this.speaker?.setVolume(muted ? 0 : loudness(volume));
+    this.applyFire();
+    this.night?.set(NIGHT_VOLUME * this.level('night'), 1);
   }
 
   private readonly onKeyDown = (event: KeyboardEvent) => {
-    if (event.ctrlKey || event.metaKey || event.altKey || event.target instanceof HTMLInputElement) return;
+    if (event.ctrlKey || event.metaKey || event.altKey || isTyping(event)) return;
+    let { volume, muted } = settings.values;
     // By what the key types, as these move around between keyboards.
     if (event.key.toLowerCase() === 'm') {
       if (event.repeat) return;
-      this.muted = !this.muted;
+      muted = !muted;
     } else if (event.key === '+' || event.key === '=' || event.key === '-') {
       const change = event.key === '-' ? -VOLUME_STEP : VOLUME_STEP;
-      this.volume = THREE.MathUtils.clamp(Math.round((this.volume + change) * 10) / 10, 0, 1);
-      this.muted = false;
+      volume = THREE.MathUtils.clamp(Math.round((volume + change) * 10) / 10, 0, 1);
+      muted = false;
     } else {
       return;
     }
-    localStorage.setItem(VOLUME_KEY, String(this.volume));
-    localStorage.setItem(MUTED_KEY, String(this.muted));
-    this.applyVolume();
-    setText(this.notice, this.muted ? 'Sound off' : `Volume ${Math.round(this.volume * 100)}%`);
+    settings.set({ volume, muted });
+    setText(this.notice, muted ? 'Sound off' : `Volume ${Math.round(volume * 100)}%`);
     this.noticeLeft = NOTICE_SECONDS;
   };
 }

@@ -27,6 +27,14 @@
       </section>
       <p id="volume" role="status"></p>
       <div id="crosshair"></div>
+      <div id="tip" role="status">
+        <svg viewBox="0 0 48 64" aria-hidden="true">
+          <rect x="3" y="3" width="42" height="58" rx="21" />
+          <path class="button" d="M24 3a21 21 0 0 1 21 21v3H24z" />
+          <path d="M24 3v24M3 27h42" />
+        </svg>
+        <p><strong>Hold the right button</strong> and move the mouse to turn the log</p>
+      </div>
       <p id="message"></p>
       <section id="over" role="alert" hidden>
         <p class="shout"></p>
@@ -41,12 +49,29 @@
         <label for="player-name">Your name</label>
         <input id="player-name" type="text" maxlength="16" spellcheck="false" />
         <button id="start" type="submit" disabled>Lighting the fire…</button>
+        <button id="open-settings" type="button">Settings</button>
       </form>
       <div id="phone">
         <p>Ben voyons donc!</p>
         <p>You can't stack logs with your thumbs. Put down the phone, crack open a tallboy, and come back on a computer with a keyboard and mouse.</p>
       </div>
     </div>
+    <section id="settings" aria-labelledby="settings-title" hidden>
+      <h2 id="settings-title">Paused</h2>
+      <div id="mouse-settings">
+        <h3>Mouse</h3>
+      </div>
+      <label class="check"><input id="invert-y" type="checkbox" /> Inverted up and down</label>
+      <div id="sound-settings">
+        <h3>Sound</h3>
+      </div>
+      <label class="check"><input id="muted" type="checkbox" /> Mute</label>
+      <p class="keys">WASD to walk · Shift to run · Space to jump · Esc to pause · M to mute · + and − for volume</p>
+      <div class="buttons">
+        <button id="reset-settings" type="button">Back to normal</button>
+        <button id="close-settings" type="button">Keep playing</button>
+      </div>
+    </section>
     <pre id="stats" hidden></pre>
     <small id="version"></small>
     <script type="module" src="/src/main.ts"></script>

@@ -15,6 +15,7 @@ use hits::Hits;
 pub use layout::{Prop, PropKind};
 pub use log_shape::{LogShape, Surface};
 use player::Player;
+use rapier3d::parry::query::ShapeCastOptions;
 use rapier3d::prelude::*;
 use rng::Rng;
 pub use score::Award;
@@ -38,6 +39,8 @@ const MAX_SETTLE_SECONDS: usize = 30;
 const HOLD_STIFFNESS: f32 = 14.0;
 const HOLD_MAX_SPEED: f32 = 5.0;
 const HOLD_MAX_SPIN: f32 = 9.0;
+/// Higher than a log can be held.
+const MAX_DROP: f32 = 10.0;
 /// Held logs only heat up below this height, so one can be lined up above.
 const FLAME_HEIGHT: f32 = 0.9;
 
@@ -297,6 +300,25 @@ impl Game {
             held.target = Vector::new(target.x, target.y.max(0.1), target.z);
             held.rotation = rotation.normalize();
         }
+    }
+
+    /// How far the held log would fall, straight down, before touching something.
+    pub fn held_drop(&self) -> Option<f32> {
+        let body = self.logs[self.held_log()?].body;
+        let rigid = self.world.bodies.get(body)?;
+        let options = ShapeCastOptions {
+            // Something it's sliding along isn't something it will land on.
+            stop_at_penetration: false,
+            ..ShapeCastOptions::with_max_time_of_impact(MAX_DROP)
+        };
+        let (_, hit) = self.world.cast_shape(
+            rigid.position(),
+            -Vector::Y,
+            self.world.colliders[rigid.colliders()[0]].shape(),
+            options,
+            QueryFilter::default().exclude_rigid_body(body),
+        )?;
+        Some(hit.time_of_impact)
     }
 
     /// Lets go. The log keeps its velocity, so a flick throws it.

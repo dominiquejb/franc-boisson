@@ -7,6 +7,13 @@ When something changes for players, add a section here and set the same number i
 `package.json`: the middle number goes up for new things to do, the last one for
 fixes and touch-ups.
 
+## 0.3.0 (2026-12-25)
+
+- A settings page, on the start menu and whenever the game is paused: mouse speed, inverted
+  up and down, and a volume for each kind of sound. Move a volume to hear an example.
+- A faint outline shows where the log in your hands would land.
+- A big hint shows how to turn a log, until you've done it once.
+
 ## 0.2.2 (2026-12-24)
 
 - Runs a lot smoother on slower computers. If the graphics card still can't keep up, the

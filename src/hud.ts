@@ -35,7 +35,7 @@ export class Hud {
     this.over.hidden = !isOver;
     this.root.classList.toggle('over', isOver);
     // The big one says it all.
-    setText(this.message, isOver ? '' : active ? (nearby ?? this.prompt(phase)) : PAUSED);
+    setText(this.message, isOver ? '' : active ? (nearby ?? this.prompt(phase)) : '');
   }
 
   private showResult() {
@@ -64,5 +64,3 @@ export class Hud {
 }
 
 const formatHeight = (metres: number) => `${Math.round(metres * 100)} cm`;
-
-const PAUSED = 'Paused. Click to keep playing · WASD to walk · Shift to run · Space to jump · Mouse to look · Esc to pause · M to mute · + and − for volume';

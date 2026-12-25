@@ -1,5 +1,5 @@
 import type { WebGPURenderer } from 'three/webgpu';
-import { find } from './dom';
+import { find, isTyping } from './dom';
 
 const REFRESH_MS = 500;
 
@@ -14,7 +14,7 @@ export class Stats {
   constructor(private readonly renderer: WebGPURenderer) {
     window.addEventListener('keydown', (event) => {
       if (event.key.toLowerCase() !== 'f' || event.repeat) return;
-      if (event.ctrlKey || event.metaKey || event.altKey || event.target instanceof HTMLInputElement) return;
+      if (event.ctrlKey || event.metaKey || event.altKey || isTyping(event)) return;
       this.root.hidden = !this.root.hidden;
     });
   }

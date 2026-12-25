@@ -10,9 +10,11 @@ import { Resolution } from './resolution';
 import { CanBurst } from './scene/can-burst';
 import { Scoring } from './scoring';
 import { Sounds } from './sound/sounds';
+import { SettingsPage } from './settings-page';
 import { Stats } from './stats';
 import { Cooler } from './scene/cooler';
 import { Fire } from './scene/fire';
+import { Landing } from './scene/landing';
 import { Logs } from './scene/logs';
 import { Party } from './scene/party';
 import { createProps } from './scene/props';
@@ -49,6 +51,7 @@ async function start() {
   moonlight.position.set(-3, 5, -8);
   const fire = new Fire();
   const logs = new Logs(game, memory, fire.flameMaterial);
+  const landing = new Landing(game, logs);
   const cooler = new Cooler();
   const cans = new CanBurst();
   const party = new Party(game.props());
@@ -59,6 +62,7 @@ async function start() {
     createSurroundings(),
     createProps(game.props(), cooler),
     logs,
+    landing,
     fire,
     party,
     cans,
@@ -100,6 +104,11 @@ async function start() {
     sounds.start();
     controls.start();
   });
+  const settingsPage = new SettingsPage(
+    (group) => sounds.preview(group),
+    () => controls.start(),
+  );
+  const tip = document.querySelector('#tip')!;
   const stats = new Stats(renderer);
   const timer = new THREE.Timer();
   let fireSpeed = 1;
@@ -125,11 +134,14 @@ async function start() {
     fireSpeed = THREE.MathUtils.damp(fireSpeed, targetSpeed, 5, delta);
     cooler.update(delta, camera, controls.active && game.held_log() === undefined);
     logs.update(timer.getElapsed(), camera);
+    landing.update();
     fire.update(delta * fireSpeed, game.fire_level(), game.fire_flare(), camera);
     scoring.update(delta, camera, menu.playerName);
     cans.update(delta);
     sounds.update(delta, camera, controls, cooler, fireSpeed);
     hud.update(controls.active, cooler.prompt);
+    tip.classList.toggle('shown', controls.needsTurningTip);
+    settingsPage.update(menu.isOpen, !controls.active && game.phase() !== Phase.Collapsed);
     pipeline.render();
   });
 }

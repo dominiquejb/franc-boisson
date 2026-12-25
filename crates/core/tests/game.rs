@@ -85,6 +85,40 @@ fn a_log_can_be_picked_carried_and_dropped() {
 }
 
 #[test]
+fn the_landing_spot_is_where_the_log_ends_up() {
+    let mut game = Game::new(1);
+    assert_eq!(game.held_drop(), None);
+    // Over the bare ground, then over a log already lying there.
+    for already_there in 0..2 {
+        let log = split_logs(&game)[0];
+        carry(
+            &mut game,
+            log,
+            Vector::new(1.5, 0.0, 1.5),
+            Rotation::IDENTITY,
+        );
+        run(&mut game, 1.0);
+        let drop = game.held_drop().expect("there's always the ground");
+        let from = game.log_pose(log).translation.y;
+        let mut lowest = from;
+        game.release();
+        for _ in 0..120 {
+            run(&mut game, 0.017);
+            lowest = lowest.min(game.log_pose(log).translation.y);
+            // Rolling off afterwards is its own business.
+            if from - lowest > drop - 0.02 {
+                break;
+            }
+        }
+        let fell = from - lowest;
+        assert!(
+            (fell - drop).abs() < 0.12,
+            "log {already_there}: fell {fell}, not {drop}"
+        );
+    }
+}
+
+#[test]
 fn picking_ignores_scenery_and_sky() {
     let game = Game::new(1);
     assert_eq!(game.pick(Vector::new(0.0, 3.0, 2.4), -Vector::Y), None);

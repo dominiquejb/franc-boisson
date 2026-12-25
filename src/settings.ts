@@ -1,0 +1,90 @@
+import { MathUtils } from 'three/webgpu';
+
+/** Each kind of sound with its own volume, in the order they're listed. */
+export const SOUND_GROUPS = {
+  fire: 'Fire',
+  night: 'Crickets and wind',
+  animals: 'Owls and coyotes',
+  steps: 'Footsteps',
+  logs: 'Logs and collapse',
+  cooler: 'Cooler and beer',
+  points: 'Points and trombone',
+} as const;
+
+export type SoundGroup = keyof typeof SOUND_GROUPS;
+
+const KEY = 'settings';
+/** These were saved on their own before there was a settings page. */
+const OLD_VOLUME_KEY = 'volume';
+const OLD_MUTED_KEY = 'muted';
+
+const DEFAULTS = {
+  /** 1 is normal. */
+  mouseSpeed: 1,
+  invertY: false,
+  /** Everything together, from 0 to 1. */
+  volume: 0.8,
+  muted: false,
+  /** 1 is as loud as it was made, and 2 the most. */
+  levels: Object.fromEntries(Object.keys(SOUND_GROUPS).map((group) => [group, 1])) as Record<SoundGroup, number>,
+};
+
+type Values = typeof DEFAULTS;
+
+/** What the player prefers, remembered in the browser. */
+class Settings {
+  readonly values = load();
+  private readonly listeners: (() => void)[] = [];
+
+  /** Calls back after every change. */
+  onChange(listener: () => void) {
+    this.listeners.push(listener);
+  }
+
+  set(changes: Partial<Values>) {
+    Object.assign(this.values, changes);
+    localStorage.setItem(KEY, JSON.stringify(this.values));
+    this.listeners.forEach((listener) => listener());
+  }
+
+  setLevel(group: SoundGroup, level: number) {
+    this.set({ levels: { ...this.values.levels, [group]: level } });
+  }
+
+  reset() {
+    this.set({ ...DEFAULTS, levels: { ...DEFAULTS.levels } });
+  }
+}
+
+function load(): Values {
+  const saved = read();
+  const number = (value: unknown, fallback: number, min: number, max: number) =>
+    typeof value === 'number' && Number.isFinite(value) ? MathUtils.clamp(value, min, max) : fallback;
+  const levels = { ...DEFAULTS.levels };
+  for (const group of Object.keys(levels) as SoundGroup[]) {
+    levels[group] = number(saved.levels?.[group], 1, 0, 2);
+  }
+  return {
+    mouseSpeed: number(saved.mouseSpeed, DEFAULTS.mouseSpeed, 0.2, 3),
+    invertY: saved.invertY === true,
+    volume: number(saved.volume, DEFAULTS.volume, 0, 1),
+    muted: saved.muted === true,
+    levels,
+  };
+}
+
+function read(): Partial<Values> {
+  try {
+    const saved: unknown = JSON.parse(localStorage.getItem(KEY) ?? 'null');
+    if (saved && typeof saved === 'object') return saved;
+  } catch {
+    // Damaged, so start afresh.
+  }
+  const volume = localStorage.getItem(OLD_VOLUME_KEY);
+  return {
+    volume: volume === null ? undefined : Number(volume),
+    muted: localStorage.getItem(OLD_MUTED_KEY) === 'true',
+  };
+}
+
+export const settings = new Settings();

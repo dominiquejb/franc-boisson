@@ -1,4 +1,5 @@
 import { MathUtils } from 'three/webgpu';
+import { GAME_EFFECTS, type GameEffect } from './visuals/effects';
 
 /** Each kind of sound with its own volume, in the order they're listed. */
 export const SOUND_GROUPS = {
@@ -24,6 +25,8 @@ const DEFAULTS = {
   invertY: false,
   /** How strongly the player sees being drunk. 1 is as intended. */
   drunkEffects: matchMedia('(prefers-reduced-motion: reduce)').matches ? 0.4 : 1,
+  /** Which visual effects are on. */
+  effects: Object.fromEntries(GAME_EFFECTS.map((name) => [name, true])) as Record<GameEffect, boolean>,
   /** Everything together, from 0 to 1. */
   volume: 0.8,
   muted: false,
@@ -53,8 +56,16 @@ class Settings {
     this.set({ levels: { ...this.values.levels, [group]: level } });
   }
 
+  setEffect(name: GameEffect, isOn: boolean) {
+    this.set({ effects: { ...this.values.effects, [name]: isOn } });
+  }
+
+  setAllEffects(isOn: boolean) {
+    this.set({ effects: Object.fromEntries(GAME_EFFECTS.map((name) => [name, isOn])) as Values['effects'] });
+  }
+
   reset() {
-    this.set({ ...DEFAULTS, levels: { ...DEFAULTS.levels } });
+    this.set({ ...DEFAULTS, effects: { ...DEFAULTS.effects }, levels: { ...DEFAULTS.levels } });
   }
 }
 
@@ -66,7 +77,10 @@ function load(): Values {
   for (const group of Object.keys(levels) as SoundGroup[]) {
     levels[group] = number(saved.levels?.[group], 1, 0, 2);
   }
+  const effects = { ...DEFAULTS.effects };
+  for (const name of GAME_EFFECTS) effects[name] = saved.effects?.[name] !== false;
   return {
+    effects,
     mouseSpeed: number(saved.mouseSpeed, DEFAULTS.mouseSpeed, 0.2, 3),
     invertY: saved.invertY === true,
     drunkEffects: number(saved.drunkEffects, DEFAULTS.drunkEffects, 0, 1),

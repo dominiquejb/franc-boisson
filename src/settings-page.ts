@@ -1,5 +1,6 @@
 import { find, setText } from './dom';
 import { settings, SOUND_GROUPS, type SoundGroup } from './settings';
+import { EFFECTS, GAME_EFFECTS } from './visuals/effects';
 
 const percent = (value: number) => `${Math.round(value * 100)}%`;
 
@@ -37,6 +38,7 @@ export class SettingsPage {
       get: () => settings.values.drunkEffects,
       set: (drunkEffects) => settings.set({ drunkEffects }),
     });
+    this.addEffects();
     this.addSlider('#sound-settings', {
       label: 'Everything',
       min: 0,
@@ -96,6 +98,23 @@ export class SettingsPage {
     this.muted.checked = settings.values.muted;
     this.invert.checked = settings.values.invertY;
     this.refreshers.forEach((refresh) => refresh());
+  }
+
+  private addEffects() {
+    const list = find('#effect-settings');
+    for (const name of GAME_EFFECTS) {
+      const [, title, hint] = EFFECTS[name];
+      const row = Object.assign(document.createElement('label'), { className: 'check', title: hint });
+      const box = Object.assign(document.createElement('input'), { type: 'checkbox' });
+      row.append(box, title);
+      list.append(row);
+      box.addEventListener('change', () => settings.setEffect(name, box.checked));
+      this.refreshers.push(() => (box.checked = settings.values.effects[name]));
+    }
+    const all = find<HTMLButtonElement>('#all-effects');
+    const areAllOn = () => GAME_EFFECTS.every((name) => settings.values.effects[name]);
+    all.addEventListener('click', () => settings.setAllEffects(!areAllOn()));
+    this.refreshers.push(() => setText(all, areAllOn() ? 'Turn all off' : 'Turn all on'));
   }
 
   private addSlider(parent: string, { label, min, max, get, set, onRelease }: Slider) {

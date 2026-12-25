@@ -87,7 +87,9 @@ For multiplayer, on top of the scoring above. When a player makes the tower coll
   bit less, and so on back through the turn order.
 - The last of the other players in that order gains zero.
 
-Open: the actual amounts, and how a match ends.
+There are no rounds: everyone takes turns on one campfire (decided 25 December 2026).
+
+Open: the actual amounts, and who wins when it collapses.
 
 ### Prototype rules (first guesses, to be tuned)
 
@@ -126,21 +128,18 @@ Design rules:
 - Moving the simulation into a Web Worker is deferred until multiplayer or
   performance calls for it.
 
-## Multiplayer (deferred, decide later)
+## Multiplayer (planning)
 
-Not being built now. The notes below are a starting point, not a decision.
+[MULTIPLAYER.md](MULTIPLAYER.md) has everything we need, the options, the open decisions and
+the order of building.
 
 - Desired experience: click "Invite", send a link, and a friend who opens it is
   in. No accounts or installs.
-- Leaning: WebRTC between browsers, with a small Cloudflare Worker and Durable
-  Object for lobbies and signalling, plus a TURN relay for strict networks.
-- Leaning: the host's browser runs the simulation. Others send inputs and
-  receive snapshots.
-- Tradeoff: the game ends if the host leaves, and the host could cheat. That is
-  fine for friends, not for public competitive play.
-- Alternative: a dedicated server running the same Rust core.
+- Decided: the player whose turn it is runs the physics and passes the tower on, through a
+  small Cloudflare server (free plan) that keeps the room together. This replaces the earlier leaning,
+  where the host's browser ran everything, as the others would place logs with a delay.
+- Decided: up to 6 players, one campfire, and only the player whose turn it is touches logs.
 - Avoid deterministic lockstep: one slow player can stall everyone.
-- Open: number of players.
 
 ## Working on Windows and macOS (Decided)
 
@@ -156,7 +155,7 @@ Not being built now. The notes below are a starting point, not a decision.
 3. **Tower building** (in progress): first-person movement, turns, grace period
    collapse and scoring, played alone.
 4. **Feel**: tuning, log handling, sound.
-5. **Multiplayer**: revisit the section above and decide, then add points for a collapse.
+5. **Multiplayer**: decide what's open in [MULTIPLAYER.md](MULTIPLAYER.md), then build it step by step.
 6. **Drinking**: a first version comes before multiplayer (see Up next). The rest is in the ideas below.
 
 ## Up next (Decided)
@@ -183,6 +182,20 @@ Not being built yet.
 A good idea to keep, but not now. After GAME OVER, a button copies a link and a boast:
 "1,874 points, 55 cm. Fais mieux, champion." Whoever opens it plays with the same pile and
 sees the score to beat. It's a taste of multiplayer with no server.
+
+### The firewood run
+
+An idea from Dominique, for later. When the log pile runs out, someone has to take the
+**wheelbarrow** and fetch more. It's a quest of its own.
+
+- The huge pile of firewood is out in the forest, where it's absolutely dark.
+- The trip has its dangers. Being drunk is one: see "Falling over drunk" below. The creatures
+  from the easter eggs live out there too.
+- The wheelbarrow itself is physics: load it badly or take a corner too fast, and it tips.
+- Today a pile has 36 logs and nothing happens when it's empty.
+- Open: who goes (the loser, a volunteer, the most sober?), what the others do meanwhile,
+  whether the fire keeps burning, what light you get, and how it works alone.
+- Needs: a map beyond the camp, health, and a way to carry many logs at once.
 
 ### Drinking
 
@@ -225,6 +238,13 @@ worth it.
   another use there.
 - Open: whether a beer always gives the same power, or you choose one of three each time.
   The older idea was a power per beer, stronger with its alcohol, with **legendary** beers.
+
+**Falling over drunk** (idea, for later). Walk around drunk, and you may trip and **sprain an
+ankle**, which costs health. The drunker you are, the likelier. The dark forest of the
+firewood run below is the perfect place for it.
+
+- Open: whether running, slopes, roots or a full wheelbarrow make it likelier, whether a
+  sprained ankle also makes you limp and for how long, and whether you drop what you carry.
 
 **More from the drinking game** (ideas, not decided)
 
@@ -348,11 +368,11 @@ Owls and coyotes can use the same effect, set less far.
 - A volume control and a mute key come with the first sounds.
 - Keep files small and few, so that the game still loads fast.
 
-### Visuals (investigating, nothing decided)
+### Visuals (first twelve effects done in 0.5.0)
 
 Keep the simple low-poly shapes, and put modern light, air and effects on top, like
-Valheim does. [VISUALS.md](VISUALS.md) has the options, their costs and a recommendation.
-Try them at `/visuals.html` on the dev server.
+Valheim does. [VISUALS.md](VISUALS.md) has what's in, what's left and what it costs.
+Try them all at `/visuals.html` on the dev server.
 
 ### Campfire music
 
@@ -481,7 +501,8 @@ Left, if that isn't enough:
   other frame.
 - The glow over the whole screen.
 - Seven lights on every surface.
-- A quality setting.
+- The twelve visual effects of 0.5.0, which more than triple the graphics card's work. Each can
+  be turned off in the settings. The game could do that by itself on slow computers.
 
 ### To do
 

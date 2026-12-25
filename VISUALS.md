@@ -1,8 +1,10 @@
 # Visuals: making low poly look expensive
 
-**Status: investigation. Nothing here is decided, and none of it is in the game.** Try
-the effects at `/visuals.html` on the dev server. Costs in the tables are estimates from
-before the test page existed; the measurements are below it.
+**Status: twelve effects are in the game since 0.5.0**, all on by default, each with a
+switch in the settings: fire beams, smoke, ground mist, heat shimmer, haze, glowing cracks,
+contact shadows, rim light, colour grading, dark corners, film grain and wind. The other
+ideas here are undecided. Try everything at `/visuals.html` on the dev server. Costs in the
+tables are estimates from before anything was built; the measurements are further down.
 
 ## What we're after
 
@@ -31,13 +33,13 @@ There is no single official name. Useful search terms:
   not a grand artistic vision. Very relatable.
 - We found no technical breakdown by the developers, so the exact recipe is unknown.
 
-## What we already have
+## What we had before 0.5.0
 
 Glow (bloom), film-like brightness (ACES), distance fog, moving shadows from the fire,
 shader flames and coals, embers, sparks, and the drunk blur.
 
-What's missing: **air**. No smoke, no mist, no visible beams. Objects also have no soft
-shading where they touch, so they can look like they float. And nothing moves in the wind.
+What was missing: **air**. No smoke, no mist, no visible beams. Objects also had no soft
+shading where they touch, so they could look like they float. And nothing moved in the wind.
 
 ## The options
 
@@ -123,18 +125,19 @@ Skip light bouncing (SSGI): too heavy for the computers our friends own.
 ## The test page
 
 `/visuals.html` shows the real campsite, with a tower of eight logs over the fire and the
-game standing still. It isn't part of the published game. The code is in `src/visuals/`.
+game standing still. The page isn't published. Its effects are the
+game's own, in `src/visuals/`, plus a few that aren't in the game.
 
 - A switch and a strength for each of 20 effects, and a few presets. Choices are
   remembered, and "Copy my choices" puts them on the clipboard.
-- Hold **B** to see the game as it is now. **H** hides the panel. **1** to **5** change the view.
+- Hold **B** to see it without effects. **H** hides the panel. **1** to **5** change the view.
 - "How drunk" lays the drunk view over everything.
 - "Measure each effect" shows what each one costs the graphics card.
 - Add `?webgl` to the address to see it as browsers without WebGPU do.
 
 ### First findings (Dominique's Mac, 1440 × 757)
 
-- The game as it is needs roughly 3 ms per frame on the graphics card. The recommended set
+- Without effects, a frame takes roughly 3 ms on the graphics card. The recommended set
   brings that to about 6 ms. 60 frames per second leaves room for 16.
 - **Most expensive**: fire beams, ground mist, contact shadows and background blur, at about
   1 to 2 ms each. The rest is mostly too cheap to measure well: single results wander by
@@ -148,8 +151,11 @@ game standing still. It isn't part of the published game. The code is in `src/vi
 
 ### Next
 
-Dominique flips switches and keeps what looks sick. Then we measure the survivors on the
-slow Windows computer, before any of it goes into the game.
+- Measure on the slow Windows computer. In the game itself, all twelve effects take a frame
+  from about 1.5 to 5.5 ms on Dominique's Mac (1600 × 900), so a weak graphics card will feel it.
+- If it's too slow there, let the game turn off the heavy ones by itself, before it lowers
+  the resolution.
+- Northern lights, when things get weird. The 1997 look, for blackouts.
 
 ## Sources
 

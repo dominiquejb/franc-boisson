@@ -624,7 +624,7 @@ body {
   position: fixed;
   inset: 0;
   z-index: 2;
-  width: min(30rem, 100% - 2rem);
+  width: min(36rem, 100% - 2rem);
   height: fit-content;
   max-height: calc(100% - 2rem);
   margin: auto;
@@ -655,6 +655,19 @@ body {
   font-size: 1rem;
 }
 
+#settings #effect-settings {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  column-gap: 0.75rem;
+}
+#settings #all-effects {
+  margin-left: 0.5rem;
+  padding: 0.2rem 0.6rem;
+  font-size: 0.875rem;
+}
+#settings #effect-settings + .keys {
+  margin: 0.25rem 0 0;
+}
 #settings .slider {
   display: grid;
   grid-template-columns: 11rem 1fr 3.2rem;

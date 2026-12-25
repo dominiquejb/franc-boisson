@@ -29,7 +29,9 @@ export class Logs extends THREE.Group {
   private highlighted: number | undefined;
   private readonly flames: THREE.Mesh[] = [];
   private readonly poses: THREE.Object3D[] = [];
-  private readonly mesh: THREE.Mesh;
+  readonly mesh: THREE.Mesh;
+  /** In the shader: a log's glow, then how charred it is, from 1 down to 0.07. */
+  readonly look: THREE.Node<'vec4'>;
   /** For each log: where it is, then its glow, with how charred it is last. */
   private readonly places: THREE.Matrix4[] = [];
   private readonly looks: THREE.Vector4[] = [];
@@ -50,7 +52,9 @@ export class Logs extends THREE.Group {
       this.looks.push(new THREE.Vector4());
       this.shadows.push(1);
     }
-    this.mesh = new THREE.Mesh(createGeometry(game), createMaterial(this.places, this.looks, this.shadows));
+    const { material, look } = createMaterial(this.places, this.looks, this.shadows);
+    this.look = look;
+    this.mesh = new THREE.Mesh(createGeometry(game), material);
     this.mesh.castShadow = this.mesh.receiveShadow = true;
     // They move without the mesh knowing.
     this.mesh.frustumCulled = false;
@@ -136,7 +140,7 @@ function createMaterial(places: THREE.Matrix4[], looks: THREE.Vector4[], shadows
   material.castShadowPositionNode = select(uniformArray<'float'>(shadows, 'float').element(log).greaterThan(0.5), at, NOWHERE);
   material.colorNode = attribute<'vec3'>('color', 'vec3').mul(look.w);
   material.emissiveNode = look.xyz;
-  return material;
+  return { material, look };
 }
 
 /** The shapes of all logs, each around its own origin. */

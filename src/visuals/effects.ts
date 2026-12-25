@@ -1,4 +1,6 @@
-/** Every effect on the test page, in the order of VISUALS.md. */
+import type { UniformNode } from 'three/webgpu';
+
+/** Every effect on the test page. The game has those in `GAME_EFFECTS`. */
 export const EFFECTS = {
   beams: ['Air', 'Fire beams', 'Firelight shining through the gaps in the tower'],
   smoke: ['Air', 'Smoke', 'Rises from the fire and leans with the wind'],
@@ -23,13 +25,21 @@ export const EFFECTS = {
 } as const satisfies Record<string, readonly [group: string, name: string, hint: string]>;
 
 export type Effect = keyof typeof EFFECTS;
+/** How strong each effect is, for the shaders. 1 is as intended. */
+export type Amounts = Record<Effect, UniformNode<'float', number>>;
 export const NAMES = Object.keys(EFFECTS) as Effect[];
+
+/** Players can switch each of these off in the settings. */
+export const GAME_EFFECTS = [
+  'beams', 'smoke', 'mist', 'shimmer', 'haze', 'embers', 'contact', 'rim', 'grade', 'vignette', 'grain', 'wind',
+] as const satisfies Effect[];
+export type GameEffect = (typeof GAME_EFFECTS)[number];
 
 const MOOD: Effect[] = ['shimmer', 'haze', 'grade', 'vignette', 'grain', 'wind'];
 export const PRESETS: Record<string, Effect[]> = {
   Nothing: [],
   'Cheap mood pack': MOOD,
-  'My pick': [...MOOD, 'beams', 'smoke', 'mist', 'contact', 'rim', 'embers'],
+  'As in the game': [...GAME_EFFECTS],
   'Everything nice': NAMES.filter((name) => EFFECTS[name][0] !== 'Something else entirely'),
 };
 
@@ -43,10 +53,10 @@ export class Choices {
   constructor() {
     try {
       const saved = JSON.parse(localStorage.getItem(KEY) ?? '{}');
-      this.use(saved.on ?? PRESETS['My pick']);
+      this.use(saved.on ?? PRESETS['As in the game']);
       for (const name of NAMES) this.amounts[name] = saved.amounts?.[name] ?? 1;
     } catch {
-      this.use(PRESETS['My pick']);
+      this.use(PRESETS['As in the game']);
     }
   }
 

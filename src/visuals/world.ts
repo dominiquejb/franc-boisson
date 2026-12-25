@@ -1,13 +1,14 @@
 import {
-  color, float, floor, hash, instanceIndex, mix, mx_cell_noise_float, mx_fractal_noise_float, mx_noise_float, mx_worley_noise_vec2,
-  normalize, positionGeometry, positionLocal, positionWorld, sin, smoothstep, uniform, uv, varying, vec2, vec3,
+  cameraPosition, color, float, floor, hash, instanceIndex, mix, mx_cell_noise_float, mx_fractal_noise_float, mx_noise_float, mx_worley_noise_vec2,
+  normalize, positionGeometry, positionLocal, positionWorld, select, sin, smoothstep, uniform, uv, varying, vec2, vec3,
 } from 'three/tsl';
 import * as THREE from 'three/webgpu';
-import type { Choices, Effect } from './effects';
+import type { Logs } from '../scene/logs';
+import type { Amounts, Effect } from './effects';
 
 type Swap = { mesh: THREE.Mesh; plain: THREE.Material; make: () => THREE.Material };
-type Amounts = Record<Effect, THREE.UniformNode<'float', number>>;
 
+const CORE_HEIGHT = 0.42;
 const PUFFS = 40;
 const CURTAIN_LAYERS = 14;
 const WINDOWS = [-1.5, 1.5].map((x) => new THREE.Vector3(x, 1.35, 2));
@@ -18,11 +19,11 @@ const WINDOWS = [-1.5, 1.5].map((x) => new THREE.Vector3(x, 1.35, 2));
  */
 export class WorldEffects {
   private readonly time = uniform(0);
+  private readonly fireSize = uniform(1);
   private readonly extras = new Map<Effect, THREE.Object3D>();
   private readonly swaps = new Map<Effect, Swap>();
   private readonly made = new Map<string, THREE.Material>();
   private readonly fireHalo: THREE.Sprite;
-  private readonly logs: THREE.Mesh;
   private readonly plainLogs: THREE.MeshStandardNodeMaterial;
   private readonly casters: THREE.Mesh[] = [];
   private readonly dome: THREE.Mesh;
@@ -33,11 +34,12 @@ export class WorldEffects {
     private readonly moonlight: THREE.DirectionalLight,
     surroundings: THREE.Object3D,
     sky: THREE.Object3D,
-    logs: THREE.Object3D,
+    private readonly logs: Logs,
+    /** Sits in the middle of the tower, only for its shadows. */
+    private readonly core: THREE.PointLight,
     private readonly amounts: Amounts,
   ) {
-    this.logs = logs.children[0] as THREE.Mesh;
-    this.plainLogs = this.logs.material as THREE.MeshStandardNodeMaterial;
+    this.plainLogs = logs.mesh.material as THREE.MeshStandardNodeMaterial;
     this.dome = sky.children[0] as THREE.Mesh;
     this.plainDome = this.dome.material as THREE.MeshBasicNodeMaterial;
     const [ground, trees, yard] = surroundings.children as THREE.Mesh[];
@@ -78,13 +80,14 @@ export class WorldEffects {
     shadow.autoUpdate = false;
   }
 
-  apply({ on }: Pick<Choices, 'on'>) {
+  apply(on: ReadonlySet<Effect>) {
+    this.core.visible = on.has('beams');
     for (const [name, extra] of this.extras) extra.visible = on.has(name);
     for (const [name, { mesh, plain, make }] of this.swaps) {
       mesh.material = on.has(name) ? this.once(name, make) : plain;
     }
     const wood = (['embers', 'pixels', 'beams'] as const).filter((name) => on.has(name));
-    this.logs.material = wood.length ? this.once(wood.join(), () => this.fancyLogs(wood)) : this.plainLogs;
+    this.logs.mesh.material = wood.length ? this.once(wood.join(), () => this.fancyLogs(wood)) : this.plainLogs;
     const lights = (['milkyWay', 'aurora'] as const).filter((name) => on.has(name));
     this.dome.material = lights.length ? this.once(lights.join(), () => this.fancySky(lights)) : this.plainDome;
 
@@ -97,6 +100,7 @@ export class WorldEffects {
 
   update(delta: number, fireLevel: number) {
     this.time.value += delta;
+    this.fireSize.value = fireLevel;
     const flicker = 1 + 0.05 * Math.sin(this.time.value * 9.1) + 0.04 * Math.sin(this.time.value * 15.7);
     this.fireHalo.scale.setScalar(5.5 * Math.sqrt(fireLevel) * flicker);
   }
@@ -135,8 +139,15 @@ export class WorldEffects {
     material.positionNode = plain.positionNode;
     material.castShadowPositionNode = plain.castShadowPositionNode;
     const at = positionGeometry;
-    // Burning logs cast no shadow in the game, but they are what cuts the light into beams.
-    if (effects.includes('beams')) material.castShadowPositionNode = plain.positionNode;
+    if (effects.includes('beams')) {
+      // Burning logs cast no shadow, or they'd smother the fire. They are what cuts its light
+      // into beams though, so they do for the light in the tower, which sits lower.
+      material.castShadowPositionNode = select(
+        cameraPosition.y.lessThan(CORE_HEIGHT + 0.05),
+        plain.positionNode as THREE.Node<'vec3'>,
+        plain.castShadowPositionNode as THREE.Node<'vec3'>,
+      );
+    }
     if (effects.includes('pixels')) {
       const cell = mx_cell_noise_float(floor(at.mul(55)));
       const streak = mx_cell_noise_float(floor(at.mul(vec3(55, 55, 9))).add(31));
@@ -149,7 +160,9 @@ export class WorldEffects {
       const gap = cell.y.sub(cell.x);
       const breath = mx_noise_float(vec3(at.xy.mul(5), at.z.mul(5).add(time.mul(0.5)))).mul(0.9).add(0.6).max(0.1);
       const crack = smoothstep(0.015, 0.11, gap).oneMinus().mul(breath).mul(7).mul(amounts.embers).add(0.2);
-      material.emissiveNode = vec3(plain.emissiveNode as THREE.Node<'vec3'>).mul(crack);
+      // Cold logs only glow when they're pointed at, which should stay as it is.
+      const heat = smoothstep(0.4, 0.8, this.logs.look.w).oneMinus();
+      material.emissiveNode = this.logs.look.xyz.mul(mix(float(1), crack, heat));
     }
     return material;
   }
@@ -209,12 +222,27 @@ export class WorldEffects {
     const wisps = mx_fractal_noise_float(vec3(uv().mul(2.6).add(seed), time.mul(0.12).add(seed)), 3).mul(0.9).add(0.55).clamp();
     const fade = smoothstep(0, 0.12, age).mul(age.oneMinus().pow(1.4));
     material.colorNode = mix(vec3(0.75, 0.24, 0.05), vec3(0.055, 0.075, 0.13), smoothstep(0, 0.32, age));
-    material.opacityNode = smoothstep(0.1, 1, middle).oneMinus().mul(wisps).mul(fade).mul(0.34).mul(amounts.smoke).clamp();
+    material.opacityNode = smoothstep(0.1, 1, middle).oneMinus().mul(wisps).mul(fade).mul(0.34).mul(this.fireSize.clamp(0, 1.4)).mul(amounts.smoke).clamp();
     const smoke = new THREE.Sprite(material as unknown as THREE.SpriteMaterial);
     smoke.count = PUFFS;
     smoke.frustumCulled = false;
     return smoke;
   }
+}
+
+/**
+ * The light that shapes the fire beams. It's too faint to see, as only its shadows matter.
+ * The fire's own light is higher up, and burning logs cast no shadow in it.
+ */
+export function createCoreLight() {
+  const core = new THREE.PointLight(0xffffff, 0.0001, 0, 2);
+  core.position.y = CORE_HEIGHT;
+  core.castShadow = true;
+  core.shadow.mapSize.set(512, 512);
+  core.shadow.camera.near = 0.02;
+  core.shadow.camera.far = 6;
+  core.visible = false;
+  return core;
 }
 
 /** A soft ball of light that always faces the camera. */

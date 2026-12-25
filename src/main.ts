@@ -1,6 +1,5 @@
 import * as THREE from 'three/webgpu';
-import { pass } from 'three/tsl';
-import { bloom } from 'three/addons/tsl/display/BloomNode.js';
+import { uniform } from 'three/tsl';
 import init, { Game } from './wasm/game';
 import { version } from '../package.json';
 import { Controls } from './controls';
@@ -11,6 +10,7 @@ import { Resolution } from './resolution';
 import { CanBurst } from './scene/can-burst';
 import { Scoring } from './scoring';
 import { Sounds } from './sound/sounds';
+import { settings } from './settings';
 import { SettingsPage } from './settings-page';
 import { Stats } from './stats';
 import { CanInHand } from './scene/can-in-hand';
@@ -24,6 +24,9 @@ import { createProps } from './scene/props';
 import { Staff } from './scene/staff';
 import { createSky } from './scene/sky';
 import { createSurroundings } from './scene/surroundings';
+import { type Amounts, GAME_EFFECTS, NAMES } from './visuals/effects';
+import { ScreenEffects } from './visuals/screen';
+import { createCoreLight, WorldEffects } from './visuals/world';
 
 /** How fast the fire moves while the tower is frozen. */
 const GRACE_SPEED = 0.2;
@@ -59,11 +62,15 @@ async function start() {
   const cooler = new Cooler();
   const cans = new CanBurst();
   const party = new Party(game.props());
+  const sky = createSky();
+  const surroundings = createSurroundings();
+  const core = createCoreLight();
   scene.add(
     new THREE.HemisphereLight(0x3a4f86, 0x3a2415, 1.1),
     moonlight,
-    createSky(),
-    createSurroundings(),
+    core,
+    sky,
+    surroundings,
     createProps(game.props(), cooler),
     logs,
     landing,
@@ -82,10 +89,24 @@ async function start() {
   camera.add(can, staff);
   scene.add(camera);
 
-  const pipeline = new THREE.RenderPipeline(renderer);
-  const image = pass(scene, camera).getTextureNode();
   const drunkView = new DrunkView();
-  pipeline.outputNode = drunkView.apply(image).add(bloom(image, 0.35, 0.5, 0.85));
+  const amounts = Object.fromEntries(NAMES.map((name) => [name, uniform(1)])) as Amounts;
+  // The player stands in the middle of these, so they look stronger than on the test page.
+  amounts.beams.value = 0.55;
+  amounts.haze.value = 0.8;
+  const world = new WorldEffects(scene, moonlight, surroundings, sky, logs, core, amounts);
+  const screen = new ScreenEffects(renderer, scene, camera, fire.light, core, drunkView, amounts);
+  let shown: string | undefined;
+  const showEffects = () => {
+    const on = GAME_EFFECTS.filter((name) => settings.values.effects[name]);
+    // Other settings change too, and putting the picture together again takes a moment.
+    if (on.join() === shown) return;
+    shown = on.join();
+    world.apply(new Set(on));
+    screen.build(new Set(on), true);
+  };
+  settings.onChange(showEffects);
+  showEffects();
 
   const resize = () => {
     const { innerWidth, innerHeight } = window;
@@ -156,7 +177,9 @@ async function start() {
     hud.update(controls.active, cooler.prompt ?? (controls.isTooDrunkToRun ? 'Your legs say no' : undefined));
     tip.classList.toggle('shown', controls.needsTurningTip);
     settingsPage.update(menu.isOpen, !controls.active && game.phase() !== Phase.Collapsed);
-    pipeline.render();
+    world.update(delta * fireSpeed, game.fire_level());
+    screen.update(delta);
+    screen.render();
   });
 }
 

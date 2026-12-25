@@ -7,6 +7,16 @@ When something changes for players, add a section here and set the same number i
 `package.json`: the middle number goes up for new things to do, the last one for
 fixes and touch-ups.
 
+## 0.5.0 (2026-12-25)
+
+- The night got fancy. Firelight shines out through the gaps in the tower, smoke drifts up,
+  mist creeps over the ground, the air wobbles above the flames, burning logs glow through
+  their cracks, and the treetops sway.
+- The whole picture has richer colours, soft shadows where things touch, moonlit edges, darker
+  corners and a bit of film grain.
+- All twelve effects are on, and each has a switch in the settings, with one button for all of
+  them. Turn them off if the game feels slow.
+
 ## 0.4.0 (2026-12-25)
 
 - You can drink the beer! Pick one of ten kinds from the cooler, right-click to open it, and

@@ -17,7 +17,7 @@ const SPARK_THRESHOLD = 0.15;
 
 /** Flames, embers and the light they give off. */
 export class Fire extends THREE.Group {
-  private readonly light = new THREE.PointLight(0xffb068, 1, 0, 1.7);
+  readonly light = new THREE.PointLight(0xffb068, 1, 0, 1.7);
   private readonly fill = new THREE.PointLight(0xff7a30, 1, 6, 1.6);
   private readonly flames: THREE.Mesh[] = [];
   private readonly embers: THREE.InstancedMesh;

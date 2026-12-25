@@ -12,12 +12,12 @@ deep in the Québec countryside. In the browser, with real physics.
 **[Play it here](https://dominiquejb.github.io/franc-boisson/)**, on a computer with
 a keyboard and mouse.
 
-![The words "Pas piqué des vers! +421" float over a tower of logs in a campfire, while
-empty beer cans of every colour fly in all directions. The scoreboard shows 1,537 points
-for Ti-Guy. Around the fire are benches, a woodpile, a big red cooler, a cabin with a lit
-window and three parked cars.](docs/screenshot.jpg)
+![The words "Ça, c'est d'la bûche! +449" float over a tower of logs in a campfire, while
+glowing empty beer cans of every colour fly in all directions. Orange light and smoke fill
+the air, and mist creeps between the trees. Around the fire are benches and a woodpile, with
+the lit windows of a cabin behind.](docs/screenshot.jpg)
 
-*A log scoring in version 0.2.0. A sober one, supposedly.*
+*A log scoring in version 0.5.0. A sober one, supposedly.*
 
 ## The game
 
@@ -91,7 +91,7 @@ trees, a birch with "Beau bouleau" carved into it.
 
 ## Status
 
-**Pre-alpha prototype, version 0.4.0.** You can stack logs alone, drink alone, and chase
+**Pre-alpha prototype, version 0.5.0.** You can stack logs alone, drink alone, and chase
 your best score alone. It's less sad than it sounds. It also has a start menu.
 
 ![The start menu: a glowing "Franc-Boisson" title over the campsite at night, a box for
@@ -110,9 +110,10 @@ benches and the cooler.](docs/start-menu.jpg)
 | A fire that grows and fades with its fuel | Québec trees, road sign and the birch |
 | Sound from all around, with a volume for each kind | Phones and tablets |
 | Ten beers to drink, a drunkenness meter, and blurry, wobbly consequences | More detailed cars |
-| A wizard staff made of your empties | Fancier light, smoke and mist |
+| A wizard staff made of your empties | Northern lights, when things get weird |
+| Firelight through the gaps in the tower, smoke, mist and other fancy visuals | |
 | An outline that shows where your log would land | |
-| Settings for the mouse, the sounds and the swaying | |
+| Settings for the mouse, the sounds, the swaying and every visual effect | |
 
 See [PLAN.md](PLAN.md) for the detailed rules, technology choices, milestones and
 ideas.
@@ -170,8 +171,8 @@ the bottom of the game comes from `package.json`.
 - `shouts.txt`: what the game shouts when you score.
 - `src/beers.ts`: the beers in the cooler, with their strength and colour.
 - [SOUNDS.md](SOUNDS.md): where every sound comes from, and why.
-- [VISUALS.md](VISUALS.md): ideas for fancier visuals. Try them at `/visuals.html` on the
-  dev server.
+- [VISUALS.md](VISUALS.md): the visual effects, and ideas for more. Try them all at
+  `/visuals.html` on the dev server.
 
 Built with [Three.js](https://threejs.org), Rust compiled to WebAssembly, and the
 [Rapier](https://rapier.rs) physics engine.

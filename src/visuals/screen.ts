@@ -8,17 +8,16 @@ import { dof } from 'three/addons/tsl/display/DepthOfFieldNode.js';
 import { ao } from 'three/addons/tsl/display/GTAONode.js';
 import * as THREE from 'three/webgpu';
 import type { DrunkView } from '../scene/drunk-view';
-import type { Effect } from './effects';
+import type { Amounts, Effect } from './effects';
 
 type Color = THREE.Node<'vec3'>;
-type Amounts = Record<Effect, THREE.UniformNode<'float', number>>;
 
 const MIST_TOP = 1.3;
 const MIST_STEPS = 10;
 /** The beams have faded away this far from the fire. */
 const BEAM_REACH = 5;
 const BEAM_STEPS = 32;
-const NEEDS_DEPTH: Effect[] = ['beams', 'mist', 'contact', 'rim', 'focus'];
+const NEEDS_DEPTH: Effect[] = ['beams', 'mist', 'shimmer', 'contact', 'rim', 'focus'];
 
 /** The effects laid over the finished picture. Only those switched on are part of it at all. */
 export class ScreenEffects {
@@ -27,6 +26,7 @@ export class ScreenEffects {
   private readonly time = uniform(0);
   private readonly firelight = uniform(1);
   private readonly focusDistance = uniform(5);
+  private readonly fireDistance = uniform(5);
   /** Where the hot air is on the screen, and how big. */
   private readonly hotSpot = uniform(new THREE.Vector3());
   private readonly projectionInverse: THREE.UniformNode<'mat4', THREE.Matrix4>;
@@ -34,6 +34,10 @@ export class ScreenEffects {
   private readonly eye = uniform(new THREE.Vector3());
   private readonly point = new THREE.Vector3();
   private disposable: { dispose(): void }[] = [];
+  private on: ReadonlySet<Effect> = new Set();
+  private canBeDrunk = true;
+  /** The shadows that the beams were made with. They only exist once they've been drawn. */
+  private beamShadows: THREE.Texture | undefined;
 
   constructor(
     renderer: THREE.WebGPURenderer,
@@ -48,18 +52,26 @@ export class ScreenEffects {
     this.scenePass = pass(scene, camera);
     this.projectionInverse = uniform(camera.projectionMatrixInverse);
     this.cameraMatrix = uniform(camera.matrixWorld);
-    this.build(new Set(), false);
+    this.build(new Set(), true);
   }
 
   /** Puts the picture together again from the effects that are on. */
-  build(on: ReadonlySet<Effect>, isDrunk: boolean) {
+  build(on: ReadonlySet<Effect>, canBeDrunk: boolean) {
+    this.on = on;
+    this.canBeDrunk = canBeDrunk;
+    this.beamShadows = this.core.shadow.map?.depthTexture ?? undefined;
     for (const node of this.disposable) node.dispose();
     this.disposable = [];
     const { amounts, camera, time } = this;
     const image = this.scenePass.getTextureNode();
+    // As it would be without any of this.
+    if (on.size === 0) {
+      this.show(this.drunkView.apply(image).add(this.keep(bloom(image, 0.35, 0.5, 0.85))));
+      return;
+    }
     const depth = NEEDS_DEPTH.some((name) => on.has(name)) ? this.copyDepth() : undefined;
 
-    let picture: Color = on.has('shimmer') ? this.shimmer(image) : image.rgb;
+    let picture: Color = depth && on.has('shimmer') ? this.shimmer(image, depth) : image.rgb;
     if (depth && on.has('contact')) {
       const node = this.keep(ao(depth, null as unknown as THREE.Node, camera));
       node.radius.value = 0.45;
@@ -73,7 +85,7 @@ export class ScreenEffects {
     }
     if (depth && on.has('rim')) picture = picture.add(this.rim(depth));
     if (depth && on.has('mist')) picture = this.mist(picture, depth);
-    if (depth && on.has('beams')) {
+    if (depth && on.has('beams') && this.beamShadows) {
       const rough = this.beams(depth);
       // The noise repeats every few pixels, so averaging over that many takes it out.
       let light: THREE.Node<'float'> = float(0);
@@ -111,19 +123,25 @@ export class ScreenEffects {
       picture = picture.mul(noise.mul(0.22).mul(amounts.grain).add(1)).add(noise.mul(0.004).mul(amounts.grain)).max(0);
     }
     const whole = vec4(picture, 1);
-    this.pipeline.outputNode = isDrunk ? this.drunkView.apply(convertToTexture(whole)) : whole;
+    this.show(canBeDrunk ? this.drunkView.apply(this.keep(convertToTexture(whole))) : whole);
+  }
+
+  private show(picture: THREE.Node<'vec4'>) {
+    this.pipeline.outputNode = picture;
     this.pipeline.needsUpdate = true;
   }
 
-  update(delta: number, focus: THREE.Vector3) {
+  /** Call after moving the camera. `focus` is what stays sharp when the background is blurred. */
+  update(delta: number, focus?: THREE.Vector3) {
     const { camera, point } = this;
     this.time.value += delta;
     // About 1 for a normal fire.
-    this.firelight.value = this.fire.intensity / 13;
+    this.firelight.value = Math.min(this.fire.intensity / 13, 2);
     camera.updateMatrixWorld();
     this.eye.value.setFromMatrixPosition(camera.matrixWorld);
-    this.focusDistance.value = this.eye.value.distanceTo(focus);
+    if (focus) this.focusDistance.value = this.eye.value.distanceTo(focus);
     const ahead = -point.set(0, 1.5, 0).applyMatrix4(camera.matrixWorldInverse).z;
+    this.fireDistance.value = ahead;
     point.applyMatrix4(camera.projectionMatrix);
     const size = ahead > 0.2 ? camera.projectionMatrix.elements[5] / ahead / 2 : 0;
     this.hotSpot.value.set(point.x * 0.5 + 0.5, 0.5 - point.y * 0.5, size);
@@ -131,6 +149,8 @@ export class ScreenEffects {
 
   render() {
     this.pipeline.render();
+    const shadows = this.core.shadow.map?.depthTexture ?? undefined;
+    if (this.on.has('beams') && shadows !== this.beamShadows) this.build(this.on, this.canBeDrunk);
   }
 
   private keep<T>(node: T) {
@@ -151,14 +171,17 @@ export class ScreenEffects {
     );
   }
 
-  private shimmer(image: THREE.TextureNode): Color {
+  private shimmer(image: THREE.TextureNode, depth: THREE.TextureNode): Color {
     const { hotSpot, time, amounts } = this;
     const shape = vec2(screenSize.x.div(screenSize.y), 1);
     const from = uv().sub(hotSpot.xy).mul(shape).div(hotSpot.z.max(0.001));
     const heat = from.mul(vec2(1.7, 0.85)).pow2();
     const mask = heat.x.add(heat.y).negate().exp();
     const wave = (seed: number) => mx_noise_float(vec3(from.mul(vec2(6, 4)).add(vec2(seed, time.mul(2.4))), time.mul(0.8)));
-    const shift = vec2(wave(0), wave(9)).mul(mask).mul(hotSpot.z).mul(0.02).mul(amounts.shimmer);
+    // Leaves alone whatever is in front of the fire, such as the player's hands.
+    const seen = getViewPosition(uv(), depth.sample(uv()).r, this.projectionInverse).z.negate();
+    const isBehind = smoothstep(-1.2, -0.6, seen.sub(this.fireDistance));
+    const shift = vec2(wave(0), wave(9)).mul(mask).mul(isBehind).mul(hotSpot.z).mul(0.02).mul(amounts.shimmer);
     return image.sample(uv().add(shift)).rgb;
   }
 

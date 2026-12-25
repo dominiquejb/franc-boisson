@@ -13,7 +13,7 @@ import init, { Game } from '../wasm/game';
 import { Choices, type Effect, EFFECTS, NAMES, PRESETS } from './effects';
 import { ScreenEffects } from './screen';
 import { buildTower } from './tower';
-import { WorldEffects } from './world';
+import { createCoreLight, WorldEffects } from './world';
 
 /*
  * For trying out visual effects on the real campsite, at /visuals.html on the dev server.
@@ -68,21 +68,15 @@ async function start() {
   camera.add(lantern);
   scene.add(camera);
 
-  const firelight = fire.children.find((part) => (part as THREE.Light).castShadow) as THREE.PointLight;
-  // Too faint to see. Its shadows, from the middle of the tower, shape the fire beams.
-  const core = new THREE.PointLight(0xffffff, 0.0001, 0, 2);
-  core.position.y = 0.42;
-  core.castShadow = true;
-  core.shadow.mapSize.set(512, 512);
-  core.shadow.camera.near = 0.02;
-  core.shadow.camera.far = 6;
+  const firelight = fire.light;
+  const core = createCoreLight();
   scene.add(core);
   const choices = new Choices();
   const amounts = Object.fromEntries(NAMES.map((name) => [name, uniform(choices.amounts[name])])) as Record<
     Effect, THREE.UniformNode<'float', number>
   >;
   const drunkView = new DrunkView();
-  const world = new WorldEffects(scene, moonlight, surroundings, sky, logs, amounts);
+  const world = new WorldEffects(scene, moonlight, surroundings, sky, logs, core, amounts);
   const screen = new ScreenEffects(renderer, scene, camera, firelight, core, drunkView, amounts);
 
   const orbit = new OrbitControls(camera, canvas);
@@ -106,19 +100,17 @@ async function start() {
 
   let isBefore = false;
   let drunkenness = 0;
-  let isFirst = true;
   const show = (on: ReadonlySet<Effect>) => {
-    world.apply({ on: on as Set<Effect> });
-    // The first frame draws the shadows that the beams are made from.
-    core.castShadow = isFirst || on.has('beams');
+    world.apply(on);
     screen.build(on, drunkenness > 0);
   };
   const refresh = () => show(isBefore ? new Set() : choices.on);
+  refresh();
 
   const rows = createRows(choices, (name) => {
     amounts[name].value = choices.amounts[name];
     // The moon's strength belongs to a light.
-    if (name === 'moon') world.apply(choices);
+    if (name === 'moon') world.apply(choices.on);
     choices.save();
   }, () => {
     choices.save();
@@ -207,10 +199,6 @@ async function start() {
       times.push(result.delta);
       if (!measuring && times.length > 60) times.shift();
     });
-    if (isFirst) {
-      isFirst = false;
-      refresh();
-    }
 
     count++;
     if (now - since < 500) return;

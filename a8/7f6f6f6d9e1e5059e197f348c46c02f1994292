@@ -1,0 +1,71 @@
+src/scene/landing.ts
+  s_22df1b3ed801e7::t_c3a568f6f7cb41 1-58
+package.json
+  s_22df1b3ed801e7::t_f8640d8c1cac81 4
+src/sound/sounds.ts
+  s_22df1b3ed801e7::t_682489dc572956 5,7,15-16,40-43,82-86,97,103,108-174,185,193-197,259-260,287,297,299,306-307,384-397,401-402,406,409-410,414-415
+  s_22df1b3ed801e7::t_c3a568f6f7cb41 18-39,296
+  s_22df1b3ed801e7::t_5b5a900c265871 17
+src/controls.ts
+  s_22df1b3ed801e7::t_682489dc572956 4,20-22,55-56,97-101,208-210,213-214,216,219-220,223-227
+  s_22df1b3ed801e7::t_e1fe10d144e895 228
+src/sound/speaker.ts
+  s_22df1b3ed801e7::t_682489dc572956 131-132,163
+README.md
+  s_22df1b3ed801e7::t_d89249c11f5161 87,108
+src/hud.ts
+  s_22df1b3ed801e7::t_682489dc572956 38
+crates/core/src/lib.rs
+  s_22df1b3ed801e7::t_eace2f391c8da7 42-43,305-321
+  s_22df1b3ed801e7::t_2e1239e674faaf 18
+  s_22df1b3ed801e7::t_9d9dd30f449e9e 322-323
+src/main.ts
+  s_22df1b3ed801e7::t_682489dc572956 13,107-111,143-144
+  s_22df1b3ed801e7::t_c3a568f6f7cb41 17,54,65,137
+src/style.css
+  s_22df1b3ed801e7::t_c3a568f6f7cb41 239-240,242-285,297-304,453,509-624,632
+  s_22df1b3ed801e7::t_7602af4356caf7 238,241,286-296,450-452
+  s_22df1b3ed801e7::t_e4c151db93c9b4 454
+CHANGELOG.md
+  s_22df1b3ed801e7::t_f8640d8c1cac81 10-16
+crates/wasm/src/lib.rs
+  s_22df1b3ed801e7::t_eace2f391c8da7 180-184
+src/dom.ts
+  s_22df1b3ed801e7::t_682489dc572956 4-6
+src/settings.ts
+  s_22df1b3ed801e7::t_682489dc572956 2-61,63-90
+  s_22df1b3ed801e7::t_c3a568f6f7cb41 1,62
+src/settings-page.ts
+  s_22df1b3ed801e7::t_682489dc572956 1-126
+IDEAS.md
+  s_22df1b3ed801e7::t_1cf3b7ac0fe440 8-10,14-16
+index.html
+  s_22df1b3ed801e7::t_682489dc572956 30-37,52,59-74
+src/stats.ts
+  s_22df1b3ed801e7::t_682489dc572956 2,17
+PLAN.md
+  s_22df1b3ed801e7::t_f8640d8c1cac81 167-169,404-407
+  s_22df1b3ed801e7::t_1cf3b7ac0fe440 161-166,170-177,183-188,191
+crates/core/tests/game.rs
+  s_22df1b3ed801e7::t_eace2f391c8da7 88-105,107-120
+  s_22df1b3ed801e7::t_2e1239e674faaf 106
+  s_22df1b3ed801e7::t_50a7cb14d21eef 87
+package-lock.json
+  s_22df1b3ed801e7::t_455642c7dacc30 3,9
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "a87f6f6f6d9e1e5059e197f348c46c02f1994292",
+  "prompts": {},
+  "sessions": {
+    "s_22df1b3ed801e7": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "6f99a6da-db87-4fb6-b3b6-da80510c8d6a",
+        "model": "claude-opus-5-6"
+      },
+      "human_author": "Dominique Jacques-Brissette <dominique@spellbook.legal>"
+    }
+  }
+}

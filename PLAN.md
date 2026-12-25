@@ -352,6 +352,7 @@ Owls and coyotes can use the same effect, set less far.
 
 Keep the simple low-poly shapes, and put modern light, air and effects on top, like
 Valheim does. [VISUALS.md](VISUALS.md) has the options, their costs and a recommendation.
+Try them at `/visuals.html` on the dev server.
 
 ### Campfire music
 

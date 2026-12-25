@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width" />
+    <title>Visuals test page</title>
+    <link rel="stylesheet" href="/src/visuals/style.css" />
+  </head>
+  <body>
+    <canvas></canvas>
+    <aside id="panel">
+      <h1>Make it look sick</h1>
+      <p id="speed">Building a tower…</p>
+      <div id="presets"></div>
+      <div id="effects"></div>
+      <label class="effect"><span>How drunk</span><input id="drunk" type="range" min="0" max="1" step="0.05" value="0" /></label>
+      <div class="buttons">
+        <button id="measure">Measure each effect</button>
+        <button id="copy">Copy my choices</button>
+      </div>
+    </aside>
+    <p id="help">
+      Drag to look around · Scroll to zoom · 1–5 views · Hold <b>B</b> for the game as it is now · <b>H</b> hides the panel
+    </p>
+    <div id="before">THE GAME AS IT IS NOW</div>
+    <script type="module" src="/src/visuals/main.ts"></script>
+  </body>
+</html>

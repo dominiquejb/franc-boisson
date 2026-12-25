@@ -2,8 +2,8 @@
 
 > [!WARNING]
 > **This is a work in progress: an early prototype, not even an alpha.**
-> You can already play alone for points, but there is no multiplayer and no drinking
-> yet. Expect bugs, placeholder visuals, and rules that change without
+> You can already play alone for points, and get properly drunk doing it, but there is
+> no multiplayer yet. Expect bugs, placeholder visuals, and rules that change without
 > notice. See [Status](#status) for what works today.
 
 An alcohol-fuelled game of reverse Jenga, played with friends around a campfire
@@ -21,7 +21,8 @@ window and three parked cars.](docs/screenshot.jpg)
 
 ## The game
 
-*This is the vision, not what's playable today.*
+*This is the vision. You can already do most of it alone, but beer has no powers yet, and
+there's nobody to steal points from.*
 
 Take turns adding a log to a tower built on the fire. Make it collapse and you
 lose points, while the players who went just before you gain some.
@@ -36,6 +37,29 @@ lose points, while the players who went just before you gain some.
   blurs your vision and makes your hands sway.
 - **Build your wizard staff.** Every empty can gets duct-taped to the last. The
   longer the staff, the more powerful you are.
+
+## Drinking
+
+*This part works today, except for the powers.*
+
+![Seen through slightly blurry eyes: a campfire at night, with an open red can of Grosse
+Rouge on the left and a staff of five taped-together cans on the right. The meter says
+"Chaud", wizard level 5, logs worth ×1.6.](docs/drinking.jpg)
+
+*Five beers in. Wizard level 5. Tower: not started.*
+
+The cooler holds ten fine products, from Frette Pis Cheap (4%) to Noirceur Totale (12%).
+Take one, crack it open, and hold the right mouse button to drink.
+
+- **It takes a while to kick in**, and you don't sober up until the next game. Plan
+  accordingly. You won't.
+- **A bit drunk is good for you**: steady hands, a warm glow, and logs worth more.
+- **Too drunk is worth even more**, up to double, but everything goes blurry, stretched
+  and wobbly. In the end your legs say no to running.
+- **Every empty joins your wizard staff** with a strip of duct tape, and raises your
+  wizard level.
+
+If the swaying makes you sick for real, turn it down in the settings.
 
 ## Scoring
 
@@ -67,8 +91,8 @@ trees, a birch with "Beau bouleau" carved into it.
 
 ## Status
 
-**Pre-alpha prototype.** You can stack logs alone and chase your best score, and that's
-about it. It does have a start menu, though.
+**Pre-alpha prototype, version 0.4.0.** You can stack logs alone, drink alone, and chase
+your best score alone. It's less sad than it sounds. It also has a start menu.
 
 ![The start menu: a glowing "Franc-Boisson" title over the campsite at night, a box for
 your name and an orange START button. Hundreds of empty beer cans cover the ground, the
@@ -85,7 +109,10 @@ benches and the cooler.](docs/start-menu.jpg)
 | Logs that catch fire, shrink and turn to ash | Distant car pulls and a campfire radio |
 | A fire that grows and fades with its fuel | Québec trees, road sign and the birch |
 | Sound from all around, with a volume for each kind | Phones and tablets |
-| A cooler full of beers to drink, and a wizard staff made of the empties | More detailed cars |
+| Ten beers to drink, a drunkenness meter, and blurry, wobbly consequences | More detailed cars |
+| A wizard staff made of your empties | Fancier light, smoke and mist |
+| An outline that shows where your log would land | |
+| Settings for the mouse, the sounds and the swaying | |
 
 See [PLAN.md](PLAN.md) for the detailed rules, technology choices, milestones and
 ideas.
@@ -141,7 +168,10 @@ the bottom of the game comes from `package.json`.
 - `crates/wasm`: thin browser bindings for the core.
 - `src`: Three.js rendering, input and sound.
 - `shouts.txt`: what the game shouts when you score.
+- `src/beers.ts`: the beers in the cooler, with their strength and colour.
 - [SOUNDS.md](SOUNDS.md): where every sound comes from, and why.
+- [VISUALS.md](VISUALS.md): ideas for fancier visuals. Try them at `/visuals.html` on the
+  dev server.
 
 Built with [Three.js](https://threejs.org), Rust compiled to WebAssembly, and the
 [Rapier](https://rapier.rs) physics engine.

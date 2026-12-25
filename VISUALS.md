@@ -1,7 +1,8 @@
 # Visuals: making low poly look expensive
 
-**Status: investigation. Nothing here is decided or built.** Costs and effort are
-estimates from reading the code, not measurements.
+**Status: investigation. Nothing here is decided, and none of it is in the game.** Try
+the effects at `/visuals.html` on the dev server. Costs in the tables are estimates from
+before the test page existed; the measurements are below it.
 
 ## What we're after
 
@@ -119,11 +120,36 @@ Skip light bouncing (SSGI): too heavy for the computers our friends own.
 - **Older browsers.** Without WebGPU, the game falls back to WebGL 2. Each effect must be
   tried there too.
 
-## How we'd decide
+## The test page
 
-A test page showing the real campsite, with a switch per effect, a before/after
-key and the frame time on screen. Dominique flips switches, keeps what looks sick,
-and we measure the survivors on the slow Windows computer.
+`/visuals.html` shows the real campsite, with a tower of eight logs over the fire and the
+game standing still. It isn't part of the published game. The code is in `src/visuals/`.
+
+- A switch and a strength for each of 20 effects, and a few presets. Choices are
+  remembered, and "Copy my choices" puts them on the clipboard.
+- Hold **B** to see the game as it is now. **H** hides the panel. **1** to **5** change the view.
+- "How drunk" lays the drunk view over everything.
+- "Measure each effect" shows what each one costs the graphics card.
+- Add `?webgl` to the address to see it as browsers without WebGPU do.
+
+### First findings (Dominique's Mac, 1440 × 757)
+
+- The game as it is needs roughly 3 ms per frame on the graphics card. The recommended set
+  brings that to about 6 ms. 60 frames per second leaves room for 16.
+- **Most expensive**: fire beams, ground mist, contact shadows and background blur, at about
+  1 to 2 ms each. The rest is mostly too cheap to measure well: single results wander by
+  about half a millisecond.
+- **three.js's own light beams don't suit us.** They light up the whole forest evenly, so the
+  test page has its own version that fades with distance from the fire.
+- **Burning logs cast no shadow in the game**, on purpose, which also means no beams. The
+  beams therefore get their own shadows, from the middle of the tower.
+- All effects run in WebGL 2 as well. How close they look to WebGPU hasn't been compared in detail.
+- Not tested yet: a slow Windows computer, and a tower that is moving or collapsing.
+
+### Next
+
+Dominique flips switches and keeps what looks sick. Then we measure the survivors on the
+slow Windows computer, before any of it goes into the game.
 
 ## Sources
 

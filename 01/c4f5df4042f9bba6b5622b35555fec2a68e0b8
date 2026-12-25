@@ -1,0 +1,115 @@
+src/scene/can-in-hand.ts
+  s_22df1b3ed801e7::t_5aff736ee131bc 1-10,14-16,20-24,26,29-42,45-51,56-59,62,73-82
+  s_22df1b3ed801e7::t_9353cd0a1ebb9b 11-13,25,27-28,43-44,52-55,60-61,63-72
+  s_22df1b3ed801e7::t_3481fac3ecaa2c 17-19
+src/settings.ts
+  s_22df1b3ed801e7::t_61386a73cf1299 25-26,72
+crates/core/tests/game.rs
+  s_22df1b3ed801e7::t_e666c33bc6567e 458
+  s_22df1b3ed801e7::t_0351d9377c1c00 459,467,472,482
+  s_22df1b3ed801e7::t_1f525af8d900f4 429-457,460-466,468-471,473-475,478,480-481,486
+src/drunkenness.ts
+  s_22df1b3ed801e7::t_61386a73cf1299 1-18
+package.json
+  s_22df1b3ed801e7::t_c3767f49073339 4
+src/scene/staff.ts
+  s_22df1b3ed801e7::t_0c12c528c9ea04 28,65,67,69,84,92
+  s_22df1b3ed801e7::t_c91c65e56a6b60 60,73-74,95
+  s_22df1b3ed801e7::t_9353cd0a1ebb9b 1-27,29-59,61-64,66,68,70-72,75-83,85-91,93-94,96-99
+src/drinking.ts
+  s_22df1b3ed801e7::t_9353cd0a1ebb9b 6,39,44,52,85,90,92-97
+  s_22df1b3ed801e7::t_61386a73cf1299 4,19-20,35,102,117,120
+  s_22df1b3ed801e7::t_c91c65e56a6b60 81
+  s_22df1b3ed801e7::t_249604d7ff00e8 125-126
+  s_22df1b3ed801e7::t_5aff736ee131bc 1-3,5,7-18,21-34,36-38,40-43,45-51,53-80,82-84,86-89,91,98-101,103-116,118-119,121-124,127-128
+src/scene/cooler.ts
+  s_22df1b3ed801e7::t_5aff736ee131bc 3-4,23-25,32-33,42-50,66-70,73,75-92,95-96,111-113,120-151,315-316
+src/beers.ts
+  s_22df1b3ed801e7::t_5aff736ee131bc 1-24
+SOUNDS.md
+  s_22df1b3ed801e7::t_5a9ee01527a1ac 12
+  s_22df1b3ed801e7::t_ca0ab7c8ea4818 13
+src/main.ts
+  s_22df1b3ed801e7::t_61386a73cf1299 140,156
+  s_22df1b3ed801e7::t_5aff736ee131bc 7,16,18,80,87-88,107,112,139,148-149
+  s_22df1b3ed801e7::t_9353cd0a1ebb9b 24,81-82,106
+VISUALS.md
+  s_22df1b3ed801e7::t_36ca7925a64c60 1-135
+src/sound/recipes.ts
+  s_22df1b3ed801e7::t_5aff736ee131bc 322-361,388-389
+  s_22df1b3ed801e7::t_9353cd0a1ebb9b 362-378,390
+src/sound/sounds.ts
+  s_22df1b3ed801e7::t_5aff736ee131bc 35-36,234-246,248
+  s_22df1b3ed801e7::t_9353cd0a1ebb9b 37,247,249-256
+  s_22df1b3ed801e7::t_a6e0fff7ab79eb 257
+PLAN.md
+  s_22df1b3ed801e7::t_ca0ab7c8ea4818 67
+  s_22df1b3ed801e7::t_5a9ee01527a1ac 208-211,238,253-254,273,276-277,282-284,520
+  s_22df1b3ed801e7::t_4ebe8f587ff843 351-355
+  s_22df1b3ed801e7::t_7c6e3c8bbd8675 171-172,189-206,212-237,279-281,288-294
+  s_22df1b3ed801e7::t_98c83b40ae4c44 239-245,248-252,255-269,271-272,274-275,278,285-287
+  s_22df1b3ed801e7::t_0f805cee8fd676 246-247,270
+  s_22df1b3ed801e7::t_709ded4a7578e4 207
+crates/core/src/drinking.rs
+  s_22df1b3ed801e7::t_0351d9377c1c00 10-12,29-30,38-43,50
+  s_22df1b3ed801e7::t_e666c33bc6567e 13-14,35-37
+  s_22df1b3ed801e7::t_1f525af8d900f4 1-9,15-28,31-34,44-49,51-104
+crates/wasm/src/lib.rs
+  s_22df1b3ed801e7::t_1f525af8d900f4 180-209
+CHANGELOG.md
+  s_22df1b3ed801e7::t_c3767f49073339 10-13,22
+  s_22df1b3ed801e7::t_5a9ee01527a1ac 14-21
+src/settings-page.ts
+  s_22df1b3ed801e7::t_61386a73cf1299 33-39
+README.md
+  s_22df1b3ed801e7::t_5a9ee01527a1ac 84,88,108
+  s_22df1b3ed801e7::t_c3767f49073339 83,97,102
+  s_22df1b3ed801e7::t_ca0ab7c8ea4818 48
+src/scene/drunk-view.ts
+  s_22df1b3ed801e7::t_5aff736ee131bc 2,5-9,14,16-17,19,22-23,29-30,49-50,52-53,55-59,62-66,68-72,74-76
+  s_22df1b3ed801e7::t_61386a73cf1299 1,3-4,10-13,15,18,20-21,24-28,31-48,51,54,60-61,67,73
+src/style.css
+  s_22df1b3ed801e7::t_c3767f49073339 52-53
+  s_22df1b3ed801e7::t_9353cd0a1ebb9b 123,420
+  s_22df1b3ed801e7::t_5aff736ee131bc 79-86,91,93-104,118-122,124-127,129-163,171-177
+  s_22df1b3ed801e7::t_249604d7ff00e8 128,164-170
+  s_22df1b3ed801e7::t_61386a73cf1299 87-90,92,105-117
+crates/core/src/turns.rs
+  s_22df1b3ed801e7::t_1f525af8d900f4 208-209
+index.html
+  s_22df1b3ed801e7::t_9353cd0a1ebb9b 87
+  s_22df1b3ed801e7::t_5aff736ee131bc 27,29,33-44
+  s_22df1b3ed801e7::t_61386a73cf1299 28,80-82
+crates/core/src/lib.rs
+  s_22df1b3ed801e7::t_1f525af8d900f4 3,13,85,163,222
+src/scene/cans.ts
+  s_22df1b3ed801e7::t_3481fac3ecaa2c 15-19,38,44,49-53,58,62
+  s_22df1b3ed801e7::t_5aff736ee131bc 3,20-21,24-34,75
+crates/core/src/score.rs
+  s_22df1b3ed801e7::t_1f525af8d900f4 42,45
+src/controls.ts
+  s_22df1b3ed801e7::t_d975cc0b5c7de1 65-66,256-257,262-263,335-336
+  s_22df1b3ed801e7::t_61386a73cf1299 4,32-34,87-88,129-137,159,169-170,173,179-181,185,194-200
+  s_22df1b3ed801e7::t_9353cd0a1ebb9b 26-27,62-63,149,235,267-271,320-322,327,340
+  s_22df1b3ed801e7::t_5aff736ee131bc 30-31,35-38,71,84-86,119-128,157-158,172,182-184,186,236-238,273,345
+  s_22df1b3ed801e7::t_c91c65e56a6b60 326
+  s_22df1b3ed801e7::t_adde32d57c12c0 239,323-324
+package-lock.json
+  s_22df1b3ed801e7::t_58b3fb29918e6d 3,9
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "01c4f5df4042f9bba6b5622b35555fec2a68e0b8",
+  "prompts": {},
+  "sessions": {
+    "s_22df1b3ed801e7": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "6f99a6da-db87-4fb6-b3b6-da80510c8d6a",
+        "model": "claude-opus-5-6"
+      },
+      "human_author": "Dominique Jacques-Brissette <dominique@spellbook.legal>"
+    }
+  }
+}

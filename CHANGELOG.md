@@ -7,6 +7,14 @@ When something changes for players, add a section here and set the same number i
 `package.json`: the middle number goes up for new things to do, the last one for
 fixes and touch-ups.
 
+## 0.6.0 (2026-12-25)
+
+- Meet the regulars: potato-headed lumberjacks in tuques, caps and mullets, no two alike.
+  The drunker they are, the drunker they look, from a flat "just a small one" to drooling,
+  hiccuping and falling asleep on their feet.
+- They're practising in front of a mirror for now: you won't meet them in the game until
+  there's multiplayer. The README has a group photo.
+
 ## 0.5.0 (2026-12-25)
 
 - The night got fancy. Firelight shines out through the gaps in the tower, smoke drifts up,

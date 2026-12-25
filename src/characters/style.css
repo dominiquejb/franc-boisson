@@ -1,0 +1,9 @@
+#drunk { width: 100%; margin: 0 0 8px; accent-color: #ff9a4a; }
+#stages { display: flex; flex-wrap: wrap; gap: 6px; }
+#panel .buttons { margin-top: 6px; }
+button[aria-pressed='true'], #stages .now { color: #1a0f06; background: #ff9a4a; }
+#names { position: fixed; inset: 0; pointer-events: none; overflow: hidden; }
+#names div {
+  position: absolute; width: 240px; margin-left: -120px; text-align: center; text-shadow: 0 1px 4px #000, 0 0 2px #000;
+}
+#names b { display: block; font-size: 20px; color: #ffb060; }

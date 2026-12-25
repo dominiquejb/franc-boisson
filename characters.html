@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width" />
+    <title>Drunk face test page</title>
+    <link rel="stylesheet" href="/src/visuals/style.css" />
+    <link rel="stylesheet" href="/src/characters/style.css" />
+  </head>
+  <body>
+    <canvas></canvas>
+    <aside id="panel">
+      <h1>How drunk do I look?</h1>
+      <p id="speed">Waking them up…</p>
+      <input id="drunk" type="range" min="0" max="1" step="0.01" value="0" aria-label="How drunk" />
+      <div id="stages"></div>
+      <h2>Do something</h2>
+      <div class="buttons">
+        <button id="drink">Down eight beers</button>
+        <button id="hic">Hiccup</button>
+        <button id="talk" aria-pressed="false">Talk</button>
+      </div>
+      <h2>Show</h2>
+      <div class="buttons">
+        <button id="all" aria-pressed="false">All five stages</button>
+        <button id="light" aria-pressed="false">Campfire light</button>
+        <button id="other">Somebody else</button>
+        <button id="first">The first one</button>
+      </div>
+    </aside>
+    <div id="names"></div>
+    <p id="help">Drag to look around · Scroll to zoom · <b>1</b> face, <b>2</b> whole body, <b>3</b> side · <b>H</b> hides the panel</p>
+    <script type="module" src="/src/characters/main.ts"></script>
+  </body>
+</html>

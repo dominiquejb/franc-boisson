@@ -445,7 +445,8 @@ simpler than a realistic model.
 
 ### Characters
 
-A potential art style, not decided yet.
+Decided on 25 December 2026: our own, in this spirit, and the drunker the player, the drunker
+the face. A first version is on a test page. See Characters in [MULTIPLAYER.md](MULTIPLAYER.md).
 
 - Players look like characters from **Têtes à claques**, the Québec web series.
 - Their mouths are animated by **proximity voice chat**: you hear the others from
@@ -501,6 +502,12 @@ Left, if that isn't enough:
   other frame.
 - The glow over the whole screen.
 - Seven lights on every surface.
+- **The characters, before several of them join the game.** Fine for developing, too heavy for
+  slow computers: one takes about 85 draws, shadows included, so six would take some 500,
+  against 76 for the whole game before. Ideas: merge the parts that move together into one
+  mesh with a colour for each corner, leave small parts such as teeth and pupils out of the
+  shadows, and use a simpler version from far away. The processor's part is small already
+  (0.05 ms for each).
 - The twelve visual effects of 0.5.0, which more than triple the graphics card's work. Each can
   be turned off in the settings. The game could do that by itself on slow computers.
 
@@ -510,6 +517,7 @@ Left, if that isn't enough:
 - [ ] Tune the volumes by ear on the settings page, press "Copy levels" (dev server only)
       and make the result the new 100%.
 - [ ] Confirm that it runs smoothly on slower computers (see Performance above).
+- [ ] Make the characters lighter to draw (see Performance above).
 - [ ] Mobile support: touch controls for walking, looking, and picking up, turning and
       placing logs, and a layout that fits. It replaces the message phones get now.
       Needs the performance work first.
@@ -536,7 +544,8 @@ Left, if that isn't enough:
 - [ ] Detailed models for the hatchback and the pickup.
 - [ ] Road and Saint-Franc-de-Boisson sign. The driveway already leads off into
       the woods behind the cabin, so the road could meet it there.
-- [ ] Player characters: settle the art style, then voice-driven mouths.
+- [ ] Player characters: a first look and the drunk faces are done, on `/characters.html`. Next
+      come walking and carrying, then voice-driven mouths.
 - [ ] Easter eggs: a random event system, then the ones listed above.
 - [ ] Beer list: powers, alcohol content and rarity for each.
 - [x] Wizard staff.

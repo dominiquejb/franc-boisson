@@ -91,7 +91,7 @@ trees, a birch with "Beau bouleau" carved into it.
 
 ## Status
 
-**Pre-alpha prototype, version 0.5.0.** You can stack logs alone, drink alone, and chase
+**Pre-alpha prototype, version 0.6.0.** You can stack logs alone, drink alone, and chase
 your best score alone. It's less sad than it sounds. It also has a start menu.
 
 ![The start menu: a glowing "Franc-Boisson" title over the campsite at night, a box for
@@ -99,6 +99,14 @@ your name and an orange START button. Hundreds of empty beer cans cover the grou
 benches and the cooler.](docs/start-menu.jpg)
 
 *START cleans all of this up. If only.*
+
+And these are your future drinking buddies, waiting for multiplayer:
+
+![The same potato-headed lumberjack five times, from sober to finished. He starts with a flat
+mouth, then grins with a tooth missing, and ends up red-nosed and drooling with his tongue out
+and his tuque over one eye. His staff of taped beer cans grows each time.](docs/characters.jpg)
+
+*Same guy, same evening.*
 
 | Playable now | Planned |
 | --- | --- |
@@ -173,6 +181,8 @@ the bottom of the game comes from `package.json`.
 - [SOUNDS.md](SOUNDS.md): where every sound comes from, and why.
 - [VISUALS.md](VISUALS.md): the visual effects, and ideas for more. Try them all at
   `/visuals.html` on the dev server.
+- `src/characters`: the players as others will see them, once there's multiplayer. Get them
+  drunk at `/characters.html` on the dev server.
 
 Built with [Three.js](https://threejs.org), Rust compiled to WebAssembly, and the
 [Rapier](https://rapier.rs) physics engine.

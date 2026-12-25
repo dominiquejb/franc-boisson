@@ -1,6 +1,7 @@
 # Multiplayer: the map
 
-**Status: planning. Nothing here is built, and only what's marked "Decided" is decided.**
+**Status: planning. Only the first characters are built, on a test page. Only what's marked
+"Decided" is decided.**
 Looked up on 25 December 2026. Effort is a rough guess: S, M or L.
 
 The goal, from the start: click "Invite", send a link, and a friend who opens it is standing
@@ -78,15 +79,24 @@ Mixamo is the other well-known source. Its terms couldn't be read, so check them
 The Têtes à claques idea fits option 1 very well: a big potato head, tiny body, huge mouth
 that moves with your voice. "Inspired by" and not copied, since the game is public.
 
+**First version built**: `/characters.html` on the dev server shows one with a slider from sober to
+finished, or all five stages in a row. `src/characters/stages.ts` holds what the face does at
+each stage. Everything about someone's looks comes from one number, so that's all that has to
+be sent to the others.
+
+Still to do before they join the game: walking, running and jumping, carrying a log, drinking,
+and drawing one in fewer goes (about 85 now, shadows included, which is a lot times six).
+
 Decided: they have to look silly, stupid and goofy, and **the drunker you are, the drunker you
-look**. A test page of its own, like the car and the effects, shows a character at every stage
-of drunkenness, with a slider from sober to finished. Ideas for what changes along the way:
+look**. What changes along the way:
 
 - Eyelids droop, one lower than the other, and the eyes stop agreeing on a direction.
 - The nose and cheeks go red, then the whole potato.
 - The mouth hangs open, the grin goes crooked, and the tongue comes out.
 - The head gets too heavy for the neck, and the body sways to catch up with it.
 - Hiccups travel through the whole body. The tuque slides down over one eye.
+- The shirt creeps up the belly, the beer tips over, and in the end they fall asleep on their
+  feet and wake up with a start.
 
 ## What you need to decide
 

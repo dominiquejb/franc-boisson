@@ -45,7 +45,7 @@ Every log that comes to rest on the tower scores **height × speed**:
 
 - **Height**: 4 points per centimetre, from the ground to the middle of the log.
 - **Speed**: ×3 at the start of a turn, dropping to ×1 over 30 seconds.
-- **Drunkenness**: will multiply the lot, once you can drink.
+- **Drunkenness**: multiplies the lot, by up to ×2 when you can barely see.
 
 The bigger the score, the bigger the shouting, the music and the fountain of empty
 tallboys. A log that lands on the coals or outside the fire scores nothing. The round
@@ -80,12 +80,12 @@ benches and the cooler.](docs/start-menu.jpg)
 | --- | --- |
 | Walking, running and jumping around the camp | Online multiplayer, joined by link |
 | Turns, grace period and collapse | Points lost and won when the tower falls |
-| Points for height and speed, shouts and a best score | Points for being drunk |
-| 36 uniquely shaped logs per pile | Beers, powers and the wizard staff |
+| Points for height, speed and drunkenness, shouts and a best score | A health bar, and burns from the fire |
+| 36 uniquely shaped logs per pile | Powers for every beer |
 | Logs that catch fire, shrink and turn to ash | Distant car pulls and a campfire radio |
 | A fire that grows and fades with its fuel | Québec trees, road sign and the birch |
 | Sound from all around, with a volume for each kind | Phones and tablets |
-| A cooler full of beers to admire, and a black 440i | A beer to actually drink |
+| A cooler full of beers to drink, and a wizard staff made of the empties | More detailed cars |
 
 See [PLAN.md](PLAN.md) for the detailed rules, technology choices, milestones and
 ideas.
@@ -94,18 +94,18 @@ ideas.
 
 | Input | Action |
 | --- | --- |
-| Click | Pick up a log, let go of it, open the cooler, resume after a pause |
+| Click | Pick up a log, let go of it, open the cooler, take a beer, resume after a pause |
 | WASD or arrows | Walk |
 | Shift | Run while held |
 | Space | Jump |
 | Mouse | Look |
-| Hold right mouse | Turn the held log |
+| Hold right mouse | Turn the held log, or open and drink your beer |
 | Scroll | Move the held log closer or further |
 | M | Mute |
 | + and − | Volume |
 | F | Show the frame rate and graphics card |
 | R | Start again after a collapse |
-| Esc | Pause, and open the settings |
+| Esc | Pause and open the settings, or keep playing |
 
 ## Setup (Windows and macOS)
 

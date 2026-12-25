@@ -1,47 +1,65 @@
 import * as THREE from 'three/webgpu';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import { BEERS } from '../beers';
 
 /** A tallboy, in metres. It stands on the origin. */
 export const CAN_RADIUS = 0.033;
 export const CAN_HEIGHT = 0.157;
 const SIDES = 12;
 
-const LABELS = [
-  0xc8201e, 0x1646b8, 0x0f8a3c, 0xf2b705, 0xe8641b, 0x6b2fa0, 0x12a5a8, 0xe04a8b, 0xf0ede2, 0x15171c,
-];
-
 interface Options {
   /** Shows the drinking hole. */
   isEmpty?: boolean;
   /** How strongly the cans reflect their made-up surroundings. */
   shine?: number;
+  /**
+   * Works out the facets beforehand, as the usual way leaves bright specks on their edges.
+   * They're too small to see from further away.
+   */
+  isCloseUp?: boolean;
+  /** Which beer each one is, by index. Random if left out. */
+  kinds?: number[];
 }
 
-/** Aluminium tallboys at these places, with plain labels in random colours. */
+/** Random beers, never the same twice in a row. */
+export function pickKinds(count: number, random: (min?: number, max?: number) => number) {
+  let last = -1;
+  return Array.from({ length: count }, () => {
+    let pick = Math.floor(random(0, BEERS.length - 1));
+    if (pick >= last && last >= 0) pick++;
+    return (last = pick);
+  });
+}
+
+/** Aluminium tallboys at these places, with plain labels in the colours of the beers. */
 export function createCans(
   places: THREE.Matrix4[],
   random: (min?: number, max?: number) => number,
-  { isEmpty = false, shine = 1 }: Options = {},
+  { isEmpty = false, shine = 1, isCloseUp = false, kinds = pickKinds(places.length, random) }: Options = {},
 ): THREE.InstancedMesh[] {
   const profile = [
     [0, 0.004], [0.024, 0], [CAN_RADIUS, 0.012], [CAN_RADIUS, 0.136], [0.0265, 0.151],
     [0.0275, CAN_HEIGHT], [0.025, CAN_HEIGHT], [0.024, 0.153], [0, 0.153],
   ].map(([r, y]) => new THREE.Vector2(r, y));
-  const shell = mergeGeometries([
+  let shell: THREE.BufferGeometry = mergeGeometries([
     new THREE.LatheGeometry(profile, SIDES),
     // The tab.
     new THREE.BoxGeometry(0.013, 0.002, 0.024).translate(0, 0.1555, 0.004),
   ]);
-  const label = new THREE.CylinderGeometry(0.0334, 0.0334, 0.104, SIDES, 1, true).translate(0, 0.072, 0);
+  let label: THREE.BufferGeometry = new THREE.CylinderGeometry(0.0334, 0.0334, 0.104, SIDES, 1, true).translate(0, 0.072, 0);
+  if (isCloseUp) {
+    [shell, label] = [shell, label].map((geometry) => geometry.toNonIndexed());
+    for (const geometry of [shell, label]) geometry.computeVertexNormals();
+  }
 
   // Metal is only as good as what it reflects.
   const envMap = createReflections();
   const aluminium = new THREE.MeshStandardMaterial({
-    color: 0xd9dce0, metalness: 1, roughness: 0.24, envMap, envMapIntensity: shine, flatShading: true,
+    color: 0xd9dce0, metalness: 1, roughness: 0.24, envMap, envMapIntensity: shine, flatShading: !isCloseUp,
   });
   // Printed straight onto the can, so it shines as well.
   const ink = new THREE.MeshStandardMaterial({
-    metalness: 0.65, roughness: 0.3, envMap, envMapIntensity: shine, flatShading: true,
+    metalness: 0.65, roughness: 0.3, envMap, envMapIntensity: shine, flatShading: !isCloseUp,
   });
 
   const shells = new THREE.InstancedMesh(shell, aluminium, places.length);
@@ -52,14 +70,9 @@ export function createCans(
     parts.push(new THREE.InstancedMesh(hole, new THREE.MeshBasicMaterial({ color: 0x020202 }), places.length));
   }
   const tint = new THREE.Color();
-  let last = -1;
   places.forEach((place, i) => {
-    let pick = Math.floor(random(0, LABELS.length - 1));
-    // Never the same twice in a row.
-    if (pick >= last && last >= 0) pick++;
-    last = pick;
     for (const part of parts) part.setMatrixAt(i, place);
-    labels.setColorAt(i, tint.setHex(LABELS[pick]));
+    labels.setColorAt(i, tint.setHex(BEERS[kinds[i]].color));
   });
   return parts;
 }

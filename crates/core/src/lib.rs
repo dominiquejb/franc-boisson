@@ -1,5 +1,6 @@
 //! Game simulation. Knows nothing about the browser or rendering.
 
+mod drinking;
 mod fire;
 mod hits;
 mod layout;
@@ -9,6 +10,7 @@ mod rng;
 mod score;
 mod turns;
 
+use drinking::Drinking;
 use fire::{Burn, Fire};
 pub use hits::Hit;
 use hits::Hits;
@@ -80,6 +82,7 @@ pub struct Game {
     fire: Fire,
     turns: Turns,
     score: Score,
+    drinking: Drinking,
     hits: Hits,
     player: Player,
     obstacles: Vec<layout::Obstacle>,
@@ -157,6 +160,7 @@ impl Game {
             fire: Fire::new(),
             turns: Turns::new(),
             score: Score::default(),
+            drinking: Drinking::default(),
             hits: Hits::default(),
             player: Player::new(),
             obstacles: layout::obstacles(),
@@ -215,6 +219,7 @@ impl Game {
             self.listen_for_hits();
             self.step_fire();
             self.step_turn();
+            self.drinking.step(TIMESTEP);
         }
     }
 

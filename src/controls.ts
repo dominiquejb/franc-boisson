@@ -1,6 +1,7 @@
 import * as THREE from 'three/webgpu';
 import type { Game } from './wasm/game';
 import { Phase } from './hud';
+import { glowOf, TOO_DRUNK_TO_RUN, troubleOf } from './drunkenness';
 import { settings } from './settings';
 import type { Cooler } from './scene/cooler';
 import type { Logs } from './scene/logs';
@@ -22,7 +23,18 @@ const LEARNED_TURN = 1;
 const LEARNED_KEY = 'learned-turning';
 /** A lock lost sooner than this was refused, not released by the player. */
 const LOCK_GRACE_MS = 500;
+/** Esc within this long of pausing is still the press that paused. */
+const ESC_GRACE_MS = 200;
 const HOLD_DISTANCE = { min: 0.55, start: 1.2, max: 2.2 };
+
+/** How far the view and the feet stray when fully drunk, in radians. */
+const MAX_SWAY = { yaw: 0.11, pitch: 0.06, roll: 0.1 };
+const MAX_STAGGER = 0.9;
+/** A sober player's hands aren't quite steady. In metres and radians. */
+const TREMOR = { move: 0.009, turn: 0.025 };
+
+/** Slow and never quite the same, from -1 to 1. */
+const sway = (t: number) => (Math.sin(t * 0.9) + 0.6 * Math.sin(t * 1.63 + 1)) / 1.6;
 
 /** Movement by physical key, so it works on any keyboard layout. */
 const KEYS: Record<string, [x: number, z: number]> = {
@@ -47,11 +59,16 @@ export class Controls {
   private yaw = 0;
   private pitch = -0.35;
   private playing = false;
+  private hasStarted = false;
+  private pausedAt = -Infinity;
   private lockedAt = -Infinity;
+  private wasLocked = false;
+  private isLocking = false;
   /** Pointer position across the window, from -1 to 1. */
   private readonly pointer = new THREE.Vector2();
   private readonly keys = new Set<string>();
   private turning = false;
+  private drinking = false;
   /** Radians of log turned so far, until there's no more to learn. */
   private practice = localStorage.getItem(LEARNED_KEY) ? LEARNED_TURN : 0;
   /** Height of the player's feet, and how fast they are rising. */
@@ -64,6 +81,11 @@ export class Controls {
   private readonly step = new THREE.Vector3();
   private readonly look = new THREE.Vector3();
   private readonly spin = new THREE.Quaternion();
+  /** Follows the simulation's, without jumps. */
+  private drunk = 0;
+  private swaying = 0;
+  private readonly shake = new THREE.Quaternion();
+  private readonly shakeAxis = new THREE.Vector3(1, 0.4, 1).normalize();
 
   constructor(
     private readonly canvas: HTMLCanvasElement,
@@ -94,6 +116,25 @@ export class Controls {
     return this.height > 0;
   }
 
+  /** Holding the button for it. Logs take both hands. */
+  get wantsToDrink() {
+    return this.playing && this.drinking && this.game.held_log() === undefined;
+  }
+
+  /** From 0, sober, to 1. */
+  get drunkenness() {
+    return this.drunk;
+  }
+
+  /** Trying to run without the legs for it. */
+  get isTooDrunkToRun() {
+    return this.playing && this.drunk > TOO_DRUNK_TO_RUN && this.wantsToRun;
+  }
+
+  private get wantsToRun() {
+    return RUN_KEYS.some((key) => this.keys.has(key));
+  }
+
   /** Holding a log without ever having turned one, which nobody guesses is possible. */
   get needsTurningTip() {
     return this.playing && this.practice < LEARNED_TURN && this.game.held_log() !== undefined;
@@ -105,7 +146,7 @@ export class Controls {
 
   /** Starts or resumes playing. Has to come from a click or key press, to lock the mouse. */
   start() {
-    this.playing = true;
+    this.playing = this.hasStarted = true;
     this.canvas.style.cursor = 'none';
     void this.lock();
   }
@@ -113,6 +154,9 @@ export class Controls {
   /** Call before advancing the simulation. */
   update(delta: number) {
     if (this.playing && !this.locked && !this.turning) this.turnAtEdges(delta);
+    this.drunk = THREE.MathUtils.damp(this.drunk, this.game.drunkenness(), 3, delta);
+    if (this.playing) this.swaying += delta;
+    const trouble = troubleOf(this.drunk);
     this.facing.setFromAxisAngle(UP, this.yaw);
     this.step.set(0, 0, 0);
     for (const key of this.keys) {
@@ -122,14 +166,24 @@ export class Controls {
       this.step.z += z;
     }
     if (this.step.lengthSq() > 0) {
-      const speed = RUN_KEYS.some((key) => this.keys.has(key)) ? RUN_SPEED : WALK_SPEED;
+      const canRun = this.drunk <= TOO_DRUNK_TO_RUN;
+      const speed = this.wantsToRun && canRun ? RUN_SPEED : WALK_SPEED;
       this.step.normalize().multiplyScalar(speed * delta).applyQuaternion(this.facing);
+      // Not quite where they meant to go.
+      this.step.applyAxisAngle(UP, MAX_STAGGER * trouble * sway(this.swaying * 1.6));
       this.game.walk(this.step.x, this.step.z);
     }
 
     this.jump(delta);
     this.camera.position.set(this.game.player_x(), EYE_HEIGHT + this.height, this.game.player_z());
-    this.camera.rotation.set(this.pitch, this.yaw, 0);
+    const { drunkEffects } = settings.values;
+    // Some of it always stays, or it would be cheating.
+    const drift = trouble * (0.4 + 0.6 * drunkEffects);
+    this.camera.rotation.set(
+      this.pitch + MAX_SWAY.pitch * drift * sway(this.swaying + 40),
+      this.yaw + MAX_SWAY.yaw * drift * sway(this.swaying),
+      MAX_SWAY.roll * trouble * drunkEffects * sway(this.swaying * 0.8 + 80),
+    );
     this.camera.updateMatrixWorld();
     this.camera.getWorldDirection(this.look);
 
@@ -137,6 +191,13 @@ export class Controls {
     if (held !== undefined) {
       const target = this.look.multiplyScalar(this.holdDistance).add(this.camera.position);
       const turn = this.spin.multiplyQuaternions(this.facing, this.heldTurn);
+      // Beer calms the hands, up to a point.
+      const tremor = 1 - glowOf(this.drunk);
+      const t = this.swaying * 5;
+      target.x += TREMOR.move * tremor * sway(t);
+      target.y += TREMOR.move * tremor * sway(t * 1.2 + 30);
+      target.z += TREMOR.move * tremor * sway(t * 0.9 + 60);
+      turn.premultiply(this.shake.setFromAxisAngle(this.shakeAxis, TREMOR.turn * tremor * sway(t * 0.8 + 90)));
       this.game.move_held(target.x, target.y, target.z, turn.x, turn.y, turn.z, turn.w);
     }
     this.logs.highlight(held === undefined && this.playing ? this.pick() : undefined);
@@ -171,7 +232,11 @@ export class Controls {
       this.start();
       return;
     }
-    if (event.button === 2) this.turning = true;
+    this.retryLock();
+    if (event.button === 2) {
+      if (this.game.held_log() !== undefined) this.turning = true;
+      else this.drinking = true;
+    }
     if (event.button !== 0) return;
 
     if (this.game.held_log() !== undefined) {
@@ -188,15 +253,24 @@ export class Controls {
   };
 
   private async lock() {
+    if (this.isLocking) return;
+    this.isLocking = true;
     try {
       await this.canvas.requestPointerLock();
     } catch {
       // Refused, as embedded browsers do. The mouse still works without it.
+    } finally {
+      this.isLocking = false;
     }
   }
 
+  /** Browsers don't let Esc take the mouse, but the next key or click may. */
+  private retryLock() {
+    if (!this.locked) void this.lock();
+  }
+
   private readonly onMouseUp = (event: MouseEvent) => {
-    if (event.button === 2) this.turning = false;
+    if (event.button === 2) this.turning = this.drinking = false;
   };
 
   private readonly onMouseMove = (event: MouseEvent) => {
@@ -243,10 +317,14 @@ export class Controls {
       if (!this.playing) this.start();
       return;
     }
+    if (event.code === 'Escape' && !event.repeat) {
+      if (this.playing) this.pause();
+      else if (this.hasStarted && performance.now() - this.pausedAt > ESC_GRACE_MS) this.start();
+      return;
+    }
     if (!this.playing) return;
-    if (event.code === 'Escape') {
-      this.pause();
-    } else if (event.code in KEYS || event.code === JUMP_KEY || RUN_KEYS.includes(event.code)) {
+    if (!event.repeat) this.retryLock();
+    if (event.code in KEYS || event.code === JUMP_KEY || RUN_KEYS.includes(event.code)) {
       event.preventDefault();
       this.keys.add(event.code);
     }
@@ -254,14 +332,16 @@ export class Controls {
 
   private readonly onLockChange = () => {
     if (this.locked) this.lockedAt = performance.now();
-    else if (performance.now() - this.lockedAt > LOCK_GRACE_MS) this.pause();
+    else if (this.wasLocked && performance.now() - this.lockedAt > LOCK_GRACE_MS) this.pause();
+    this.wasLocked = this.locked;
   };
 
   private readonly pause = () => {
+    if (this.playing) this.pausedAt = performance.now();
     this.playing = false;
     this.canvas.style.cursor = '';
     // Their release may go elsewhere, which would leave them stuck.
     this.keys.clear();
-    this.turning = false;
+    this.turning = this.drinking = false;
   };
 }

@@ -319,6 +319,63 @@ function valley() {
   return toBuffer(ear(), ear());
 }
 
+/** One swallow: the throat closing, then the beer going down. */
+function gulp() {
+  const out = silence(0.32);
+  let turn = 0;
+  const pitch = between(150, 185);
+  add(out, 0, 0.09, (t) => {
+    turn += (TAU * (pitch + 2600 * t)) / RATE;
+    return 0.9 * Math.sin(turn) * Math.sin((Math.PI * t) / 0.09);
+  });
+  let fall = 0;
+  add(out, 0.12, 0.15, (t) => {
+    fall += (TAU * (pitch * 1.7 - 700 * t)) / RATE;
+    return 0.6 * Math.sin(fall) * Math.sin((Math.PI * t) / 0.15);
+  });
+  const wet = rumble(700);
+  add(out, 0, 0.28, (t) => 0.3 * wet() * Math.sin((Math.PI * t) / 0.28));
+  return finish(out, 0.7);
+}
+
+/** Loose flaps of throat, each letting out a puff that rings in the mouth. */
+function burp() {
+  const seconds = between(0.7, 1.3);
+  const out = silence(seconds + 0.15);
+  let start = 0;
+  while (start < seconds) {
+    const progress = start / seconds;
+    const volume = Math.min(1, start / 0.05) * (1 - progress) ** 0.6 * between(0.7, 1);
+    // The mouth opens, then closes a little.
+    const open = Math.sin(Math.PI * Math.min(1, 0.2 + progress));
+    strike(out, start, [
+      [330 + 260 * open, volume, 0.007],
+      [820 + 350 * open, volume * 0.5, 0.004],
+      [2300, volume * 0.14, 0.002],
+      [110, volume * 0.5, 0.01],
+    ]);
+    start += between(0.011, 0.015) * (1 + 0.7 * progress ** 2);
+  }
+  return finish(out, 0.8);
+}
+
+/** Duct tape torn off the roll, in many tiny jerks. */
+function tape() {
+  const out = silence(0.55);
+  let start = 0;
+  while (start < 0.42) {
+    const glue = band(1500 + 3200 * (start / 0.42), 1.2);
+    const volume = between(0.4, 1) * (0.5 + start);
+    add(out, start, 0.02, (t) => volume * glue(t) * decay(t, 0.0035));
+    start += between(0.003, 0.0075);
+  }
+  // The end tearing, and a slap to make it stick.
+  const rip = band(4200, 0.8);
+  add(out, 0.42, 0.06, (t) => 1.3 * rip(t) * decay(t, 0.012));
+  strike(out, 0.49, [[230, 0.5, 0.012], [1350, 0.25, 0.008]]);
+  return finish(out, 0.7);
+}
+
 /** How to make each sound, and in how many versions, so that it doesn't repeat itself exactly. */
 const RECIPES = {
   knock: [5, knock],
@@ -328,6 +385,9 @@ const RECIPES = {
   coolerOpening: [1, coolerOpening],
   coolerClosing: [1, coolerClosing],
   canOpening: [1, canOpening],
+  gulp: [5, gulp],
+  burp: [4, burp],
+  tape: [3, tape],
   emptyCan: [5, emptyCan],
   woodNote: [1, woodNote],
   register: [1, register],

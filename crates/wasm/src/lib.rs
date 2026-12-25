@@ -177,6 +177,36 @@ impl Game {
         self.core.tower_height()
     }
 
+    pub fn take_beer(&mut self, percent: f32) -> bool {
+        self.core.take_beer(percent)
+    }
+
+    pub fn open_beer(&mut self) {
+        self.core.open_beer();
+    }
+
+    pub fn set_drinking(&mut self, is_drinking: bool) {
+        self.core.set_drinking(is_drinking);
+    }
+
+    /// From 1, full, to 0. Nothing without a beer in hand.
+    pub fn beer_left(&self) -> Option<f32> {
+        self.core.beer_left()
+    }
+
+    pub fn beer_is_open(&self) -> bool {
+        self.core.beer_is_open()
+    }
+
+    pub fn beers_finished(&self) -> u32 {
+        self.core.beers_finished()
+    }
+
+    /// From 0, sober, to 1.
+    pub fn drunkenness(&self) -> f32 {
+        self.core.drunkenness()
+    }
+
     /// Metres the held log would fall before touching something.
     pub fn held_drop(&self) -> Option<f32> {
         self.core.held_drop()

@@ -32,6 +32,9 @@ const GROUPS: Record<PlayedName, SoundGroup> = {
   coolerOpening: 'cooler',
   coolerClosing: 'cooler',
   canOpening: 'cooler',
+  gulp: 'cooler',
+  burp: 'cooler',
+  tape: 'cooler',
   emptyCan: 'points',
   woodNote: 'points',
   register: 'points',
@@ -226,6 +229,30 @@ export class Sounds {
       const delay = 0.75 + 1.3 * Math.random();
       this.play('emptyCan', { at: this.at, volume: between(0.15, 0.45), rate: between(0.85, 1.2), delay });
     }
+  }
+
+  /** Out of the ice. */
+  takeCan() {
+    this.play('emptyCan', { volume: 0.12, rate: 0.75, pan: -0.2 });
+  }
+
+  openCan() {
+    this.play('canOpening', { volume: 1.6, pan: -0.15 });
+  }
+
+  gulp() {
+    this.play('gulp', { volume: 0.4, rate: between(0.92, 1.08) });
+  }
+
+  /** Nature takes its course. */
+  finishBeer() {
+    this.play('burp', { volume: 0.5, rate: between(0.85, 1.1), delay: 0.2 });
+  }
+
+  /** The empty joins the staff, on the right. */
+  tapeCan() {
+    this.play('emptyCan', { volume: 0.2, pan: 0.25 });
+    this.play('tape', { volume: 0.35, pan: 0.25, rate: between(0.93, 1.07), delay: 0.08 });
   }
 
   /** The points reached the scoreboard, in the left corner. */

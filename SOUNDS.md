@@ -9,7 +9,8 @@ too.
   animals. We first generated everything but the animals, and the footsteps, the can and
   the fire sounded too synthetic.
 - **Generated sounds for what isn't real anyway**, such as the scoring tune. They're
-  original, and there's no file to download.
+  original, and there's no file to download. The gulps, burps and duct tape are generated too, until
+  there are recordings to replace them.
 - **One sound per file.** The fire alone, the night alone, each animal alone. The game
   puts each one in its own place, so the fire comes from the fire. A recording of a
   whole campfire scene can't do that, however good it is.

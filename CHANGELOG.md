@@ -7,6 +7,19 @@ When something changes for players, add a section here and set the same number i
 `package.json`: the middle number goes up for new things to do, the last one for
 fixes and touch-ups.
 
+## 0.4.0 (2026-12-25)
+
+- You can drink the beer! Pick one of ten kinds from the cooler, right-click to open it, and
+  hold right mouse to drink. You see how much is left.
+- Beer makes you drunk, the strong ones faster, and it takes a while to kick in. There's a
+  meter for it. The drunker you are, the more every log is worth, up to double.
+- A bit drunk is good for you: steady hands and a warm glow. Past the line in the middle of
+  the meter, everything gets blurry, stretched and wobbly, and in the end you can't run.
+- The wizard staff! Every beer you finish is duct-taped to the ones before, in your right
+  hand, and raises your wizard level. The powers come later. The burp doesn't.
+- The settings have a slider for the blur and the swaying, if it makes you sick for real.
+- Esc closes the pause menu too.
+
 ## 0.3.0 (2026-12-25)
 
 - A settings page, on the start menu and whenever the game is paused: mouse speed, inverted

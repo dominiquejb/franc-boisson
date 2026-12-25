@@ -1,6 +1,7 @@
 import * as THREE from 'three/webgpu';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { createCans } from './cans';
+import { BEERS } from '../beers';
+import { CAN_HEIGHT, createCans, pickKinds } from './cans';
 import { seededRandom } from './random';
 
 /*
@@ -19,13 +20,17 @@ const OPEN_ANGLE = -1.8;
 const REACH = 2;
 /** Walking this far away lets the lid fall shut. */
 const CLOSE_DISTANCE = 2.2;
+/** How far off a can the player may aim, and how far it then comes out of the ice. */
+const AIM = 0.05;
+const LIFT = 0.04;
 
 const plastic = (hex: number) =>
   new THREE.MeshStandardMaterial({ color: hex, roughness: 0.55, flatShading: true });
 
 export class Cooler extends THREE.Group {
   private readonly lid = createLid();
-  private readonly contents = [createIce(), ...createStock()];
+  private readonly stock = createStock();
+  private readonly contents = [createIce(), ...this.stock.parts];
   /** Lights the cans from the lid while it's open, as nothing else out here would. */
   private readonly lamp = new THREE.PointLight(0xe4efff, 0, 1.8, 1.6);
   private readonly ray = new THREE.Ray();
@@ -34,6 +39,15 @@ export class Cooler extends THREE.Group {
   private readonly hit = new THREE.Vector3();
   private opened = false;
   private isInReach = false;
+  private readonly taken = new Set<number>();
+  /** The can the player looks at, if they can take it. */
+  private aimed?: number;
+  private hasBeer = false;
+  private readonly top = new THREE.Vector3();
+  private readonly pose = new THREE.Matrix4();
+
+  /** Called with which beer it is when the player takes one. */
+  onTake?: (kind: number) => void;
 
   constructor() {
     super();
@@ -49,16 +63,37 @@ export class Cooler extends THREE.Group {
   /** What the player can do here, if they are looking at it from close by. */
   get prompt() {
     if (!this.isInReach) return undefined;
-    return this.opened ? 'Click to select your beer' : 'Click to open the cooler';
+    if (!this.opened) return 'Click to open the cooler';
+    if (this.hasBeer) return 'Finish the one you have first, champion';
+    if (this.aimed === undefined) return 'Look at a beer to pick it';
+    const { name, percent } = BEERS[this.stock.kinds[this.aimed]];
+    return `Click to take: ${name}, ${percent}%`;
   }
 
-  /** Opens the lid, if it's in reach. Taking a beer out isn't possible yet. */
+  /** Opens the lid or takes the beer looked at. Returns whether the cooler is in reach. */
   use() {
-    if (this.isInReach) this.opened = true;
-    return this.isInReach;
+    if (!this.isInReach) return false;
+    const can = this.aimed;
+    if (!this.opened) {
+      this.opened = true;
+    } else if (can !== undefined) {
+      this.aim(undefined);
+      this.taken.add(can);
+      this.place(can);
+      this.onTake?.(this.stock.kinds[can]);
+    }
+    return true;
   }
 
-  update(delta: number, camera: THREE.Camera, isPlaying: boolean) {
+  /** Full again, for a new game. */
+  restock() {
+    const missing = [...this.taken];
+    this.taken.clear();
+    missing.forEach((can) => this.place(can));
+  }
+
+  update(delta: number, camera: THREE.Camera, isPlaying: boolean, hasBeer: boolean) {
+    this.hasBeer = hasBeer;
     this.toLocal.copy(this.matrixWorld).invert();
     this.ray.origin.setFromMatrixPosition(camera.matrixWorld);
     camera.getWorldDirection(this.ray.direction);
@@ -73,11 +108,46 @@ export class Cooler extends THREE.Group {
     const hit = this.ray.intersectBox(this.outside, this.hit);
     this.isInReach = isPlaying && hit !== null && hit.distanceTo(this.ray.origin) < REACH;
 
+    const canTake = this.isInReach && this.opened && !hasBeer;
+    this.aim(canTake ? this.findCan() : undefined);
+
     const { rotation } = this.lid;
     rotation.x = THREE.MathUtils.damp(rotation.x, this.opened ? OPEN_ANGLE : 0, 7, delta);
     this.lamp.intensity = 0.5 * (rotation.x / OPEN_ANGLE);
     const isShut = Math.abs(rotation.x) < 0.001;
     for (const part of this.contents) part.visible = !isShut;
+  }
+
+  /** The can closest to where the player looks. */
+  private findCan() {
+    let best: number | undefined;
+    let closest = AIM;
+    this.stock.places.forEach((place, i) => {
+      if (this.taken.has(i)) return;
+      const distance = this.ray.distanceToPoint(this.top.set(0, CAN_HEIGHT * 0.8, 0).applyMatrix4(place));
+      if (distance < closest) [best, closest] = [i, distance];
+    });
+    return best;
+  }
+
+  private aim(can: number | undefined) {
+    if (can === this.aimed) return;
+    const last = this.aimed;
+    this.aimed = can;
+    if (last !== undefined) this.place(last);
+    if (can !== undefined) this.place(can);
+  }
+
+  /** In the ice, a little out of it, or gone. */
+  private place(can: number) {
+    const { pose, stock } = this;
+    pose.copy(stock.places[can]);
+    if (this.taken.has(can)) pose.scale(this.top.setScalar(0));
+    else if (can === this.aimed) pose.multiply(new THREE.Matrix4().makeTranslation(0, LIFT, 0));
+    for (const part of stock.parts) {
+      part.setMatrixAt(can, pose);
+      part.instanceMatrix.needsUpdate = true;
+    }
   }
 }
 
@@ -242,5 +312,6 @@ function createStock() {
       add();
     }
   }
-  return createCans(places, random);
+  const kinds = pickKinds(places.length, random);
+  return { places, kinds, parts: createCans(places, random, { kinds }) };
 }

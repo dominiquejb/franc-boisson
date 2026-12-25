@@ -426,15 +426,64 @@ fn faster_logs_score_more() {
     assert_eq!(slowest.speed, 1.0);
 }
 
+fn drink_up(game: &mut Game, percent: f32) {
+    assert!(game.take_beer(percent));
+    game.open_beer();
+    game.set_drinking(true);
+    run(game, 6.5);
+}
+
+#[test]
+fn a_beer_has_to_be_opened_and_drunk() {
+    let mut game = Game::new(1);
+    assert_eq!(game.beer_left(), None);
+    game.set_drinking(true);
+    assert!(game.take_beer(5.0));
+    assert!(!game.take_beer(5.0), "one at a time");
+    run(&mut game, 1.0);
+    assert_eq!(game.beer_left(), Some(1.0), "it's still closed");
+
+    game.open_beer();
+    run(&mut game, 3.0);
+    let half = game.beer_left().unwrap();
+    assert!((half - 0.5).abs() < 0.02, "{half}");
+    game.set_drinking(false);
+    run(&mut game, 1.0);
+    assert_eq!(game.beer_left(), Some(half), "it keeps");
+    assert_eq!(game.beers_finished(), 0);
+
+    game.set_drinking(true);
+    run(&mut game, 3.5);
+    assert_eq!((game.beer_left(), game.beers_finished()), (None, 1));
+    assert!(game.drunkenness() < 0.07, "it hasn't kicked in yet");
+    run(&mut game, 60.0);
+    assert!((game.drunkenness() - 0.125).abs() < 0.001);
+}
+
+#[test]
+fn stronger_beers_hit_harder_up_to_a_limit() {
+    let mut game = Game::new(1);
+    drink_up(&mut game, 12.0);
+    run(&mut game, 60.0);
+    assert!((game.drunkenness() - 0.3).abs() < 0.001);
+    for _ in 0..4 {
+        drink_up(&mut game, 12.0);
+    }
+    run(&mut game, 60.0);
+    assert_eq!((game.drunkenness(), game.beers_finished()), (1.0, 5));
+}
+
 #[test]
 fn drinking_multiplies_points() {
-    let award = |drunkenness: f32| {
+    let award = |percent: f32| {
         let mut game = Game::new(1);
-        game.set_drunkenness(drunkenness);
+        // The same time passes either way.
+        drink_up(&mut game, percent);
+        run(&mut game, 60.0);
         build(&mut game, 1);
         game.last_award().unwrap()
     };
-    let (sober, drunk) = (award(0.0), award(1.0));
+    let (sober, drunk) = (award(0.0), award(100.0));
     assert_eq!((sober.drink, drunk.drink), (1.0, 2.0));
     assert!(drunk.points.abs_diff(sober.points * 2) <= 1);
 }

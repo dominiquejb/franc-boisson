@@ -24,9 +24,24 @@
       <section id="scoreboard" aria-label="Scores">
         <p class="player"><span id="player"></span><span id="score">0</span></p>
         <p id="best"></p>
+        <p class="drunk"><span id="stage">Sober</span><span id="level">Wizard level 0</span></p>
+        <p id="worth"></p>
+        <div id="drunk-track"><div id="drunk"></div></div>
       </section>
       <p id="volume" role="status"></p>
       <div id="crosshair"></div>
+      <section id="beer" aria-label="Your beer" hidden>
+        <svg viewBox="0 0 32 74" aria-hidden="true">
+          <clipPath id="inside"><path d="M7 5h18l5 9v50l-4 6H6l-4-6V14z" /></clipPath>
+          <rect class="fill" x="0" y="5" width="32" height="65" clip-path="url(#inside)" />
+          <path d="M7 5h18l5 9v50l-4 6H6l-4-6V14zM5 4h22" />
+        </svg>
+        <div>
+          <p class="name"></p>
+          <p class="left"></p>
+          <p class="hint"></p>
+        </div>
+      </section>
       <div id="tip" role="status">
         <svg viewBox="0 0 48 64" aria-hidden="true">
           <rect x="3" y="3" width="42" height="58" rx="21" />
@@ -62,11 +77,14 @@
         <h3>Mouse</h3>
       </div>
       <label class="check"><input id="invert-y" type="checkbox" /> Inverted up and down</label>
+      <div id="view-settings">
+        <h3>When drunk</h3>
+      </div>
       <div id="sound-settings">
         <h3>Sound</h3>
       </div>
       <label class="check"><input id="muted" type="checkbox" /> Mute</label>
-      <p class="keys">WASD to walk · Shift to run · Space to jump · Esc to pause · M to mute · + and − for volume</p>
+      <p class="keys">WASD to walk · Shift to run · Space to jump · Esc to pause and keep playing · M to mute · + and − for volume</p>
       <div class="buttons">
         <button id="reset-settings" type="button">Back to normal</button>
         <button id="close-settings" type="button">Keep playing</button>

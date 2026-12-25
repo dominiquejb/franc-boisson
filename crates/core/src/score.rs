@@ -25,7 +25,6 @@ pub(crate) struct Score {
     last: Option<Award>,
     /// Time spent choosing and placing this turn's log.
     seconds: f32,
-    drunkenness: f32,
     tower_height: f32,
 }
 
@@ -40,10 +39,10 @@ impl Score {
         1.0 + (MAX_SPEED_BONUS - 1.0) * left
     }
 
-    pub fn award(&mut self, position: Vector, tower_height: f32) {
+    pub fn award(&mut self, position: Vector, tower_height: f32, drunkenness: f32) {
         let height_points = (position.y * POINTS_PER_METRE).max(1.0).round();
         let speed = self.speed_bonus();
-        let drink = 1.0 + self.drunkenness;
+        let drink = 1.0 + drunkenness;
         let points = (height_points * speed * drink).round() as u32;
         self.total += points;
         self.last = Some(Award {
@@ -75,11 +74,5 @@ impl Game {
     /// Top of the tower in metres, as of the last log placed.
     pub fn tower_height(&self) -> f32 {
         self.score.tower_height
-    }
-
-    /// How drunk the player is: 0 is sober, 1 doubles every log's points. Nothing
-    /// in the game sets this yet.
-    pub fn set_drunkenness(&mut self, drunkenness: f32) {
-        self.score.drunkenness = drunkenness.max(0.0);
     }
 }

@@ -4,6 +4,7 @@ import { bloom } from 'three/addons/tsl/display/BloomNode.js';
 import init, { Game } from './wasm/game';
 import { version } from '../package.json';
 import { Controls } from './controls';
+import { Drinking } from './drinking';
 import { Hud, Phase } from './hud';
 import { Menu } from './menu';
 import { Resolution } from './resolution';
@@ -12,12 +13,15 @@ import { Scoring } from './scoring';
 import { Sounds } from './sound/sounds';
 import { SettingsPage } from './settings-page';
 import { Stats } from './stats';
+import { CanInHand } from './scene/can-in-hand';
 import { Cooler } from './scene/cooler';
+import { DrunkView } from './scene/drunk-view';
 import { Fire } from './scene/fire';
 import { Landing } from './scene/landing';
 import { Logs } from './scene/logs';
 import { Party } from './scene/party';
 import { createProps } from './scene/props';
+import { Staff } from './scene/staff';
 import { createSky } from './scene/sky';
 import { createSurroundings } from './scene/surroundings';
 
@@ -73,11 +77,15 @@ async function start() {
   const lantern = new THREE.PointLight(0xffd2a0, 3, 4, 1.5);
   lantern.position.set(-0.35, 0.3, 0.1);
   camera.add(lantern);
+  const can = new CanInHand();
+  const staff = new Staff();
+  camera.add(can, staff);
   scene.add(camera);
 
   const pipeline = new THREE.RenderPipeline(renderer);
   const image = pass(scene, camera).getTextureNode();
-  pipeline.outputNode = image.add(bloom(image, 0.35, 0.5, 0.85));
+  const drunkView = new DrunkView();
+  pipeline.outputNode = drunkView.apply(image).add(bloom(image, 0.35, 0.5, 0.85));
 
   const resize = () => {
     const { innerWidth, innerHeight } = window;
@@ -95,10 +103,13 @@ async function start() {
 
   const sounds = new Sounds(game);
   const scoring = new Scoring(game, cans, sounds);
+  const drinking = new Drinking(game, can, staff, sounds);
+  cooler.onTake = (kind) => drinking.take(kind);
   const hud = new Hud(game, scoring);
   const controls = new Controls(canvas, camera, game, logs, cooler, () => {
     game.restart(randomSeed());
     logs.rebuild();
+    cooler.restock();
   });
   const menu = new Menu(() => {
     sounds.start();
@@ -125,6 +136,8 @@ async function start() {
       menu.arrive(camera, delta);
       party.tidy(delta);
     }
+    drinking.update(delta, controls);
+    drunkView.update(delta, controls.drunkenness, camera);
     // The game waits while the player is in a menu or another tab.
     if (controls.active) game.advance(delta);
 
@@ -132,14 +145,15 @@ async function start() {
     const isFrozen = game.phase() === Phase.Grace && game.turn() > 1;
     const targetSpeed = isFrozen ? GRACE_SPEED : 1;
     fireSpeed = THREE.MathUtils.damp(fireSpeed, targetSpeed, 5, delta);
-    cooler.update(delta, camera, controls.active && game.held_log() === undefined);
+    const hasFreeHands = controls.active && game.held_log() === undefined;
+    cooler.update(delta, camera, hasFreeHands, game.beer_left() !== undefined);
     logs.update(timer.getElapsed(), camera);
     landing.update();
     fire.update(delta * fireSpeed, game.fire_level(), game.fire_flare(), camera);
     scoring.update(delta, camera, menu.playerName);
     cans.update(delta);
     sounds.update(delta, camera, controls, cooler, fireSpeed);
-    hud.update(controls.active, cooler.prompt);
+    hud.update(controls.active, cooler.prompt ?? (controls.isTooDrunkToRun ? 'Your legs say no' : undefined));
     tip.classList.toggle('shown', controls.needsTurningTip);
     settingsPage.update(menu.isOpen, !controls.active && game.phase() !== Phase.Collapsed);
     pipeline.render();

@@ -64,8 +64,7 @@ Every log that comes to rest on the tower scores points:
 
 - **Height**: the higher the log lies, the more it's worth.
 - **Speed**: the faster it was chosen and placed, the better.
-- **Drunkenness**: the drunker the player, the more every log is worth. The rule is
-  built, but it stays at ×1 until drinking is.
+- **Drunkenness**: the drunker the player, the more every log is worth.
 
 Players and their scores always show in the top left corner. Scoring is a party: the
 points pop out of the tower with a shout and a fountain of empty cans, then fly to
@@ -169,9 +168,8 @@ In this order, from the triage of [IDEAS.md](IDEAS.md) on 25 December 2026:
 3. **Settings page** (done, volumes still to be tuned by ear): mouse speed, and a volume for each kind of sound. Dominique uses the
    volumes to find the right level for everything, those become the new 100%, and the page
    stays for players.
-4. **Drinking**, sooner rather than later. Start with one beer: click a can in the cooler,
-   drink it, the view sways and every log is worth more. The powers come after, once
-   that's fun. See Drinking below.
+4. **Drinking**, sooner rather than later. Taking, opening and drinking a beer comes first
+   (done), then the staff and the first powers. See Drinking below.
 5. **Slow-motion replay of the collapse**, trombone included. Losing the tower should be a
    real end-of-game event, impossible to miss. Starting the next game stays quick and
    smooth: R at any moment, even during the replay, without going back to the start menu.
@@ -188,32 +186,112 @@ sees the score to beat. It's a taste of multiplayer with no server.
 
 ### Drinking
 
-Its first version is up next (see above). A system that tempts players to keep drinking, as a double-edged sword.
+**The core mechanic (Decided).** Everyone should drink a lot of beer. Every beer finished
+makes you more powerful, and drunker, so also worse at everything. The powers have to be
+worth it.
 
-- **Cost**: the drunker you are, the hazier your vision and the more your
-  controls shake and sway.
-- **Reward**: drinking grants roguelike powers. For example:
-  - A passive chance for other players' logs to throw more powerful sparks,
-    which can destabilise the tower.
-  - A buff that slows the physics for longer on your own turn.
+**One beer**
 
-**Beers.** All of them are tallboy cans, and all are famous Québec beers.
+- Pick one from the cooler, open it (with the sound), and drink it by holding a button.
+- You see how much is left, and how drunk you are.
+- Any beer can be picked, as each has its own strength. The stronger it is, the drunker it
+  makes you.
 
-The cooler beside the log pile already opens on a click and shows the cans, in
-plain colours. Taking one out is still to be built.
+**The wizard staff.** From the drinking game
+[Wizard Staff](https://www.wizardstaffgame.com/wizardstaffrules/), also called Wisest Wizard.
 
-- Each beer gives its own unique powers.
-- The higher the alcohol content, the stronger the powers.
-- Beers have rarity tiers. Messorem and Auval are rare, **legendary**-tier beers.
-- Others so far: La Fin du Monde, Labatt 50, an IPA du Nord-Est.
-- Real brand names are fine for a private, non-commercial game among friends. If
-  trademarks ever become an issue, switch to parody names.
+- Every finished tallboy is duct-taped to the ones before, so the staff gets longer.
+- The number of beers is your **wizard level**, which is also how many powers you have.
 
-**The wizard staff.** Every finished tallboy is duct-taped to the previous ones,
-forming your staff.
+**Drunkenness**
 
-- You get a beer's power by finishing it, so the staff shows how many you have.
-- The longer the staff, the higher your level and the more powerful you are.
+- The first half of the meter is good for you: steady hands and a warm glow (done).
+- The second half is bad: the view gets blurry, stretched and wobbly, walking goes
+  sideways, and from three quarters on you can't run (done).
+- Every log scores more all along, up to double (done). Being very drunk gives **fire resistance**:
+  too drunk to feel the burn.
+
+**Health and fire damage**
+
+- Every player has a health bar.
+- Standing close to the fire and taking a long time to place a log burns you.
+- Open: what happens at zero, and what gives health back.
+
+**Powers.** One for every beer finished, roguelike style. Ideas:
+
+- *Slow time*: time slows down for longer at each of your turns.
+- *Pétard*: logs you placed may throw a big spark during the next player's turn, a small
+  explosion that can make the tower unstable. Alone, there's no next player, so it needs
+  another use there.
+- Open: whether a beer always gives the same power, or you choose one of three each time.
+  The older idea was a power per beer, stronger with its alcohol, with **legendary** beers.
+
+**More from the drinking game** (ideas, not decided)
+
+- *Boss fights* every 3 or 5 levels: a dare to complete before you can level up again.
+- *Level 10*: a promotion from mage to wizard, after a challenge.
+- *Staff duels* between high levels. The staff that breaks drops its owner to the level of
+  the longest piece left.
+- *A broken staff*: fall or get blown up, and lose cans.
+- *Commanding voice*: high levels can boss the low ones around.
+
+**Inspired by Kingdom Come: Deliverance 2** (looked up on 25 December 2026; 1 to 3 are built, 4 and 5 are proposals)
+
+What that game does:
+
+- Drunkenness has two halves. Up to the middle you get *better*, past it the penalties start
+  and grow ([wiki](https://kingdom-come-deliverance.fandom.com/wiki/Drunkenness/KCD2)).
+- Many of its [drinking perks](https://www.gameleap.com/articles/kingdom-come-deliverance-2-all-drinking-perks)
+  only work, or work better, while drunk.
+- Players on Steam report no sprinting while drunk, and passing out once the meter is full.
+  We only saw excerpts, so take the details loosely.
+- We found no good description of how its screen and camera behave. Dominique has played it,
+  so what feels great about it should come from him.
+
+Worth borrowing, easiest first:
+
+1. **A sweet spot.** The first half of the meter helps: steadier hands and a warmer picture,
+   no blur yet. The second half
+   brings the blur, the sway and the staggering. The points keep going up all along, so
+   pushing past the middle is a gamble. The meter shows where the middle is.
+2. **It creeps up on you.** A beer takes about 20 seconds to kick in fully, so the one too
+   many is only noticed too late.
+3. **No running** when very drunk. You stagger instead.
+4. **Blackout.** Keep drinking with a full meter and the screen goes dark for a few seconds.
+   You wake up somewhere silly, such as on the hood of the 440i, with the tower still burning.
+5. **Powers that need you drunk**, from its perks: the good half starts sooner, the bad half
+   is milder, falls and burns hurt less, or every beer gives back some health.
+
+Left out, as too much for a game this short: hangovers, addiction and a drinking skill.
+
+For the feel, from developers and players of other games:
+
+- [Slow, loose swaying](https://answers.unrealengine.com/t/drunk-effect/320054) works better
+  than heavy filters, which made some players on itch.io feel ill. More
+  beer should make the sway bigger, not faster. Ours already works that way.
+- [Stretching and skewing the view](https://devforum.roblox.com/t/intoxicationalcohol-effect/3100013)
+  in slow pulses looks better than only turning it (done).
+- No sharpening. The first Kingdom Come did that, and
+  [mods exist to remove it](https://www.nexusmods.com/kingdomcomedeliverance/mods/1225).
+- A slider on the settings page tones it down, for those who get motion sick (done). Some of
+  the swaying always stays, as less of it makes the game easier.
+
+**Order of building**
+
+1. Take, open and drink a beer, with both meters, the blur and the wobble (done).
+2. The feel: the sweet spot, the slow kick-in, no running and the stretched view (done).
+3. The staff in the right hand, longer with every beer (done). It's tucked under the arm
+   while holding a log, and the beer being drunk is in the left hand.
+4. First powers, starting with slow time as it also works alone.
+5. Health bar, fire damage and fire resistance.
+6. Sparks, blackouts, bosses and the rest.
+
+**Beer names.** The beers are listed in `src/beers.ts`, with made-up names for now. Real
+ones (La Fin du Monde, Labatt 50, Messorem, Auval) were fine for a private game, but it's
+public on the web. Final names to be decided.
+
+First guesses, to be tuned: a beer takes 6 seconds to drink, a 5% one adds an eighth of the
+way to fully drunk, and nobody sobers up before the next game.
 
 ### Sound
 
@@ -269,6 +347,11 @@ Owls and coyotes can use the same effect, set less far.
 - Browsers block sound until the first click, so it begins with START.
 - A volume control and a mute key come with the first sounds.
 - Keep files small and few, so that the game still loads fast.
+
+### Visuals (investigating, nothing decided)
+
+Keep the simple low-poly shapes, and put modern light, air and effects on top, like
+Valheim does. [VISUALS.md](VISUALS.md) has the options, their costs and a recommendation.
 
 ### Campfire music
 
@@ -434,7 +517,7 @@ Left, if that isn't enough:
 - [ ] Player characters: settle the art style, then voice-driven mouths.
 - [ ] Easter eggs: a random event system, then the ones listed above.
 - [ ] Beer list: powers, alcohol content and rarity for each.
-- [ ] Wizard staff.
+- [x] Wizard staff.
 - [ ] Carried burning logs should light their surroundings.
 - [ ] Decide what happens when the pile runs out.
 - [ ] Decide whether building outwards or low on the base is too safe, now that

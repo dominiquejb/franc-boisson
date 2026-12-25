@@ -205,7 +205,8 @@ impl Game {
             .max_by(|a, b| a.y.total_cmp(&b.y));
         if let Some(position) = highest {
             self.start_next_turn();
-            self.score.award(position, self.measure_tower());
+            let height = self.measure_tower();
+            self.score.award(position, height, self.drunkenness());
         } else {
             self.score.tick(TIMESTEP);
             self.turns.hint = Hint::OnCoals;

@@ -22,6 +22,8 @@ const DEFAULTS = {
   /** 1 is normal. */
   mouseSpeed: 1,
   invertY: false,
+  /** How strongly the player sees being drunk. 1 is as intended. */
+  drunkEffects: matchMedia('(prefers-reduced-motion: reduce)').matches ? 0.4 : 1,
   /** Everything together, from 0 to 1. */
   volume: 0.8,
   muted: false,
@@ -67,6 +69,7 @@ function load(): Values {
   return {
     mouseSpeed: number(saved.mouseSpeed, DEFAULTS.mouseSpeed, 0.2, 3),
     invertY: saved.invertY === true,
+    drunkEffects: number(saved.drunkEffects, DEFAULTS.drunkEffects, 0, 1),
     volume: number(saved.volume, DEFAULTS.volume, 0, 1),
     muted: saved.muted === true,
     levels,

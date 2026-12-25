@@ -30,6 +30,13 @@ export class SettingsPage {
       get: () => settings.values.mouseSpeed,
       set: (mouseSpeed) => settings.set({ mouseSpeed }),
     });
+    this.addSlider('#view-settings', {
+      label: 'Blur and swaying',
+      min: 0,
+      max: 1,
+      get: () => settings.values.drunkEffects,
+      set: (drunkEffects) => settings.set({ drunkEffects }),
+    });
     this.addSlider('#sound-settings', {
       label: 'Everything',
       min: 0,

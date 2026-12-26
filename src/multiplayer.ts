@@ -12,6 +12,7 @@ import type { Cooler } from './scene/cooler';
 import { Friend, packPose, unpackPose } from './scene/friend';
 import type { Logs } from './scene/logs';
 import { formatPoints } from './scoring';
+import type { FriendSounds } from './sound/friends';
 import type { Game } from './wasm/game';
 
 /** Seconds between two messages. The server drops anyone who's quiet for twelve. */
@@ -55,6 +56,9 @@ export class Multiplayer {
   private sinceFire = 0;
   private lastPose = new Float32Array();
   private wasMyTurn = true;
+
+  /** Without it, friends are as quiet as ghosts. */
+  sounds?: FriendSounds;
 
   private readonly chat: Chat;
   private knowsChat = false;
@@ -166,6 +170,11 @@ export class Multiplayer {
     }
     this.benches.taken = [...this.friends.values()].flatMap((friend) => friend.seat ?? []);
     this.cooler.isHeldOpen = [...this.friends.values()].some((friend) => friend.hasCoolerOpen);
+    const theirs = game.is_my_turn() ? undefined : carried;
+    this.sounds?.update(
+      delta, this.isIn && !this.isNewcomer, camera, this.friends.values(),
+      theirs, theirs === undefined ? undefined : this.logs.poseOf(theirs).position,
+    );
     this.show();
   }
 
@@ -201,6 +210,8 @@ export class Multiplayer {
         if (!pose || !friend) return;
         friend.hear(pose);
         this.cooler.share(pose.gone);
+        // On our turn, the logs are ours, and we've heard them already.
+        if (!this.game.is_my_turn()) this.sounds?.hearHits(pose.hits);
       },
       onFire: (bytes) => this.load(bytes),
       onLost: () => (this.isIn = false),
@@ -300,10 +311,12 @@ export class Multiplayer {
       drunkenness: game.drunkenness(),
       cans: game.beers_finished(),
       beer: game.beer_left() === undefined ? -1 : drinking.beer,
+      isOpen: game.beer_is_open(),
       isDrinking: drinking.isDrinking,
       hasCoolerOpen: this.cooler.isOpenedHere,
       isSitting: game.spot() !== undefined,
       gone: this.cooler.gone,
+      hits: this.sounds?.takeHits() ?? [],
     });
     const isSame = pose.every((value, i) => Math.abs(value - this.lastPose[i]) < 1e-3);
     if (isSame && this.sinceChange < SIGN_OF_LIFE_SECONDS) return;

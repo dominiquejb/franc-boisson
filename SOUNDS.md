@@ -80,6 +80,18 @@ Our own, made by `src/sound/recipes.ts` when the page loads:
 It also still makes the fire, footsteps, logs and cans that the recordings replaced.
 They play only if a recording fails to load, and can go once the recordings are settled.
 
+## Friends
+
+Friends make the same sounds as the player, from where they are, and in the same volume groups.
+`src/sound/friends.ts` decides what is heard, how far it carries, and how much can play at once.
+
+- **Steps, jumps, beers and benches** are worked out from where friends say they are and what they
+  hold. Someone who just came in, or who was away for a while, starts out silent.
+- **Logs** hit things on the computer of whoever's turn it is, which sends the loudest hits along with
+  where the player stands. The others hear them a tenth of a second later, as that's when they see them.
+- To check without ears, `heard` in the console of the dev server lists what played lately, when,
+  from where, and whether it came from a friend.
+
 ## Other candidates
 
 Also CC0 and from Freesound. Downloaded and compared, but not in the game.

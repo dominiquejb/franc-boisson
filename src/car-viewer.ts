@@ -1,9 +1,10 @@
 import * as THREE from 'three/webgpu';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { createBmw440i } from './scene/bmw-440i';
+import { createCivic } from './scene/civic';
 
 /*
- * Temporary: shows the car alone, at /car.html on the dev server. It isn't part of
+ * Temporary: shows one car alone, at /car.html on the dev server. It isn't part of
  * the production build. Editing the car reloads the page, which keeps the view.
  */
 
@@ -18,6 +19,8 @@ const VIEWS: Record<string, [from: Position, to: Position]> = {
   6: [[0, 7.5, 0.01], [0, 0.6, 0]],
   7: [[2, 0.45, 1.75], [0.9, 0.36, 1.52]],
 };
+
+const CARS = [createBmw440i, createCivic];
 
 const canvas = document.querySelector('canvas')!;
 const stats = document.querySelector('span')!;
@@ -47,21 +50,18 @@ const night = new THREE.Group().add(
 );
 scene.add(ground, day, night);
 
-const car = createBmw440i();
-scene.add(car);
-let triangles = 0;
-car.traverse((part) => {
-  if (part instanceof THREE.Mesh) triangles += part.geometry.getAttribute('position').count / 3;
-});
-stats.textContent = `${triangles.toLocaleString('en')} triangles`;
+let shown = 0;
+let car = new THREE.Group();
 
 const saved = sessionStorage.getItem('car-view');
 if (saved) {
-  const { from, to, isNight } = JSON.parse(saved);
+  const { from, to, isNight, index = 0 } = JSON.parse(saved);
+  showCar(index);
   camera.position.fromArray(from);
   controls.target.fromArray(to);
   setNight(isNight);
 } else {
+  showCar(0);
   look('1');
   setNight(false);
 }
@@ -70,6 +70,7 @@ window.addEventListener('pagehide', () => {
     from: camera.position.toArray(),
     to: controls.target.toArray(),
     isNight: night.visible,
+    index: shown,
   };
   sessionStorage.setItem('car-view', JSON.stringify(view));
 });
@@ -77,6 +78,7 @@ window.addEventListener('pagehide', () => {
 window.addEventListener('keydown', ({ key }) => {
   if (key in VIEWS) look(key);
   if (key === 'n') setNight(day.visible);
+  if (key === 'c') showCar(shown + 1);
 });
 window.addEventListener('resize', resize);
 resize();
@@ -84,6 +86,18 @@ await renderer.setAnimationLoop(() => {
   controls.update();
   renderer.render(scene, camera);
 });
+
+function showCar(index: number) {
+  shown = index % CARS.length;
+  scene.remove(car);
+  car = CARS[shown]();
+  scene.add(car);
+  let triangles = 0;
+  car.traverse((part) => {
+    if (part instanceof THREE.Mesh) triangles += part.geometry.getAttribute('position').count / 3;
+  });
+  stats.textContent = `${triangles.toLocaleString('en')} triangles`;
+}
 
 function look(view: string) {
   const [from, to] = VIEWS[view];

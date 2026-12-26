@@ -1,5 +1,6 @@
 import * as THREE from 'three/webgpu';
 import { createBmw440i } from './bmw-440i';
+import { createCivic } from './civic';
 
 /** Side view as [distance forward, height] points, in metres. */
 type Outline = [number, number][];
@@ -12,18 +13,7 @@ interface CarModel {
   /** Distance of the rear and front axles from the middle. */
   axles: [number, number];
   wheelRadius: number;
-  spoiler?: { at: number; height: number };
 }
-
-const HATCHBACK: CarModel = {
-  color: 0xc8352b,
-  body: [[-1.95, 0.3], [1.95, 0.3], [2.0, 0.6], [1.85, 0.75], [0.95, 0.9], [-1.95, 0.92]],
-  windows: [[-1.9, 0.9], [1.0, 0.9], [0.3, 1.38], [-1.45, 1.4]],
-  width: 1.7,
-  axles: [-1.25, 1.28],
-  wheelRadius: 0.31,
-  spoiler: { at: -1.6, height: 1.42 },
-};
 
 const PICKUP: CarModel = {
   color: 0xb9bcc0,
@@ -35,13 +25,13 @@ const PICKUP: CarModel = {
 };
 
 /**
- * Cars parked side by side along X, with their noses towards +Z. All but the 440i are
- * placeholders. Move one, and its solid part in crates/core/src/layout.rs has to follow.
+ * Cars parked side by side along X, with their noses towards +Z. The pickup is
+ * still a placeholder. Move one, and its solid part in crates/core/src/layout.rs has to follow.
  */
 export function createParkedCars(): THREE.Group {
   const parked: [car: THREE.Group, x: number, z: number, turn: number][] = [
     [createBmw440i(), 0.1, 0.3, 0.1],
-    [createCar(HATCHBACK), 2.75, 0, -0.05],
+    [createCivic(), 2.75, 0, -0.05],
     [createCar(PICKUP), 5.4, -0.4, 0.07],
   ];
   const cars = new THREE.Group();
@@ -61,7 +51,7 @@ const headlight = flat(0xf4efe0);
 const tailLight = flat(0x8c1410);
 
 function createCar(model: CarModel): THREE.Group {
-  const { width, axles, wheelRadius, spoiler } = model;
+  const { width, axles, wheelRadius } = model;
   const paint = flat(model.color);
   // Built facing +X to match the outlines, then turned to face +Z.
   const car = new THREE.Group();
@@ -101,14 +91,6 @@ function createCar(model: CarModel): THREE.Group {
     const z = side * (width / 2 - 0.24);
     add(new THREE.BoxGeometry(0.1, 0.13, 0.34), headlight, nose[0] - 0.04, nose[1] - 0.02, z);
     add(new THREE.BoxGeometry(0.06, 0.13, 0.32), tailLight, tail[0], tail[1] - 0.14, z);
-  }
-
-  if (spoiler) {
-    add(new THREE.BoxGeometry(0.28, 0.04, width - 0.15), paint, spoiler.at, spoiler.height, 0);
-    for (const side of [-1, 1]) {
-      const support = new THREE.BoxGeometry(0.08, 0.26, 0.04);
-      add(support, paint, spoiler.at + 0.05, spoiler.height - 0.13, side * (width / 2 - 0.35));
-    }
   }
 
   car.rotation.y = -Math.PI / 2;

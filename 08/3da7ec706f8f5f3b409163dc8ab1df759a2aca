@@ -1,0 +1,64 @@
+index.html
+  s_22df1b3ed801e7::t_db715c4eefdc47 66-68
+crates/core/src/save.rs
+  s_22df1b3ed801e7::t_db715c4eefdc47 8,14,121,141,183-184,205-216,250,303,352
+crates/core/src/turns.rs
+  s_22df1b3ed801e7::t_db715c4eefdc47 213
+crates/core/src/score.rs
+  s_22df1b3ed801e7::t_db715c4eefdc47 1,3,24-32,36-37,90-115
+  s_22df1b3ed801e7::t_d38b9f6826c49b 116
+src/main.ts
+  s_22df1b3ed801e7::t_db715c4eefdc47 19,58,137
+crates/core/tests/rules.rs
+  s_22df1b3ed801e7::t_db715c4eefdc47 16-17
+src/timers.ts
+  s_22df1b3ed801e7::t_db715c4eefdc47 26-39
+crates/core/tests/collapse.rs
+  s_22df1b3ed801e7::t_db715c4eefdc47 1-197
+src/hud.ts
+  s_22df1b3ed801e7::t_db715c4eefdc47 5,20,26-29,86,88-92,95
+src/style.css
+  s_22df1b3ed801e7::t_db715c4eefdc47 328-390,413-416
+  s_22df1b3ed801e7::t_014bdfd4bc117b 417
+crates/core/src/seats.rs
+  s_22df1b3ed801e7::t_db715c4eefdc47 58-67
+crates/wasm/src/lib.rs
+  s_22df1b3ed801e7::t_db715c4eefdc47 36-37,45-46,54-55,239-246
+  s_22df1b3ed801e7::t_0d15816273f747 247-248
+src/verdict.ts
+  s_22df1b3ed801e7::t_db715c4eefdc47 1-85
+src/scoring.ts
+  s_22df1b3ed801e7::t_db715c4eefdc47 6,29-32,58-62,70-75,81-82,87
+crates/core/src/rules.rs
+  s_22df1b3ed801e7::t_db715c4eefdc47 20-23,35-36
+crates/core/src/lib.rs
+  s_22df1b3ed801e7::t_db715c4eefdc47 29
+CHANGELOG.md
+  s_22df1b3ed801e7::t_cec8b5a3d4261b 10-18
+MULTIPLAYER.md
+  s_22df1b3ed801e7::t_b3c051b8dff4f4 25,116-117,175-176
+PLAN.md
+  s_22df1b3ed801e7::t_f87213047c59bc 81,85-90,92-93,95,609
+README.md
+  s_22df1b3ed801e7::t_abd248d77e66fa 24,117,138-139
+package-lock.json
+  s_22df1b3ed801e7::t_3e5f26cd2be5e8 3,9
+package.json
+  s_22df1b3ed801e7::t_f3f021f7aa925b 4
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "083da7ec706f8f5f3b409163dc8ab1df759a2aca",
+  "prompts": {},
+  "sessions": {
+    "s_22df1b3ed801e7": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "6f99a6da-db87-4fb6-b3b6-da80510c8d6a",
+        "model": "claude-opus-5-6"
+      },
+      "human_author": "Dominique Jacques-Brissette <dominique@spellbook.legal>"
+    }
+  }
+}

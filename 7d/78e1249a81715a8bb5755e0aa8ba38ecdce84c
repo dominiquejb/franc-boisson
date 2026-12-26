@@ -1,0 +1,19 @@
+src/scene/bmw-440i.ts
+  s_df4c093ebcb37c::t_faba12dc290529 11-18,147,150,154,426,429,431-432
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "7d78e1249a81715a8bb5755e0aa8ba38ecdce84c",
+  "prompts": {},
+  "sessions": {
+    "s_df4c093ebcb37c": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "13c9f869-b611-473b-8d41-012e7f9eccf4",
+        "model": "claude-opus-5-6"
+      },
+      "human_author": "Dominique Jacques-Brissette <dominique@spellbook.legal>"
+    }
+  }
+}

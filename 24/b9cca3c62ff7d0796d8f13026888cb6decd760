@@ -1,0 +1,76 @@
+server/room.ts
+  s_22df1b3ed801e7::t_f5e7b293d7433f 3,95,122,201,206-207
+CHANGELOG.md
+  s_22df1b3ed801e7::t_49bf5bf1509b27 10-19
+src/characters/looks.ts
+  s_22df1b3ed801e7::t_f5e7b293d7433f 49-59
+src/characters/rows.css
+  s_22df1b3ed801e7::t_f5e7b293d7433f 1-15
+package.json
+  s_22df1b3ed801e7::t_6e7873e012cdaf 4
+src/main.ts
+  s_22df1b3ed801e7::t_6e7873e012cdaf 154
+  s_22df1b3ed801e7::t_55e3e4bd1d2190 8,151-152,172-173
+src/characters/traits.ts
+  s_22df1b3ed801e7::t_f5e7b293d7433f 1-58
+src/characters/saved.ts
+  s_22df1b3ed801e7::t_f5e7b293d7433f 1,4-5,14,34-45
+  s_22df1b3ed801e7::t_8b729334d1b2f8 46-47
+src/menu.ts
+  s_22df1b3ed801e7::t_55e3e4bd1d2190 59-60,74
+src/mirror.ts
+  s_22df1b3ed801e7::t_6e7873e012cdaf 18,43,49-53,103,127,133-137,180-181
+  s_22df1b3ed801e7::t_49bf5bf1509b27 19
+  s_22df1b3ed801e7::t_55e3e4bd1d2190 1-17,20-42,44-48,54-102,104-126,128-132,138-179,182-197
+src/style.css
+  s_22df1b3ed801e7::t_49bf5bf1509b27 794-796
+  s_22df1b3ed801e7::t_55e3e4bd1d2190 505-511,674,686,691-765,770-793,798-805,925
+  s_22df1b3ed801e7::t_6e7873e012cdaf 766-769
+  s_22df1b3ed801e7::t_13a3ca45d0b246 797
+README.md
+  s_22df1b3ed801e7::t_49bf5bf1509b27 53-54,113
+src/characters/named.ts
+  s_22df1b3ed801e7::t_f5e7b293d7433f 1-2,5-6,34,38-45,48-49
+src/scene/friend.ts
+  s_22df1b3ed801e7::t_f5e7b293d7433f 3-4,64,66
+characters.html
+  s_22df1b3ed801e7::t_f5e7b293d7433f 19
+src/characters/rows.ts
+  s_22df1b3ed801e7::t_f5e7b293d7433f 6-7
+PLAN.md
+  s_22df1b3ed801e7::t_49bf5bf1509b27 514-517,522,524-531,629
+server/room.test.mjs
+  s_22df1b3ed801e7::t_6e7873e012cdaf 12,24,123-135
+  s_22df1b3ed801e7::t_696f4630a95fdb 136-137
+src/multiplayer.ts
+  s_22df1b3ed801e7::t_f5e7b293d7433f 38,113-114,117,153,234
+src/characters/main.ts
+  s_22df1b3ed801e7::t_f5e7b293d7433f 5-7,11,34,149,152,156,190,192,195,214
+src/net/room.ts
+  s_22df1b3ed801e7::t_f5e7b293d7433f 41,66
+MULTIPLAYER.md
+  s_22df1b3ed801e7::t_49bf5bf1509b27 84-86
+src/net/protocol.ts
+  s_22df1b3ed801e7::t_f5e7b293d7433f 10,20-21,26
+index.html
+  s_22df1b3ed801e7::t_55e3e4bd1d2190 70,79-81,83-91
+  s_22df1b3ed801e7::t_6e7873e012cdaf 82
+package-lock.json
+  s_22df1b3ed801e7::t_185f8f5847bc90 3,9
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "24b9cca3c62ff7d0796d8f13026888cb6decd760",
+  "prompts": {},
+  "sessions": {
+    "s_22df1b3ed801e7": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "6f99a6da-db87-4fb6-b3b6-da80510c8d6a",
+        "model": "claude-opus-5-6"
+      },
+      "human_author": "Dominique Jacques-Brissette <dominique@spellbook.legal>"
+    }
+  }
+}

@@ -1,0 +1,45 @@
+src/sound/cars.ts
+  s_22df1b3ed801e7::t_f843160af37fb0 6,21
+CHANGELOG.md
+  s_22df1b3ed801e7::t_c77f1ddf5df16b 13
+  s_22df1b3ed801e7::t_f843160af37fb0 10-12,14
+src/scene/civic.ts
+  s_22df1b3ed801e7::t_09fe7927d82f0c 2,123,185
+  s_22df1b3ed801e7::t_e616c4c35baa23 186
+ENGINES.md
+  s_22df1b3ed801e7::t_f843160af37fb0 1-110
+README.md
+  s_22df1b3ed801e7::t_c87c8b508551ba 210
+  s_22df1b3ed801e7::t_f843160af37fb0 115
+SOUNDS.md
+  s_22df1b3ed801e7::t_f843160af37fb0 72-74
+src/scene/tacoma.ts
+  s_22df1b3ed801e7::t_09fe7927d82f0c 2,116,193
+  s_22df1b3ed801e7::t_ffa752f7a1ad09 194
+package.json
+  s_22df1b3ed801e7::t_f843160af37fb0 4
+src/scene/car-parts.ts
+  s_22df1b3ed801e7::t_09fe7927d82f0c 118-137,143,149-150,152,154,158,162,165-166
+  s_22df1b3ed801e7::t_efaeb63e6794b6 138-142,144-148,151,153,155-157,159-161,163-164
+PLAN.md
+  s_22df1b3ed801e7::t_f843160af37fb0 417,420-423,654,656
+  s_22df1b3ed801e7::t_c77f1ddf5df16b 511-512
+package-lock.json
+  s_22df1b3ed801e7::t_f0e2e596f2179c 3,9
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "c2285a5b8bdf7a52abf6a9318b5025ba71b89887",
+  "prompts": {},
+  "sessions": {
+    "s_22df1b3ed801e7": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "6f99a6da-db87-4fb6-b3b6-da80510c8d6a",
+        "model": "claude-opus-5-6"
+      },
+      "human_author": "Dominique Jacques-Brissette <dominique@spellbook.legal>"
+    }
+  }
+}

@@ -1,0 +1,29 @@
+src/visuals/world.ts
+  s_22df1b3ed801e7::t_91002d78a85e00 194-195
+CHANGELOG.md
+  s_22df1b3ed801e7::t_459dc44023006b 10-14
+README.md
+  s_22df1b3ed801e7::t_4e3e119bc815f5 118
+VISUALS.md
+  s_22df1b3ed801e7::t_41a105fd6b4be8 152-157
+package-lock.json
+  s_22df1b3ed801e7::t_05a34d23836d63 3,9
+package.json
+  s_22df1b3ed801e7::t_96f95b6a0d11df 4
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "8d189b40e2de55185418019ca14d5443c0adb77d",
+  "prompts": {},
+  "sessions": {
+    "s_22df1b3ed801e7": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "6f99a6da-db87-4fb6-b3b6-da80510c8d6a",
+        "model": "claude-opus-5-6"
+      },
+      "human_author": "Dominique Jacques-Brissette <dominique@spellbook.legal>"
+    }
+  }
+}

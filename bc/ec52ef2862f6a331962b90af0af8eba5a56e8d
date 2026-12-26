@@ -1,0 +1,41 @@
+car.html
+  s_df4c093ebcb37c::t_bc985dbacdd3ee 16
+src/scene/car-parts.ts
+  s_df4c093ebcb37c::t_bc985dbacdd3ee 1-120
+src/scene/cars.ts
+  s_df4c093ebcb37c::t_6ae31b00274607 3,28-29,34,54
+src/car-viewer.ts
+  s_df4c093ebcb37c::t_aa54e16768fa93 23
+  s_df4c093ebcb37c::t_bc985dbacdd3ee 4,7,24,53-54,58-59,64,73,81,90-100
+  s_d1eb4545a220a0::t_13bed18bcec373 101
+crates/core/src/layout.rs
+  s_df4c093ebcb37c::t_6ae31b00274607 163,176-177,179,211-217,222-234
+src/scene/civic.ts
+  s_df4c093ebcb37c::t_1b489f679938c2 90,92-93
+  s_df4c093ebcb37c::t_6ae31b00274607 16,31,85,108,148,180-181,183
+  s_df4c093ebcb37c::t_bc985dbacdd3ee 1-15,17-30,32-84,86-89,91,94-107,109-147,149-179,182,184-210
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "bcec52ef2862f6a331962b90af0af8eba5a56e8d",
+  "prompts": {},
+  "sessions": {
+    "s_d1eb4545a220a0": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "955ecf2d-3ad0-4859-a5c5-720660110d28",
+        "model": "claude-opus-5-6"
+      },
+      "human_author": "Dominique Jacques-Brissette <dominique@spellbook.legal>"
+    },
+    "s_df4c093ebcb37c": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "13c9f869-b611-473b-8d41-012e7f9eccf4",
+        "model": "claude-opus-5-6"
+      },
+      "human_author": "Dominique Jacques-Brissette <dominique@spellbook.legal>"
+    }
+  }
+}

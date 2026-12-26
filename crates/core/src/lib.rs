@@ -7,6 +7,7 @@ mod layout;
 mod log_shape;
 mod player;
 mod rng;
+mod rules;
 mod save;
 mod score;
 mod seats;
@@ -22,6 +23,8 @@ use player::Player;
 use rapier3d::parry::query::ShapeCastOptions;
 use rapier3d::prelude::*;
 use rng::Rng;
+use rules::Benches;
+pub use rules::Rules;
 pub use score::Award;
 use score::Score;
 pub use seats::MAX_PLAYERS;
@@ -90,11 +93,14 @@ pub struct Game {
     fire: Fire,
     seats: Seats,
     turns: Turns,
+    rules: Rules,
+    benches: Benches,
     score: Score,
     drinking: Drinking,
     hits: Hits,
     player: Player,
     obstacles: Vec<layout::Obstacle>,
+    spots: Vec<Vector>,
     ground: ColliderHandle,
     base: Vec<ColliderHandle>,
     cabin: Vec<ColliderHandle>,
@@ -119,8 +125,18 @@ impl Game {
             seat.points = 0;
         }
         seats.current = seats.next();
-        *self = Self::new(seed);
-        self.seats = seats;
+        let mut fresh = Self::new(seed);
+        fresh.seats = seats;
+        fresh.keep_place(self);
+        *self = fresh;
+        self.wait_for_benches();
+    }
+
+    /// Takes over what a new fire doesn't change.
+    fn keep_place(&mut self, before: &mut Self) {
+        std::mem::swap(&mut self.player, &mut before.player);
+        self.benches = before.benches;
+        self.set_rules(before.rules);
     }
 
     /// The pile hangs in the air, for when its logs are about to be put elsewhere.
@@ -199,12 +215,15 @@ impl Game {
             held: None,
             fire: Fire::new(),
             seats: Seats::alone(),
-            turns: Turns::new(),
+            turns: Turns::new(&Rules::default()),
+            rules: Rules::default(),
+            benches: Benches::default(),
             score: Score::default(),
             drinking: Drinking::default(),
             hits: Hits::default(),
             player: Player::new(),
             obstacles: layout::obstacles(),
+            spots: layout::spots(),
             ground,
             base,
             cabin,
@@ -322,9 +341,9 @@ impl Game {
     }
 
     /// The log a ray hits first, if it is within reach and may be taken.
-    /// Logs already in the tower have to stay there, and it has to be your turn.
+    /// Logs already in the tower have to stay there, and it has to be your turn, on your feet.
     pub fn pick(&self, origin: Vector, direction: Vector) -> Option<usize> {
-        if !self.is_my_turn() {
+        if !self.may_take_logs() {
             return None;
         }
         let ray = Ray::new(origin, direction.normalize_or_zero());
@@ -337,8 +356,13 @@ impl Game {
             .position(|log| log.body == body && !log.in_tower)
     }
 
+    /// Not while the others still have to sit down, nor from a bench.
+    fn may_take_logs(&self) -> bool {
+        self.is_my_turn() && self.phase() != Phase::Waiting && self.spot().is_none()
+    }
+
     pub fn grab(&mut self, log: usize) {
-        if self.logs[log].in_tower || !self.is_my_turn() {
+        if self.logs[log].in_tower || !self.may_take_logs() {
             return;
         }
         if let Some(body) = self.world.bodies.get(self.logs[log].body) {

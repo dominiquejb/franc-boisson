@@ -21,6 +21,7 @@
       <p id="turn"></p>
       <div id="grace-track"><div id="grace"></div></div>
       <p id="speed"></p>
+      <p id="clock" role="timer" hidden></p>
       <section id="scoreboard" aria-label="Scores">
         <p class="player"><span id="player"></span><span id="score">0</span></p>
         <p id="best"></p>
@@ -57,6 +58,7 @@
         <p><strong>Hold the right button</strong> and move the mouse to turn the log</p>
       </div>
       <p id="message"></p>
+      <p id="final" role="alert" hidden><b></b><span></span></p>
       <section id="over" role="alert" hidden>
         <p class="shout"></p>
         <h2>GAME OVER</h2>
@@ -110,7 +112,7 @@
         <h3>Sound</h3>
       </div>
       <label class="check"><input id="muted" type="checkbox" /> Mute</label>
-      <p class="keys">WASD to walk · Shift to run · Space to jump · Enter to chat with friends · Esc to pause and keep playing · M to mute · + and − for volume</p>
+      <p class="keys">WASD to walk · Shift to run · Space to jump · E to sit down · Enter to chat with friends · Esc to pause and keep playing · M to mute · + and − for volume</p>
       <div class="buttons">
         <button id="reset-settings" type="button">Back to normal</button>
         <button id="close-settings" type="button">Keep playing</button>

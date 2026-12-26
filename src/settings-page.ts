@@ -112,9 +112,9 @@ export class SettingsPage {
       this.refreshers.push(() => (box.checked = settings.values.effects[name]));
     }
     const all = find<HTMLButtonElement>('#all-effects');
-    const areAllOn = () => GAME_EFFECTS.every((name) => settings.values.effects[name]);
-    all.addEventListener('click', () => settings.setAllEffects(!areAllOn()));
-    this.refreshers.push(() => setText(all, areAllOn() ? 'Turn all off' : 'Turn all on'));
+    const isAnyOn = () => GAME_EFFECTS.some((name) => settings.values.effects[name]);
+    all.addEventListener('click', () => settings.setAllEffects(!isAnyOn()));
+    this.refreshers.push(() => setText(all, isAnyOn() ? 'Turn all off' : 'Turn all on'));
   }
 
   private addSlider(parent: string, { label, min, max, get, set, onRelease }: Slider) {

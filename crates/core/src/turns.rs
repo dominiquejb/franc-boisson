@@ -1,11 +1,9 @@
 //! The turn loop: a frozen moment to choose a log, then building against the
 //! fire until the log is resting on the tower or the tower has fallen.
 
-use crate::{Game, TIMESTEP, fire};
+use crate::{Game, Rules, TIMESTEP, fire};
 use rapier3d::prelude::*;
 
-/// How long the tower stays frozen at the start of a turn.
-const GRACE_SECONDS: f32 = 5.0;
 /// A held log this close to the fire's axis ends the grace period.
 const APPROACH_RADIUS: f32 = 0.95;
 /// After this long, the tower burns one time faster, and so on.
@@ -31,6 +29,8 @@ pub enum Phase {
     /// Physics and fire are running.
     Building = 1,
     Collapsed = 2,
+    /// Everyone but the next player has to sit down before the turn begins. The tower is frozen.
+    Waiting = 3,
 }
 
 /// Something worth telling the player.
@@ -50,6 +50,11 @@ pub(crate) struct Turns {
     pub hint: Hint,
     pub turn: u32,
     pub grace_left: f32,
+    /// Until whoever the game waits for is punished: the player, or those who have to sit.
+    pub time_left: f32,
+    /// One bit for each player who made this turn begin late, or the last one end early.
+    pub stood: u32,
+    pub too_slow: u32,
     /// Time spent building with nothing placed yet.
     pub dawdled: f32,
     pub calm: f32,
@@ -61,7 +66,7 @@ pub(crate) struct Turns {
 
 impl Phase {
     pub(crate) fn from_number(number: u32) -> Option<Self> {
-        [Self::Grace, Self::Building, Self::Collapsed]
+        [Self::Grace, Self::Building, Self::Collapsed, Self::Waiting]
             .into_iter()
             .find(|&phase| phase as u32 == number)
     }
@@ -76,12 +81,15 @@ impl Hint {
 }
 
 impl Turns {
-    pub fn new() -> Self {
+    pub fn new(rules: &Rules) -> Self {
         Self {
             phase: Phase::Grace,
             hint: Hint::None,
             turn: 1,
-            grace_left: GRACE_SECONDS,
+            grace_left: rules.grace,
+            time_left: rules.place,
+            stood: 0,
+            too_slow: 0,
             dawdled: 0.0,
             calm: 0.0,
             settling: 0.0,
@@ -92,7 +100,7 @@ impl Turns {
     /// How fast logs are used up compared to normal.
     pub fn burn_speed(&self) -> f32 {
         match self.phase {
-            Phase::Grace => 0.0,
+            Phase::Waiting | Phase::Grace => 0.0,
             Phase::Building => 1.0 + self.dawdled / IMPATIENCE_SECONDS,
             Phase::Collapsed => 1.0,
         }
@@ -115,7 +123,7 @@ impl Game {
 
     /// Fraction of the grace period remaining.
     pub fn grace_left(&self) -> f32 {
-        self.turns.grace_left / GRACE_SECONDS
+        self.turns.grace_left / self.rules.grace.max(TIMESTEP)
     }
 
     /// Number of logs in the tower that haven't burned away.
@@ -133,7 +141,11 @@ impl Game {
 
     pub(crate) fn step_turn(&mut self) {
         match self.turns.phase {
+            Phase::Waiting => self.step_waiting(),
             Phase::Grace => {
+                if self.is_out_of_time() {
+                    return;
+                }
                 self.score.tick(TIMESTEP);
                 self.turns.grace_left = (self.turns.grace_left - TIMESTEP).max(0.0);
                 if self.turns.grace_left == 0.0 || self.is_log_arriving() {
@@ -145,6 +157,34 @@ impl Game {
             Phase::Building => self.step_building(),
             Phase::Collapsed => {}
         }
+    }
+
+    fn step_waiting(&mut self) {
+        let standing = self.standing();
+        self.turns.time_left -= TIMESTEP;
+        if standing != 0 && self.turns.time_left > 0.0 {
+            return;
+        }
+        self.punish(standing, self.rules.sit_penalty);
+        self.turns.stood = standing;
+        self.turns.phase = Phase::Grace;
+        self.turns.time_left = self.rules.place;
+    }
+
+    /// Counts down while nothing is placed. At the end, the turn passes.
+    fn is_out_of_time(&mut self) -> bool {
+        if !self.has_place_limit() {
+            return false;
+        }
+        self.turns.time_left -= TIMESTEP;
+        if self.turns.time_left > 0.0 {
+            return false;
+        }
+        let slow = 1 << self.current_seat();
+        self.punish(slow, self.rules.place_penalty);
+        self.pass_turn();
+        self.turns.too_slow = slow;
+        true
     }
 
     fn is_log_arriving(&self) -> bool {
@@ -181,6 +221,9 @@ impl Game {
             })
             .collect();
         if added.is_empty() {
+            if self.is_out_of_time() {
+                return;
+            }
             self.score.tick(TIMESTEP);
             self.turns.dawdled += TIMESTEP;
             self.turns.calm = 0.0;
@@ -226,7 +269,7 @@ impl Game {
             let height = self.measure_tower();
             let points = self.score.award(seat, position, height, self.drunkenness());
             self.seats.list[seat].points += points;
-        } else {
+        } else if !self.is_out_of_time() {
             self.score.tick(TIMESTEP);
             self.turns.hint = Hint::OnCoals;
             self.turns.dawdled += TIMESTEP;
@@ -291,10 +334,19 @@ impl Game {
         self.turns = Turns {
             turn: self.turns.turn + 1,
             had_tower: self.tower_size() > 0,
-            ..Turns::new()
+            ..Turns::new(&self.rules)
         };
         self.set_tower_frozen(true);
         self.give_turn(self.seats.next());
+        self.wait_for_benches();
+    }
+
+    /// Before a turn that would otherwise begin right now.
+    pub(crate) fn wait_for_benches(&mut self) {
+        if self.rules.sit > 0.0 && self.has_company() {
+            self.turns.phase = Phase::Waiting;
+            self.turns.time_left = self.rules.sit;
+        }
     }
 
     fn set_tower_frozen(&mut self, frozen: bool) {

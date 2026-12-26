@@ -185,30 +185,32 @@ A good idea to keep, but not now. After GAME OVER, a button copies a link and a 
 "1,874 points, 55 cm. Fais mieux, champion." Whoever opens it plays with the same pile and
 sees the score to beat. It's a taste of multiplayer with no server.
 
-### Everybody sits down
+### Everybody sits down (Built)
 
-- One key sits you on a bench, and gets you up again. While someone builds, everyone else sits.
-- It's never automatic: after your turn, you walk over and sit down yourself.
+- E sits you on the nearest free bench, and gets you up again. While someone builds, everyone else
+  sits. It's never automatic: after your turn, you walk over and sit down yourself.
 - **The next turn only starts once everybody but the next player is sitting**, and the game says
-  so: who has to build, who has to sit, and who everyone is waiting for.
-- There's a time limit (see below), so nobody can hold up the game.
-- Open: whether you can still get a beer during someone's turn, and whether the first turn waits
-  too. Four benches have to seat five, so two on some.
+  so: who has to build, who has to sit, and who everyone is waiting for. The tower is frozen
+  meanwhile. A new fire waits for everybody too.
+- Once the turn has begun, you may get up again, for a beer for example. Only the start of a turn
+  waits. Not decided, just the simplest: say so if it should be stricter.
+- From a bench you can't take logs, walk or jump, but you can drink. Two people fit on each.
 
-### A timer for everything (Decided, not built)
+### A timer for everything (Built)
 
-**Nobody ever waits long for a player.** Whatever the game waits for has a time limit: sitting
-down, choosing and placing a log, and whatever comes later.
+**Nobody ever waits long for a player.** Whatever the game waits for has a time limit, and so
+will whatever comes later.
 
-- The timer is clearly on the screen from the start, for everybody.
-- **For the last 5 seconds it's IN YOUR FACE**: huge, loud and impossible to miss.
-- Too late means punishment, and the game goes on without you.
-- Open: how long each one is, and what each punishment is. Suggestions, not decided:
-  - Sitting down: 15 seconds. Then the turn starts anyway, and whoever still stands loses points.
-  - Placing a log: 60 seconds. Then the log drops from your hands, you lose points, and the turn
-    passes on.
-  - Losing points is the obvious punishment, but this game can do better: being forced to down a
-    beer, for example.
+- **All the times and penalties are in `src/timers.ts`.** They're first guesses, to tune while
+  playing.
+- The timer is on the screen from the start, for everybody. **For the last 5 seconds it's IN YOUR
+  FACE** with a cowbell, if you're the one who's late. The others see a smaller one.
+- Sitting down: 15 seconds. Then the turn starts anyway, and whoever still stands loses 50 points.
+- Placing a log: 60 seconds, not counting the time the tower takes to settle. Then the log drops
+  beside the fire, you lose 100 points, and the turn passes on. Nobody goes below zero.
+- Alone there's no limit, as nobody is waiting.
+- An idea for later: losing points is the obvious punishment, but this game can do better. Being
+  forced to down a beer, for example.
 
 ### The smoke break
 
@@ -590,8 +592,9 @@ Left, if that isn't enough:
 ### To do
 
 - [ ] **Next**: the rest of [Up next](#up-next-decided), starting with drinking.
-- [ ] A timer for everything, in your face for the last 5 seconds (see above).
-- [ ] Everybody sits down between turns (see above).
+- [x] A timer for everything, in your face for the last 5 seconds (see above).
+- [ ] Tune the times and penalties in `src/timers.ts` after a few evenings.
+- [x] Everybody sits down between turns (see above).
 - [ ] The smoke break (see above).
 - [ ] Tune the volumes by ear on the settings page, press "Copy levels" (dev server only)
       and make the result the new 100%.

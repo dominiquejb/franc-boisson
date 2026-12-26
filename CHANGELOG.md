@@ -7,6 +7,23 @@ When something changes for players, add a section here and set the same number i
 `package.json`: the middle number goes up for new things to do, the last one for
 fixes and touch-ups.
 
+## 0.10.0 (2026-12-26)
+
+- Sit down! E puts you on the nearest bench, and gets you up again. There's room for two on each,
+  and everybody's feet dangle.
+- With friends, the next turn only starts once everyone else is sitting. The game names whoever is
+  still standing, so you know who to yell at.
+- Everything has a timer now: 15 seconds to sit down, 60 to place a log. For the last five, it's
+  in your face, with a cowbell.
+- Too late? That's 50 points for standing around, and 100 for never placing your log, which drops
+  from your hands before the next player takes over. Plus a sad trombone, and an insult.
+- The cowbell has its own volume slider. You'll want more of it, not less.
+- Northern lights! They're off until you tick them under "Fancy visuals" in the settings. Then look
+  up. Hallucinating them for free takes about nine beers.
+- After pressing R, you stay where you were instead of waking up in front of the fire.
+- Someone leaving with a log in their hands no longer leaves it hanging over the tower.
+- Alone, nobody rushes you. Sitting is optional, and a little sad.
+
 ## 0.9.0 (2026-12-26)
 
 - Heckle in writing! With friends around, press Enter, type, and press Enter again. Lines are gone

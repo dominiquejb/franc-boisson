@@ -49,7 +49,11 @@ holds a staff of seven with his tongue hanging out. The scoreboard says it's Ré
 
 *The regulars, waiting for you to mess up.*
 
-- **One tower, one turn each.** When it isn't your turn: walk around, drink, heckle.
+- **One tower, one turn each.** When it isn't your turn: drink, heckle, and above all, sit.
+- **Everybody sits.** After your turn, find a bench and press E. The next turn waits for you, and
+  so does everyone else, loudly.
+- **The clock is ticking.** You get 15 seconds to sit and 60 to place a log. Miss it and you lose
+  points, your turn, and what was left of your reputation.
 - **Your name is your face.** Every name gives its own potato head, always the same one.
   Change it on the start menu, if you dare.
 - **You look as drunk as you are.** Everybody can see it.
@@ -111,7 +115,7 @@ trees, a birch with "Beau bouleau" carved into it.
 
 ## Status
 
-**Pre-alpha prototype, version 0.9.0.** You can stack logs, drink and chase your best
+**Pre-alpha prototype, version 0.10.0.** You can stack logs, drink and chase your best
 score with up to five friends. Or alone, which is less sad than it sounds. It also has a start menu.
 
 ![The start menu: a glowing "Franc-Boisson" title over the campsite at night, a box for
@@ -132,16 +136,17 @@ and his tuque over one eye. His staff of taped beer cans grows each time.](docs/
 | --- | --- |
 | Online multiplayer for up to six, joined by link | Voice chat by the fire |
 | Walking, running and jumping around the camp | Friends' footsteps and other noises |
-| Turns, grace period and collapse | Points lost and won when the tower falls |
+| Turns, grace period, time limits and collapse | Points lost and won when the tower falls |
 | Points for height, speed and drunkenness, shouts and a best score | A health bar, and burns from the fire |
 | 36 uniquely shaped logs per pile | Powers for every beer |
 | Logs that catch fire, shrink and turn to ash | Distant car pulls and a campfire radio |
 | A fire that grows and fades with its fuel | Québec trees, road sign and the birch |
 | Sound from all around, with a volume for each kind | Phones and tablets |
 | Ten beers to drink, a drunkenness meter, and blurry, wobbly consequences | More detailed cars |
-| A wizard staff made of your empties | Northern lights, when things get weird |
+| A wizard staff made of your empties | Northern lights by themselves, when things get weird |
 | Firelight through the gaps in the tower, smoke, mist and other fancy visuals | |
 | An outline that shows where your log would land | |
+| Benches to sit on, as ordered | |
 | Settings for the mouse, the sounds, the swaying and every visual effect | |
 
 See [PLAN.md](PLAN.md) for the detailed rules, technology choices, milestones and
@@ -155,6 +160,7 @@ ideas.
 | WASD or arrows | Walk |
 | Shift | Run while held |
 | Space | Jump |
+| E | Sit down on a bench, or get up |
 | Mouse | Look |
 | Hold right mouse | Turn the held log, or open and drink your beer |
 | Scroll | Move the held log closer or further |
@@ -198,14 +204,17 @@ the bottom of the game comes from `package.json`.
 - `crates/core`: the simulation (physics, log shapes, layout). No browser code.
 - `crates/wasm`: thin browser bindings for the core.
 - `src`: Three.js rendering, input and sound.
-- `shouts.txt`: what the game shouts when you score.
+- `shouts.txt`: what the game shouts when you score, drop the tower, or keep everybody waiting.
 - `src/characters/named.ts`: names that turn you into a particular character. Add yours there.
+- `src/timers.ts`: how long everybody gets for everything, and what being late costs.
 - `src/beers.ts`: the beers in the cooler, with their strength and colour.
 - [SOUNDS.md](SOUNDS.md): where every sound comes from, and why.
 - [VISUALS.md](VISUALS.md): the visual effects, and ideas for more. Try them all at
   `/visuals.html` on the dev server.
 - `server`: the small server that friends meet through, on Cloudflare. Run it on
   your own computer with `npm run server`, next to `npm run dev`. See [MULTIPLAYER.md](MULTIPLAYER.md).
+- `/car.html` and `/sounds.html` on the dev server: every car up close, and every generated sound.
+  All the test pages stay, just for the lulz.
 - `src/characters`: the players as others see them. Build one, and get them
   drunk, at `/characters.html` on the dev server.
 

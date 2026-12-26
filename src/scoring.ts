@@ -58,6 +58,8 @@ export class Scoring {
     if (turn < this.turn) this.reset();
     else if (turn > this.turn) this.celebrate(camera);
     this.turn = turn;
+    // Punished for being late.
+    this.landed = Math.min(this.landed, this.game.score());
 
     this.shown = THREE.MathUtils.damp(this.shown, this.landed, 9, delta);
     if (this.landed - this.shown < 1) this.shown = this.landed;

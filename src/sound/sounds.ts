@@ -40,6 +40,7 @@ const GROUPS: Record<PlayedName, SoundGroup> = {
   register: 'points',
   fanfare: 'points',
   sadTrombone: 'points',
+  cowbell: 'countdown',
 };
 
 /** Ears hear in multiples, so an even slide needs a curve. */
@@ -97,6 +98,7 @@ export class Sounds {
   private wasFlying = false;
   private wasOpen = false;
   private wasHeld = false;
+  private wasSitting = false;
   private isActive = false;
   private lastPhase: number = Phase.Grace;
   private lastFlare = 0;
@@ -164,6 +166,9 @@ export class Sounds {
         for (let i = 0; i < 5; i++) this.play('woodNote', { volume: 0.4, rate: 2 ** (TUNE[i] / 12), delay: i * 0.075 });
         for (let i = 0; i < 6; i++) this.play('emptyCan', { volume: between(0.08, 0.2), delay: 0.5 + Math.random() });
         break;
+      case 'countdown':
+        for (let i = 0; i < 4; i++) this.play('cowbell', { volume: 0.5, delay: i * 0.4 });
+        break;
       case 'night':
         break;
       default:
@@ -207,6 +212,10 @@ export class Sounds {
     this.hearCooler(cooler);
     this.hearAnimals(delta);
 
+    const isSitting = this.game.spot() !== undefined;
+    if (isSitting && !this.wasSitting) this.play('knock', { volume: 0.35, rate: 0.6 });
+    this.wasSitting = isSitting;
+
     const isHeld = this.game.held_log() !== undefined;
     if (isHeld && !this.wasHeld) this.play('scrape', { volume: 0.5, rate: between(0.9, 1.1) });
     this.wasHeld = isHeld;
@@ -229,6 +238,20 @@ export class Sounds {
       const delay = 0.75 + 1.3 * Math.random();
       this.play('emptyCan', { at: this.at, volume: between(0.15, 0.45), rate: between(0.85, 1.2), delay });
     }
+  }
+
+  /** One of the last seconds before somebody is late: louder and higher every time. */
+  countDown(seconds: number, isMine: boolean) {
+    const rate = 1.5 * 2 ** (-seconds / 8);
+    const volume = (isMine ? 1.3 : 0.5) / (1 + 0.12 * (seconds - 1));
+    // Twice for the one who has to hurry, and a mad rattle at the end.
+    const hits = !isMine ? 1 : seconds === 1 ? 6 : 2;
+    for (let i = 0; i < hits; i++) this.play('cowbell', { volume, rate, delay: (i * 0.9) / Math.max(hits, 4), pan: i % 2 ? 0.3 : -0.3 });
+  }
+
+  /** Too late. */
+  scold() {
+    this.play('sadTrombone', { volume: 0.3 });
   }
 
   /** Out of the ice. */

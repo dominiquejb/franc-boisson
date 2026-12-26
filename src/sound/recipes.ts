@@ -236,6 +236,21 @@ function trombone(notes: [pitch: number, seconds: number][], slide = 0) {
   return finish(out, 0.7);
 }
 
+/** Somebody hitting a cowbell with a spoon, as time runs out. */
+function cowbell() {
+  const out = silence(0.6);
+  strike(out, 0, [
+    [587, 1, 0.055],
+    [845, 0.9, 0.07],
+    [1690, 0.3, 0.03],
+    [2430, 0.3, 0.02],
+    [3910, 0.18, 0.012],
+  ]);
+  const spoon = band(3200, 1.2);
+  add(out, 0, 0.02, (t) => 0.6 * spoon(t) * decay(t, 0.003));
+  return finish(out, 0.9);
+}
+
 /** B♭ A A♭ G: the sound of failure. */
 const sadTrombone = () => trombone([[233.1, 0.34], [220, 0.34], [207.7, 0.34], [196, 1.25]], 0.13);
 const fanfare = () => trombone([[233.1, 0.13], [293.7, 0.13], [349.2, 0.13], [466.2, 0.26], [349.2, 0.13], [466.2, 0.9]]);
@@ -391,6 +406,7 @@ const RECIPES = {
   emptyCan: [5, emptyCan],
   woodNote: [1, woodNote],
   register: [1, register],
+  cowbell: [3, cowbell],
   sadTrombone: [1, sadTrombone],
   fanfare: [1, fanfare],
   collapse: [1, collapse],

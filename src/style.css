@@ -45,6 +45,59 @@ body {
   font-variant-numeric: tabular-nums;
 }
 
+/* How long whoever everybody waits for has left. */
+#clock {
+  margin: 0.3rem 0 0;
+  color: #fff;
+  font-size: 2.6rem;
+  font-weight: 800;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+#clock.late {
+  color: #ff5a3c;
+}
+
+#clock[hidden],
+#final[hidden] {
+  display: none;
+}
+
+/* The last seconds. For the one who's late, they're IN YOUR FACE. */
+#final {
+  position: absolute;
+  inset: 11rem auto auto 50%;
+  translate: -50% 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: max-content;
+  margin: 0;
+  color: #ff5a3c;
+  font: 800 7rem/0.9 Rockwell, Superclarendon, 'Roboto Slab', 'Bookman Old Style', Georgia, serif;
+  filter: drop-shadow(0 0 2px #1c0a02) drop-shadow(0 3px 8px #1c0a02);
+}
+
+#final.mine {
+  inset: 50% auto auto 50%;
+  translate: -50% -50%;
+  color: #ff3b1f;
+  font-size: 66vh;
+  -webkit-text-stroke: 0.012em #fff;
+}
+
+#final span {
+  color: #fff;
+  font-size: 0.2em;
+  -webkit-text-stroke: 0;
+  text-transform: uppercase;
+}
+
+#final span:empty {
+  display: none;
+}
+
 #scoreboard {
   position: absolute;
   top: 1.25rem;
@@ -370,6 +423,12 @@ body {
   padding: 0 1rem;
 }
 
+#message.urgent {
+  color: #ffc86b;
+  font-size: 1.6rem;
+  font-weight: 800;
+}
+
 /* Big, as nobody guesses that logs can be turned. High up, clear of the log and the fire. */
 #tip {
   position: absolute;
@@ -467,8 +526,27 @@ body {
   font-weight: 700;
 }
 
+#people li span:first-child::before {
+  content: '';
+  display: inline-block;
+  width: 1.6em;
+}
+
+#people .standing {
+  color: #ff7a5c;
+  font-weight: 700;
+}
+
+#people .sitting span:first-child::before {
+  content: '🪑';
+}
+
+#people .standing span:first-child::before {
+  content: '🧍';
+}
+
 #people .current span:first-child::before {
-  content: '🔥 ';
+  content: '🔥';
 }
 
 #notice {

@@ -13,6 +13,8 @@ const { clamp, damp, lerp, smoothstep } = THREE.MathUtils;
 const NECK = 0.84;
 const HIP = 0.36;
 const LIMB_STEPS = 8;
+/** How much higher than on their feet, for a bottom to rest on a bench. Legs this short dangle. */
+const BENCH_LIFT = 0.18;
 /** Never along an arm or a leg. */
 const SIDEWAYS = new THREE.Vector3(0.6, 0, 0.8);
 /** Seconds from nodding off to waking up with a start. */
@@ -33,6 +35,8 @@ export class Character extends THREE.Group {
   readonly velocity = new THREE.Vector3();
   /** Parts of the expression that don't follow from how drunk they are. For the builder. */
   adjusted?: Partial<Expression>;
+  /** On a bench, with their origin on the ground below it. */
+  isSitting = false;
   /** Something held with both hands, wherever that is. Arms stretch. */
   carried?: THREE.Object3D;
 
@@ -66,6 +70,8 @@ export class Character extends THREE.Group {
   /** Where in a stride they are, and how big it is. */
   private stride = 0;
   private pace = 0;
+  /** From 0, on their feet, to 1, on a bench. */
+  private seated = 0;
   private readonly heading = new THREE.Vector3();
   private readonly turned = new THREE.Quaternion();
   private beer = -1;
@@ -146,6 +152,7 @@ export class Character extends THREE.Group {
     this.shown = other.shown;
     this.stride = other.stride;
     this.pace = other.pace;
+    this.seated = other.seated;
     this.napping = other.napping;
     this.untilHiccup = other.untilHiccup;
     Object.assign(this.roll, other.roll);
@@ -167,7 +174,9 @@ export class Character extends THREE.Group {
     this.shown = damp(this.shown, clamp(this.drunkenness, 0, 1), 5, delta);
     const drunk = this.shown;
     const face = this.adjusted ? { ...expressionAt(drunk), ...this.adjusted } : expressionAt(drunk);
-    const { sway } = face;
+    this.seated = damp(this.seated, Number(this.isSitting), 9, delta);
+    // A bench helps.
+    const sway = face.sway * (1 - 0.4 * this.seated);
     this.passTime(delta, face.sleepy);
 
     // Two slow waves that never quite line up, so it doesn't look like dancing.
@@ -176,7 +185,7 @@ export class Character extends THREE.Group {
     const front = sway * (0.08 * Math.sin(t * 0.87 + 1) + 0.05 * Math.sin(t * 1.43));
     const breath = Math.sin(t * lerp(1.6, 1, drunk));
     this.body.rotation.set(front + 0.05 * face.slump, sway * 0.12 * Math.sin(t * 0.5), side);
-    this.body.position.y = -0.05 * face.slump + 0.03 * this.hiccup + 0.002 * breath;
+    this.body.position.y = -0.05 * face.slump + 0.03 * this.hiccup + 0.002 * breath + BENCH_LIFT * this.seated;
     this.body.updateMatrix();
     this.shirt.scale.set(1 + 0.008 * breath, 1 - 0.24 * face.belly - 0.05 * this.hiccup, 1 + 0.012 * breath + 0.05 * face.belly);
 
@@ -241,7 +250,7 @@ export class Character extends THREE.Group {
   /** One boot after the other, in whatever direction they're going. */
   private walk(delta: number) {
     const { x, y, z } = this.velocity;
-    const speed = Math.hypot(x, z);
+    const speed = this.isSitting ? 0 : Math.hypot(x, z);
     this.pace = damp(this.pace, Math.min(speed, 6), 12, delta);
     this.stride += (this.pace * delta * Math.PI) / lerp(0.35, 0.8, this.pace / 6);
     if (speed > 0.1) this.heading.set(x / speed, 0, z / speed).applyQuaternion(this.turned.copy(this.quaternion).invert());
@@ -255,6 +264,11 @@ export class Character extends THREE.Group {
       const up = isFlying ? 0.06 + 0.05 * i : lift * Math.max(0, Math.cos(phase));
       boot.position.set(s * 0.115 + this.heading.x * along, up, this.heading.z * along);
       boot.rotation.x = lift * 3 * -Math.sin(phase);
+      if (this.seated < 0.01) return;
+      const swing = Math.sin(this.time * 2.3 + i * 2.4);
+      this.to.set(s * 0.125, 0.17 + 0.012 * swing, 0.33 + 0.045 * swing);
+      boot.position.lerp(this.to, this.seated);
+      boot.rotation.x = lerp(boot.rotation.x, -0.15 - 0.3 * swing, this.seated);
     });
     this.body.position.y += lift * 0.35 * Math.abs(Math.cos(this.stride));
     this.body.updateMatrix();
@@ -315,7 +329,7 @@ export class Character extends THREE.Group {
       from.set(s * 0.09, HIP, 0).applyMatrix4(this.body.matrix);
       to.copy(this.boots[i].position);
       to.y += 0.13;
-      this.placeLimb(leg, from, to, knee.set(s * 0.05 * slump, 0, 0.03 + 0.1 * slump), 0.085, 0.066);
+      this.placeLimb(leg, from, to, knee.set(s * 0.05 * slump, 0.12 * this.seated, 0.03 + 0.1 * slump * (1 - this.seated) + 0.08 * this.seated), 0.085, 0.066);
     });
   }
 

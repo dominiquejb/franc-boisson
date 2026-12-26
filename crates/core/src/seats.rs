@@ -7,8 +7,11 @@
 //! Where someone stands and how drunk they are is up to their own computer, and isn't here.
 
 use crate::Game;
+use rapier3d::prelude::Vector;
 
 pub const MAX_PLAYERS: usize = 6;
+/// Clear of the fire and the stones around it.
+const DROP_RADIUS: f32 = 1.3;
 
 #[derive(Clone, Copy, PartialEq, Debug)]
 pub(crate) struct Seat {
@@ -56,7 +59,7 @@ impl Seats {
 
 impl Game {
     /// Which seat the player at this computer has.
-    pub fn sit(&mut self, seat: usize) {
+    pub fn take_seat(&mut self, seat: usize) {
         if seat < self.seats.list.len() && seat != self.seats.me {
             self.seats.me = seat;
             self.held = None;
@@ -118,15 +121,38 @@ impl Game {
     }
 
     /// After a collapse there are no more turns, only someone who has to start the next game.
-    fn pass_turn(&mut self) {
+    pub(crate) fn pass_turn(&mut self) {
         if self.phase() == crate::Phase::Collapsed {
             self.give_turn(self.seats.next());
         } else {
+            self.drop_held_beside_fire();
             self.start_next_turn();
             // Nothing was placed, and the next player gets their full speed bonus.
             self.score.last = None;
             self.score.seconds = 0.0;
         }
+    }
+
+    /// Left hanging over the tower, a log would be frozen up there with it, and then fall on it
+    /// in somebody else's turn.
+    fn drop_held_beside_fire(&mut self) {
+        let Some(held) = self.held.take() else { return };
+        let Some(body) = self.world.bodies.get_mut(self.logs[held.log].body) else {
+            return;
+        };
+        let at = body.translation();
+        let distance = at.x.hypot(at.z);
+        if distance < DROP_RADIUS {
+            let out = if distance > 1e-3 {
+                Vector::new(at.x, 0.0, at.z) / distance
+            } else {
+                Vector::Z
+            };
+            let beside = out * DROP_RADIUS + Vector::Y * at.y;
+            body.set_translation(beside, true);
+        }
+        body.set_linvel(Vector::ZERO, true);
+        body.set_angvel(Vector::ZERO, true);
     }
 
     pub(crate) fn give_turn(&mut self, seat: usize) {

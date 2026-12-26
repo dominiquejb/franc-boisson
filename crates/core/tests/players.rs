@@ -19,7 +19,7 @@ fn gather(seed: u32, count: usize) -> Vec<Game> {
         // They were looking at another pile until now.
         let mut game = Game::new(1000);
         assert!(game.load(&save));
-        game.sit(seat);
+        game.take_seat(seat);
         games.push(game);
     }
     games

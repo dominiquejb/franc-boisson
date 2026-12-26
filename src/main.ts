@@ -1,6 +1,8 @@
 import * as THREE from 'three/webgpu';
 import { uniform } from 'three/tsl';
 import init, { Game } from './wasm/game';
+import { Benches } from './benches';
+import { Clock } from './clock';
 import { Controls } from './controls';
 import { Drinking } from './drinking';
 import { Hud, Phase } from './hud';
@@ -14,6 +16,7 @@ import { Sounds } from './sound/sounds';
 import { settings } from './settings';
 import { SettingsPage } from './settings-page';
 import { Stats } from './stats';
+import { PENALTIES, TIMERS } from './timers';
 import { Updates } from './updates';
 import { CanInHand } from './scene/can-in-hand';
 import { Cooler } from './scene/cooler';
@@ -52,6 +55,7 @@ async function start() {
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
 
   const game = new Game(randomSeed());
+  game.set_rules(TIMERS.frozenTower, TIMERS.placeLog, TIMERS.sitDown, PENALTIES.placeLog, PENALTIES.sitDown);
   const scene = new THREE.Scene();
   scene.fog = new THREE.Fog(0x0c1630, 14, 60);
   const camera = new THREE.PerspectiveCamera(65, 1, 0.05, 200);
@@ -131,15 +135,18 @@ async function start() {
   const drinking = new Drinking(game, can, staff, sounds);
   cooler.onTake = (kind) => drinking.take(kind);
   const hud = new Hud(game, scoring);
+  const clock = new Clock(game, hud, sounds, (seat) => multiplayer.nameOf(seat));
+  const benches = new Benches(game, camera);
   const showNewFire = () => {
     logs.rebuild();
     cooler.restock();
     scoring.catchUp();
+    clock.catchUp();
     // The best moment to find out about a new version is when nothing is built yet.
     updates.check();
   };
-  const multiplayer = new Multiplayer(game, logs, cooler, scene, showNewFire, () => hud.announce('À ton tour!', 'Everybody is watching.'), () => updates.check(), () => controls.active);
-  const controls = new Controls(canvas, camera, game, logs, cooler, () => {
+  const multiplayer = new Multiplayer(game, logs, cooler, benches, scene, showNewFire, () => hud.announce('À ton tour!', game.phase() === Phase.Waiting ? 'As soon as everybody sits down.' : 'Everybody is watching.'), () => updates.check(), () => controls.active);
+  const controls = new Controls(canvas, camera, game, logs, cooler, benches, () => {
     // With friends, everyone has to start over together.
     if (multiplayer.restart()) return;
     game.restart(randomSeed());
@@ -183,7 +190,7 @@ async function start() {
     if (isRunning) game.advance(delta);
 
     // On the first turn there is no tower to freeze yet, so the fire burns normally.
-    const isFrozen = game.phase() === Phase.Grace && game.turn() > 1;
+    const isFrozen = (game.phase() === Phase.Grace || game.phase() === Phase.Waiting) && game.turn() > 1;
     const targetSpeed = isFrozen ? GRACE_SPEED : 1;
     fireSpeed = THREE.MathUtils.damp(fireSpeed, targetSpeed, 5, delta);
     const hasFreeHands = controls.active && game.held_log() === undefined;
@@ -195,8 +202,9 @@ async function start() {
     scoring.update(delta, camera, multiplayer.myName ?? menu.playerName);
     cans.update(delta);
     sounds.update(delta, camera, controls, cooler, fireSpeed);
-    const nearby = cooler.prompt ?? (controls.isTooDrunkToRun ? 'Your legs say no' : undefined);
-    hud.update(controls.active, nearby, multiplayer.otherPlayer, multiplayer.hasCompany);
+    const nearby = cooler.prompt ?? benches.prompt ?? (controls.isTooDrunkToRun ? 'Your legs say no' : undefined);
+    hud.update(controls.active, nearby, multiplayer.otherPlayer, multiplayer.hasCompany, multiplayer.standing);
+    clock.update();
     tip.classList.toggle('shown', controls.needsTurningTip);
     settingsPage.update(menu.isOpen, !controls.active && game.phase() !== Phase.Collapsed);
     world.update(delta * fireSpeed, game.fire_level());

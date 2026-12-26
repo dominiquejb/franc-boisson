@@ -20,26 +20,29 @@ export interface Pose {
   isDrinking: boolean;
   /** Whether they keep the cooler open. */
   hasCoolerOpen: boolean;
+  /** On a bench. */
+  isSitting: boolean;
   /** Every can they know is gone from it, as in `Cooler.gone`. */
   gone: number[];
 }
 
-const LENGTH = 10 + GONE_LENGTH;
+const LENGTH = 11 + GONE_LENGTH;
 
 export const packPose = (pose: Pose) =>
   new Float32Array([
     pose.x, pose.y, pose.z, pose.yaw, pose.pitch, pose.drunkenness, pose.cans, pose.beer,
-    Number(pose.isDrinking), Number(pose.hasCoolerOpen), ...pose.gone,
+    Number(pose.isDrinking), Number(pose.hasCoolerOpen), Number(pose.isSitting), ...pose.gone,
   ]);
 
 export function unpackPose(values: Float32Array): Pose | undefined {
   if (values.length < LENGTH || !values.every(Number.isFinite)) return;
-  const [x, y, z, yaw, pitch, drunkenness, cans, beer, isDrinking, hasCoolerOpen, ...gone] = values;
+  const [x, y, z, yaw, pitch, drunkenness, cans, beer, isDrinking, hasCoolerOpen, isSitting, ...gone] = values;
   return {
     x, y, z, yaw, pitch, drunkenness, beer, gone,
     cans: THREE.MathUtils.clamp(Math.floor(cans), 0, 70),
     isDrinking: isDrinking > 0,
     hasCoolerOpen: hasCoolerOpen > 0,
+    isSitting: isSitting > 0,
   };
 }
 
@@ -75,6 +78,11 @@ export class Friend extends THREE.Group {
     return this.pose?.hasCoolerOpen ?? false;
   }
 
+  /** Where they're sitting, if they are. */
+  get seat() {
+    return this.pose?.isSitting ? this.at : undefined;
+  }
+
   hear(pose: Pose) {
     this.pose = pose;
     this.at.set(pose.x, pose.y, pose.z);
@@ -101,6 +109,7 @@ export class Friend extends THREE.Group {
       this.position.z - Math.cos(this.yaw) * LOOK_DISTANCE,
     );
     body.drunkenness = pose.drunkenness;
+    body.isSitting = pose.isSitting;
     body.setStaff(pose.cans);
     body.setBeer(pose.beer, pose.isDrinking);
     const { x, z } = camera.position;

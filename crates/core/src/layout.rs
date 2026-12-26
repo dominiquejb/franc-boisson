@@ -52,6 +52,10 @@ const COOLER_HALF: Vector = Vector::new(0.6, 0.335, 0.31);
 const BASE_LOG_RADIUS: f32 = 0.085;
 const BASE_SPACING: f32 = 0.16;
 
+/// From the middle to the front.
+pub const BENCH_DEPTH: f32 = BENCH_HALF.z;
+/// How far from the middle of a bench people sit.
+const SPOT_OFFSET: f32 = 0.36;
 const BENCH_HALF: Vector = Vector::new(0.75, 0.0, 0.18);
 const BENCH_RADIUS: f32 = 2.4;
 const BENCH_ANGLES_DEG: [f32; 4] = [90.0, 165.0, 225.0, 285.0];
@@ -118,6 +122,17 @@ pub fn props(rng: &mut Rng) -> Vec<Prop> {
         COOLER_HALF,
     );
     props
+}
+
+/// Two places to sit on every bench, on the ground below them.
+pub fn spots() -> Vec<Vector> {
+    BENCH_ANGLES_DEG
+        .into_iter()
+        .flat_map(|degrees| {
+            let (center, turn) = bench_pose(degrees);
+            [-SPOT_OFFSET, SPOT_OFFSET].map(|x| center + turn * Vector::new(x, 0.0, 0.0))
+        })
+        .collect()
 }
 
 fn bench_pose(degrees: f32) -> (Vector, Rotation) {

@@ -7,11 +7,11 @@
 use crate::fire::in_pit;
 use crate::score::Award;
 use crate::seats::{MAX_PLAYERS, Seat};
-use crate::{Game, Held, Hint, Hits, Phase, Turns};
+use crate::{Game, Held, Hint, Hits, Phase, Rules, Turns};
 use rapier3d::prelude::*;
 
 /// Change this along with anything below.
-const FORMAT: u32 = 1;
+const FORMAT: u32 = 2;
 /// Metres and radians per second.
 const RESTING_SPEED: f32 = 0.05;
 const RESTING_SPIN: f32 = 0.4;
@@ -132,7 +132,7 @@ impl Save {
             current: 0,
             phase: 0,
             hint: 0,
-            turns: Turns::new(),
+            turns: Turns::new(&Rules::default()),
             fire: [0.0; 3],
             choosing_seconds: 0.0,
             tower_height: 0.0,
@@ -161,6 +161,7 @@ impl Save {
         codec.number(&mut turns.turn);
         for value in [
             &mut turns.grace_left,
+            &mut turns.time_left,
             &mut turns.dawdled,
             &mut turns.calm,
             &mut turns.settling,
@@ -168,6 +169,8 @@ impl Save {
             codec.float(value);
         }
         codec.flags(&mut [&mut turns.had_tower]);
+        codec.number(&mut turns.stood);
+        codec.number(&mut turns.too_slow);
 
         self.fire = codec.floats(self.fire);
         codec.float(&mut self.choosing_seconds);
@@ -311,7 +314,7 @@ impl Game {
         if is_new_fire || has_revived {
             let mut fresh = Self::unsettled(save.seed);
             fresh.seats.me = self.seats.me;
-            fresh.player = std::mem::replace(&mut self.player, fresh.player);
+            fresh.keep_place(self);
             if !is_new_fire {
                 fresh.drinking = std::mem::take(&mut self.drinking);
             }
@@ -358,7 +361,7 @@ impl Game {
     }
 
     fn load_log(&mut self, i: usize, saved: Option<SavedLog>) {
-        let is_frozen = self.turns.phase == Phase::Grace;
+        let is_frozen = matches!(self.turns.phase, Phase::Waiting | Phase::Grace);
         let log = &mut self.logs[i];
         let Some(saved) = saved else {
             log.burn.burned = 1.0;

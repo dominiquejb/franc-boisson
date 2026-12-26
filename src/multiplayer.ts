@@ -1,4 +1,5 @@
 import * as THREE from 'three/webgpu';
+import type { Benches } from './benches';
 import type { Controls } from './controls';
 import { Chat } from './chat';
 import { find, setText } from './dom';
@@ -66,6 +67,7 @@ export class Multiplayer {
     private readonly game: Game,
     private readonly logs: Logs,
     private readonly cooler: Cooler,
+    private readonly benches: Benches,
     private readonly scene: THREE.Scene,
     private readonly onNewFire: () => void,
     private readonly onMyTurn: () => void,
@@ -118,6 +120,12 @@ export class Multiplayer {
     return this.people.get(this.game.my_seat())?.name;
   }
 
+  /** Who the next turn waits for, other than you. */
+  get standing() {
+    const { game } = this;
+    return [...this.people.values()].filter(({ seat }) => seat !== game.my_seat() && game.has_to_sit(seat)).map(({ name }) => name);
+  }
+
   nameOf(seat: number) {
     return this.people.get(seat)?.name ?? `Player ${seat + 1}`;
   }
@@ -153,8 +161,10 @@ export class Multiplayer {
     const carried = game.carried_log();
     for (const [seat, friend] of this.friends) {
       const isCarrying = carried !== undefined && seat === game.current_seat();
+      game.set_sitting(seat, friend.seat !== undefined);
       friend.update(delta, camera, isCarrying ? this.logs.poseOf(carried) : undefined);
     }
+    this.benches.taken = [...this.friends.values()].flatMap((friend) => friend.seat ?? []);
     this.cooler.isHeldOpen = [...this.friends.values()].some((friend) => friend.hasCoolerOpen);
     this.show();
   }
@@ -207,7 +217,7 @@ export class Multiplayer {
     const { game } = this;
     for (const known of [...this.people.keys()]) this.forget(known);
     game.join(seat);
-    game.sit(seat);
+    game.take_seat(seat);
     if (!this.hasArrived) game.walk(ELBOW_ROOM[seat], 0);
     this.hasArrived = true;
     for (const person of people) this.meet(person);
@@ -257,6 +267,7 @@ export class Multiplayer {
     this.people.delete(seat);
     this.friends.get(seat)?.dispose();
     this.friends.delete(seat);
+    this.game.set_sitting(seat, false);
     this.rows.get(seat)?.remove();
     this.rows.delete(seat);
   }
@@ -291,6 +302,7 @@ export class Multiplayer {
       beer: game.beer_left() === undefined ? -1 : drinking.beer,
       isDrinking: drinking.isDrinking,
       hasCoolerOpen: this.cooler.isOpenedHere,
+      isSitting: game.spot() !== undefined,
       gone: this.cooler.gone,
     });
     const isSame = pose.every((value, i) => Math.abs(value - this.lastPose[i]) < 1e-3);
@@ -327,6 +339,8 @@ export class Multiplayer {
         this.list.append(row);
       }
       row.classList.toggle('current', seat === this.game.current_seat());
+      row.classList.toggle('sitting', this.game.is_sitting(seat));
+      row.classList.toggle('standing', this.game.has_to_sit(seat));
       setText(row.children[0] as HTMLElement, seat === this.game.my_seat() ? `${name} (you)` : name);
       setText(row.children[1] as HTMLElement, formatPoints(this.game.points(seat)));
     }

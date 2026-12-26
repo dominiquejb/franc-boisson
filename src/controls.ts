@@ -3,10 +3,15 @@ import type { Game } from './wasm/game';
 import { Phase } from './hud';
 import { glowOf, TOO_DRUNK_TO_RUN, troubleOf } from './drunkenness';
 import { settings } from './settings';
+import type { Benches } from './benches';
 import type { Cooler } from './scene/cooler';
 import type { Logs } from './scene/logs';
 
-const EYE_HEIGHT = 1.6;
+const EYE_HEIGHT = { standing: 1.6, sitting: 1.2 };
+/** How quickly the player gets on and off a bench, per second. */
+const SIT_SPEED = 8;
+/** Looking at the tower from there. */
+const BENCH_PITCH = -0.2;
 const WALK_SPEED = 2.4;
 const RUN_SPEED = 5;
 /** Upwards, in metres per second. Enough to clear about half a metre. */
@@ -50,6 +55,7 @@ const KEYS: Record<string, [x: number, z: number]> = {
 
 const RUN_KEYS = ['ShiftLeft', 'ShiftRight'];
 const JUMP_KEY = 'Space';
+const SIT_KEY = 'KeyE';
 
 const UP = new THREE.Vector3(0, 1, 0);
 const RIGHT = new THREE.Vector3(1, 0, 0);
@@ -84,6 +90,11 @@ export class Controls {
   /** Follows the simulation's, without jumps. */
   private drunk = 0;
   private swaying = 0;
+  private eyes = EYE_HEIGHT.standing;
+  /** What's left of the way onto or off a bench, and of the turn towards the fire. */
+  private readonly slide = new THREE.Vector3();
+  private turnLeft = 0;
+  private tiltLeft = 0;
   private readonly shake = new THREE.Quaternion();
   private readonly shakeAxis = new THREE.Vector3(1, 0.4, 1).normalize();
 
@@ -93,6 +104,7 @@ export class Controls {
     private readonly game: Game,
     private readonly logs: Logs,
     private readonly cooler: Cooler,
+    private readonly benches: Benches,
     private readonly onRestart: () => void,
   ) {
     camera.rotation.order = 'YXZ';
@@ -159,6 +171,7 @@ export class Controls {
   /** Call before advancing the simulation. */
   update(delta: number) {
     if (this.playing && !this.locked && !this.turning) this.turnAtEdges(delta);
+    this.settle(delta);
     this.drunk = THREE.MathUtils.damp(this.drunk, this.game.drunkenness(), 3, delta);
     if (this.playing) this.swaying += delta;
     const trouble = troubleOf(this.drunk);
@@ -180,7 +193,7 @@ export class Controls {
     }
 
     this.jump(delta);
-    this.camera.position.set(this.game.player_x(), EYE_HEIGHT + this.height, this.game.player_z());
+    this.camera.position.set(this.game.player_x(), this.eyes + this.height, this.game.player_z()).add(this.slide);
     const { drunkEffects } = settings.values;
     // Some of it always stays, or it would be cheating.
     const drift = trouble * (0.4 + 0.6 * drunkEffects);
@@ -210,10 +223,38 @@ export class Controls {
 
   /** Only lifts the view. Obstacles still block the player in the air. */
   private jump(delta: number) {
-    if (this.height === 0 && this.keys.has(JUMP_KEY)) this.rising = JUMP_SPEED;
+    if (this.height === 0 && this.keys.has(JUMP_KEY) && this.game.spot() === undefined) this.rising = JUMP_SPEED;
     this.height += this.rising * delta - (GRAVITY * delta ** 2) / 2;
     this.rising -= GRAVITY * delta;
     if (this.height <= 0) this.height = this.rising = 0;
+  }
+
+  /** Down onto a bench, or up again. */
+  private toggleSitting() {
+    const { game } = this;
+    const isSitting = game.spot() !== undefined;
+    const spot = isSitting ? undefined : this.benches.nearest;
+    if (game.held_log() !== undefined || (!isSitting && spot === undefined)) return;
+    this.slide.add(new THREE.Vector3(game.player_x(), 0, game.player_z()));
+    if (spot === undefined) game.stand_up();
+    else game.sit_down(spot);
+    this.slide.sub(new THREE.Vector3(game.player_x(), 0, game.player_z()));
+    if (spot === undefined) return;
+    this.height = this.rising = 0;
+    const turn = Math.atan2(game.player_x(), game.player_z()) - this.yaw;
+    this.turnLeft = Math.atan2(Math.sin(turn), Math.cos(turn));
+    this.tiltLeft = BENCH_PITCH - this.pitch;
+  }
+
+  private settle(delta: number) {
+    const share = 1 - Math.exp(-SIT_SPEED * delta);
+    const eyes = this.game.spot() === undefined ? EYE_HEIGHT.standing : EYE_HEIGHT.sitting;
+    this.eyes += (eyes - this.eyes) * share;
+    this.slide.multiplyScalar(1 - share);
+    this.yaw += this.turnLeft * share;
+    this.turnLeft *= 1 - share;
+    this.tilt(this.tiltLeft * share);
+    this.tiltLeft *= 1 - share;
   }
 
   private turnAtEdges(delta: number) {
@@ -329,6 +370,7 @@ export class Controls {
     }
     if (!this.playing) return;
     if (!event.repeat) this.retryLock();
+    if (event.code === SIT_KEY && !event.repeat) this.toggleSitting();
     if (event.code in KEYS || event.code === JUMP_KEY || RUN_KEYS.includes(event.code)) {
       event.preventDefault();
       this.keys.add(event.code);

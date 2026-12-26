@@ -1,6 +1,6 @@
 //! Browser bindings for `game-core`.
 
-use game_core::Game as Core;
+use game_core::{Game as Core, Rules};
 use rapier3d::prelude::{Rotation, Vector};
 use wasm_bindgen::prelude::*;
 
@@ -31,6 +31,75 @@ impl Game {
     pub fn restart(&mut self, seed: u32) {
         self.core.restart(seed);
         self.write_log_state();
+    }
+
+    /// Times in seconds, where 0 means there's no limit. Penalties in points.
+    pub fn set_rules(
+        &mut self,
+        grace: f32,
+        place: f32,
+        sit: f32,
+        place_penalty: u32,
+        sit_penalty: u32,
+    ) {
+        self.core.set_rules(Rules {
+            grace,
+            place,
+            sit,
+            place_penalty,
+            sit_penalty,
+        });
+    }
+
+    /// Whether somebody else is on a bench.
+    pub fn set_sitting(&mut self, seat: usize, is_sitting: bool) {
+        self.core.set_sitting(seat, is_sitting);
+    }
+
+    pub fn is_sitting(&self, seat: usize) -> bool {
+        self.core.is_sitting(seat)
+    }
+
+    /// Whether the next turn waits for this player to sit down.
+    pub fn has_to_sit(&self, seat: usize) -> bool {
+        self.core.has_to_sit(seat)
+    }
+
+    /// Seconds until whoever the game waits for is punished. Nothing without a limit.
+    pub fn time_left(&self) -> Option<f32> {
+        self.core.time_left()
+    }
+
+    /// Whether this turn began without waiting any longer for this player to sit.
+    pub fn has_stood_too_long(&self, seat: usize) -> bool {
+        self.core.has_stood_too_long(seat)
+    }
+
+    /// Whether this turn began because this player took too long with theirs.
+    pub fn was_too_slow(&self, seat: usize) -> bool {
+        self.core.was_too_slow(seat)
+    }
+
+    /// Where people can sit: x and z for each place on the benches.
+    pub fn spots(&self) -> Vec<f32> {
+        self.core
+            .spots()
+            .iter()
+            .flat_map(|at| [at.x, at.z])
+            .collect()
+    }
+
+    pub fn sit_down(&mut self, spot: usize) {
+        self.core.sit_down(spot);
+    }
+
+    /// Which of the places the player is on, if any.
+    pub fn spot(&self) -> Option<usize> {
+        self.core.spot()
+    }
+
+    pub fn stand_up(&mut self) {
+        self.core.stand_up();
     }
 
     pub fn advance(&mut self, frame_seconds: f32) {
@@ -116,7 +185,7 @@ impl Game {
         self.core.player_position().z
     }
 
-    /// 0 grace period, 1 building, 2 collapsed.
+    /// 0 grace period, 1 building, 2 collapsed, 3 waiting for everybody to sit.
     pub fn phase(&self) -> u8 {
         self.core.phase() as u8
     }
@@ -175,8 +244,8 @@ impl Game {
     }
 
     /// Which seat has the player at this computer.
-    pub fn sit(&mut self, seat: usize) {
-        self.core.sit(seat);
+    pub fn take_seat(&mut self, seat: usize) {
+        self.core.take_seat(seat);
     }
 
     pub fn my_seat(&self) -> usize {

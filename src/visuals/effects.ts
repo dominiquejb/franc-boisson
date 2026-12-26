@@ -31,15 +31,18 @@ export const NAMES = Object.keys(EFFECTS) as Effect[];
 
 /** Players can switch each of these off in the settings. */
 export const GAME_EFFECTS = [
-  'beams', 'smoke', 'mist', 'shimmer', 'haze', 'embers', 'contact', 'rim', 'grade', 'vignette', 'grain', 'wind',
+  'beams', 'smoke', 'mist', 'shimmer', 'haze', 'embers', 'contact', 'rim', 'grade', 'vignette', 'grain', 'wind', 'aurora',
 ] as const satisfies Effect[];
 export type GameEffect = (typeof GAME_EFFECTS)[number];
+/** The ones that are off until a player asks for them. */
+const OPTIONAL: Effect[] = ['aurora'];
+export const isOnByDefault = (name: GameEffect) => !OPTIONAL.includes(name);
 
 const MOOD: Effect[] = ['shimmer', 'haze', 'grade', 'vignette', 'grain', 'wind'];
 export const PRESETS: Record<string, Effect[]> = {
   Nothing: [],
   'Cheap mood pack': MOOD,
-  'As in the game': [...GAME_EFFECTS],
+  'As in the game': GAME_EFFECTS.filter(isOnByDefault),
   'Everything nice': NAMES.filter((name) => EFFECTS[name][0] !== 'Something else entirely'),
 };
 

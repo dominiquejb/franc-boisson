@@ -10,19 +10,35 @@ const FIRE_RADIUS: f32 = 0.8;
 pub struct Player {
     /// Feet position. Y is always 0.
     pub position: Vector,
+    /// Which place on the benches they're sitting on.
+    pub spot: Option<usize>,
 }
 
 impl Player {
     pub fn new() -> Self {
         Self {
             position: Vector::new(0.0, 0.0, 1.75),
+            spot: None,
         }
     }
 
-    /// Moves by a horizontal offset, sliding along anything solid.
+    pub fn sit(&mut self, spot: usize, at: Vector) {
+        self.spot = Some(spot);
+        self.position = at;
+    }
+
+    /// Steps off towards the fire.
+    pub fn stand_up(&mut self) {
+        if self.spot.take().is_some() {
+            let distance = self.position.length();
+            self.position *= (distance - layout::BENCH_DEPTH - RADIUS - 0.05) / distance;
+        }
+    }
+
+    /// Moves by a horizontal offset, sliding along anything solid. Not from a bench.
     pub fn walk(&mut self, x: f32, z: f32, obstacles: &[Obstacle]) {
         let offset = Vector::new(x, 0.0, z);
-        if !offset.is_finite() {
+        if self.spot.is_some() || !offset.is_finite() {
             return;
         }
         // Short hops, so a slow frame can't step over something.

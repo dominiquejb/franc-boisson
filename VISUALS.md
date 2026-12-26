@@ -155,7 +155,12 @@ game's own, in `src/visuals/`, plus a few that aren't in the game.
   from about 1.5 to 5.5 ms on Dominique's Mac (1600 × 900), so a weak graphics card will feel it.
 - If it's too slow there, let the game turn off the heavy ones by itself, before it lowers
   the resolution.
-- Northern lights, when things get weird. The 1997 look, for blackouts.
+- Northern lights by themselves, when things get weird. Until then they're an option in the game's
+  settings, off by default.
+- Find out why the northern lights never showed for Dominique on the test page, in Zen on a Mac.
+  They work in Chrome, with and without WebGPU. They're almost out of view until you press 5 or
+  look up, so check that first.
+- The 1997 look, for blackouts.
 
 ## Sources
 

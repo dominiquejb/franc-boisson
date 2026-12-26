@@ -115,7 +115,7 @@ look**. What changes along the way:
 |---|---|---|
 | 5 | How does a match end? | **Decided: there are no rounds, just one campfire that everyone takes turns adding logs to.** Still open is who wins. Recommended: the collapse ends the game, as it does alone, and most points wins once the culprit has paid. Anyone can then start a new fire |
 | 6 | What does a collapse cost, and what do the others get? | The culprit loses 1,000. The one before gains 500, then 250, and so on, down to zero for the last |
-| 7 | What if someone takes forever? | **Decided: everything has a timer**, in your face for the last 5 seconds, and being late is punished. See PLAN.md. Still open is how long: 60 seconds for a turn and 15 to sit down are first guesses |
+| 7 | What if someone takes forever? | **Decided: everything has a timer**, in your face for the last 5 seconds, and being late is punished. **Built**: 60 seconds for a turn and 15 to sit down, all in `src/timers.ts`. Whoever is next runs the wait for the benches, going by where the others say they're sitting |
 | 8 | Someone leaves or loses the connection? | **Built**: they're skipped, and get their seat and points back with the same link. Later, their character could fall asleep on a bench instead of vanishing |
 | 9 | Can people join halfway? | **Built**: yes, with zero points |
 
@@ -172,8 +172,8 @@ Each step can be tried on its own, and playing alone keeps working all along.
      copy your seat. Esc frees the mouse to switch windows.
 3. **Taking turns** (done with step 2): one shared tower, passed on each turn. *From here on it's
    a game.*
-4. **A whole game**: points for a collapse, an ending, timers, sitting down between turns, and
-   friends' sounds.
+4. **A whole game**: timers and sitting down between turns (both done), points for a collapse, an
+   ending, and friends' sounds.
 5. **Real characters** (first version done), designed on their own test page.
 6. **Proximity voice chat**, with moving mouths.
 7. **Mayhem**: powers against others, the firewood run, health, falling over.

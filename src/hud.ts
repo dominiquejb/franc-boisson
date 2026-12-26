@@ -4,8 +4,8 @@ import { formatPoints, type Scoring } from './scoring';
 import { pickFailShout } from './shouts';
 
 /** Match `Phase` and `Hint` in crates/core/src/turns.rs. */
-export const Phase = { Grace: 0, Building: 1, Collapsed: 2 } as const;
-const Hint = { None: 0, OnCoals: 1, Settling: 2 } as const;
+export const Phase = { Grace: 0, Building: 1, Collapsed: 2, Waiting: 3 } as const;
+export const Hint = { None: 0, OnCoals: 1, Settling: 2 } as const;
 
 const ANNOUNCEMENT_MS = 2600;
 
@@ -16,6 +16,7 @@ export class Hud {
   private readonly speed = find('#speed');
   private readonly message = find('#message');
   private readonly over = find('#over');
+  private latest?: HTMLElement;
 
   constructor(
     private readonly game: Game,
@@ -24,16 +25,18 @@ export class Hud {
 
   /**
    * `nearby` is what the player can do with the thing they are looking at. `other` is who has
-   * the turn, if it's a friend. `isShared` when friends are around at all.
+   * the turn, if it's a friend. `isShared` when friends are around at all. `standing` are the
+   * others who have to sit down before it begins.
    */
-  update(active: boolean, nearby?: string, other?: string, isShared = false) {
+  update(active: boolean, nearby?: string, other?: string, isShared = false, standing: string[] = []) {
     const { game } = this;
     const phase = game.phase();
     const logs = game.tower_size();
     const height = logs > 0 ? `, ${formatHeight(game.tower_height())} high` : '';
-    const whose = other ? `${other}’s turn` : isShared ? 'Your turn' : `Turn ${game.turn()}`;
+    const isWaiting = phase === Phase.Waiting;
+    const whose = isWaiting ? (other ? `${other} is next` : 'You’re next') : other ? `${other}’s turn` : isShared ? 'Your turn' : `Turn ${game.turn()}`;
     setText(this.turn, `${whose} · ${logs} ${logs === 1 ? 'log' : 'logs'} in the tower${height}`);
-    setText(this.speed, phase === Phase.Collapsed ? '' : `Speed bonus ×${game.speed_bonus().toFixed(1)}`);
+    setText(this.speed, isWaiting || phase === Phase.Collapsed ? '' : `Speed bonus ×${game.speed_bonus().toFixed(1)}`);
     this.grace.style.scale = `${game.grace_left()} 1`;
     this.root.classList.toggle('active', active);
     const isOver = phase === Phase.Collapsed;
@@ -41,10 +44,22 @@ export class Hud {
     this.over.hidden = !isOver;
     this.root.classList.toggle('over', isOver);
     // The big one says it all.
-    setText(this.message, isOver ? '' : active ? (nearby ?? (other ? watching(phase, other) : this.prompt(phase))) : '');
+    const what = isWaiting ? this.waiting(standing, other) : other ? watching(phase, other) : this.prompt(phase);
+    const isSitting = game.spot() !== undefined;
+    const mustGetUp = isSitting && !other && !isWaiting && isShared;
+    const sentence = nearby ?? (mustGetUp ? 'It’s your turn! E to get up.' : isSitting ? `${what} · E to get up` : what);
+    setText(this.message, isOver || !active ? '' : sentence);
+    this.message.classList.toggle('urgent', active && (mustGetUp || game.has_to_sit(game.my_seat())));
   }
 
-  /** Big letters in the middle for a moment. */
+  private waiting(standing: string[], other?: string) {
+    if (this.game.has_to_sit(this.game.my_seat())) return 'Sit down! Everybody is waiting for you. Find a bench and press E.';
+    if (standing.length === 0) return 'Here we go…';
+    const line = `Waiting for ${listNames(standing)} to sit down.`;
+    return other ? `${line} Then it’s ${other}’s turn.` : `${line} Then it’s your turn.`;
+  }
+
+  /** Big letters in the middle for a moment, unless there's more recent news. */
   announce(title: string, line: string) {
     const pop = document.createElement('div');
     pop.className = 'pop level-up';
@@ -54,6 +69,8 @@ export class Hud {
     ]) {
       pop.append(Object.assign(document.createElement('p'), { className, textContent: text }));
     }
+    this.latest?.remove();
+    this.latest = pop;
     this.root.append(pop);
     setTimeout(() => pop.remove(), ANNOUNCEMENT_MS);
   }
@@ -86,5 +103,7 @@ export class Hud {
 function watching(phase: number, name: string) {
   return phase === Phase.Grace ? `${name} is choosing a log. Have a beer.` : `${name} is building. Say something distracting.`;
 }
+
+export const listNames = (names: string[]) => new Intl.ListFormat('en').format(names);
 
 const formatHeight = (metres: number) => `${Math.round(metres * 100)} cm`;

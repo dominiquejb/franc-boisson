@@ -1,11 +1,11 @@
-# What the game shouts when a log scores, or when the tower falls.
+# What the game shouts when a log scores, when the tower falls, or when someone's late.
 #
 # One shout per line. Add as many as you like, save, and the game picks one at
 # random from the section that matches the points scored.
 #
 # [250] means "250 points or more", up to the next section. You can change the
-# numbers or add sections. [fail] is for when the tower falls. Lines starting with #
-# are ignored.
+# numbers or add sections. [fail] is for when the tower falls, and [late] for whoever
+# keeps everybody waiting. Lines starting with # are ignored.
 
 [0]
 Pas pire!
@@ -90,3 +90,13 @@ Ma grand-mère est déçue!
 C'est d'valeur, hein?
 On t'avait dit d'faire attention!
 Rends ta tuque!
+
+[late]
+Envoye, grouille!
+Déguédine!
+On va-tu coucher icitte?
+Réveille, mononcle!
+Branche-toi, ciboire!
+Ma grand-mère est plus vite!
+Y'a pas l'feu... ah ben oui!
+T'attends-tu l'autobus?

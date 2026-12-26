@@ -160,8 +160,8 @@ const CAMP_RADIUS: f32 = 7.0;
 const YARD_OBSTACLES: [([f32; 2], f32, [f32; 2]); 4] = [
     ([0.0, 0.0], 0.0, [2.7, 2.0]),
     ([4.7, 0.3], 0.1, [0.97, 2.34]),
-    ([7.35, 0.0], -0.05, [0.86, 2.0]),
-    ([10.0, -0.4], 0.07, [0.98, 2.7]),
+    ([7.35, 0.0], -0.05, [0.86, 2.04]),
+    ([10.0, -0.4], 0.07, [0.9, 2.59]),
 ];
 
 /// Something in the yard that logs bounce off: a side view of [forward, up] points, which
@@ -173,10 +173,10 @@ struct Solid {
     outline: &'static [[f32; 2]],
 }
 
-/// The cabin's walls and roof, then each car's body and windows. Matches
-/// src/scene/surroundings.ts, src/scene/cars.ts and src/scene/bmw-440i.ts. They all reach the
+/// The cabin's walls and roof, then each car's body and windows, and the Civic's wing. Matches
+/// src/scene/surroundings.ts and each car's own file in src/scene. They all reach the
 /// ground, so that nothing rolls under a car for good.
-const SOLIDS: [Solid; 8] = [
+const SOLIDS: [Solid; 9] = [
     Solid {
         at: 0,
         half_width: 2.65,
@@ -208,35 +208,53 @@ const SOLIDS: [Solid; 8] = [
         at: 2,
         half_width: 0.85,
         outline: &[
-            [-1.95, 0.0],
-            [1.95, 0.0],
-            [2.0, 0.6],
-            [1.85, 0.75],
-            [0.95, 0.9],
-            [-1.95, 0.92],
+            [-2.0, 0.0],
+            [2.0, 0.0],
+            [2.03, 0.52],
+            [1.93, 0.66],
+            [0.85, 0.9],
+            [-1.9, 0.9],
+            [-2.03, 0.55],
         ],
     },
     Solid {
         at: 2,
-        half_width: 0.75,
-        outline: &[[-1.9, 0.9], [1.0, 0.88], [0.3, 1.43], [-1.7, 1.44]],
+        half_width: 0.68,
+        outline: &[
+            [-1.9, 0.88],
+            [0.8, 0.88],
+            [0.05, 1.28],
+            [-0.5, 1.34],
+            [-1.47, 1.27],
+        ],
     },
     Solid {
-        at: 3,
-        half_width: 0.98,
-        outline: &[
-            [-2.7, 0.0],
-            [2.6, 0.0],
-            [2.65, 0.95],
-            [2.5, 1.12],
-            [1.35, 1.18],
-            [-2.7, 1.18],
-        ],
+        at: 2,
+        half_width: 0.62,
+        outline: &[[-1.4, 1.25], [-1.4, 1.43], [-1.69, 1.48], [-1.69, 1.1]],
     },
     Solid {
         at: 3,
         half_width: 0.87,
-        outline: &[[-0.5, 1.16], [1.4, 1.16], [0.85, 1.83], [-0.4, 1.83]],
+        outline: &[
+            [-2.55, 0.0],
+            [2.55, 0.0],
+            [2.58, 0.75],
+            [2.42, 1.03],
+            [1.2, 1.21],
+            [-2.46, 1.22],
+        ],
+    },
+    Solid {
+        at: 3,
+        half_width: 0.7,
+        outline: &[
+            [-0.59, 1.2],
+            [1.1, 1.2],
+            [0.5, 1.65],
+            [0.03, 1.72],
+            [-0.43, 1.69],
+        ],
     },
 ];
 

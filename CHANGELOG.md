@@ -7,6 +7,14 @@ When something changes for players, add a section here and set the same number i
 `package.json`: the middle number goes up for new things to do, the last one for
 fixes and touch-ups.
 
+## 0.13.0 (2026-12-26)
+
+- The red hatchback is now a Honda Civic, with a wing worth at least 30 horsepower and genuine
+  Québec rust.
+- The silver pickup is now a Toyota Tacoma. The bed is covered, so your logs stay dry.
+- The 440i got wheel spacers: its wheels now poke out of the arches, as the law of the Québec
+  parking lot requires.
+
 ## 0.12.0 (2026-12-26)
 
 - You can hear your friends now, from wherever they are: their steps, their jumps, their cans, their

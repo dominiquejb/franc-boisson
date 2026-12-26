@@ -8,9 +8,14 @@ import { LowPoly, type Point } from './low-poly';
  * from the real shape, and each face follows one of its creases.
  */
 
-const WHEEL_X = 0.785;
-const REAR_AXLE = -1.29;
-const FRONT_AXLE = 1.525;
+/**
+ * Each axle, and how far out its wheels sit. It's a tuned car, so they poke about 1.5 cm out
+ * of the arches, which are wider at the back.
+ */
+const AXLES = [
+  { z: -1.29, wheelX: 0.845 },
+  { z: 1.525, wheelX: 0.822 },
+];
 /** The points below come from a lowered car. This puts it back at its usual height. */
 const RIDE_HEIGHT = 0.065;
 
@@ -139,15 +144,14 @@ export function createBmw440i(): THREE.Group {
   shell.position.y = RIDE_HEIGHT;
   const car = new THREE.Group().add(shell);
   const wheel = createArc8();
-  const brakes = createBrakes();
-  for (const z of [REAR_AXLE, FRONT_AXLE]) {
+  for (const { z, wheelX } of AXLES) {
     for (const side of [-1, 1]) {
       const corner = wheel.clone();
-      corner.position.set(side * WHEEL_X, ARC8_RADIUS, z);
+      corner.position.set(side * wheelX, ARC8_RADIUS, z);
       corner.rotation.y = side < 0 ? Math.PI : 0;
       car.add(corner);
     }
-    const pair = brakes.clone();
+    const pair = createBrakes(wheelX);
     pair.position.set(0, ARC8_RADIUS, z);
     car.add(pair);
   }
@@ -419,13 +423,13 @@ function addUnderside(body: Body) {
 }
 
 /** The discs and calipers of one axle, seen through the wheels. */
-function createBrakes() {
+function createBrakes(wheelX: number) {
   const brakes = new LowPoly({});
   const disc = new THREE.CylinderGeometry(0.18, 0.18, 0.02, 16).rotateZ(Math.PI / 2);
-  brakes.pair(steel, disc.translate(WHEEL_X + 0.015, 0, 0));
+  brakes.pair(steel, disc.translate(wheelX + 0.015, 0, 0));
   const hat = new THREE.CylinderGeometry(0.1, 0.1, 0.03, 12).rotateZ(Math.PI / 2);
-  brakes.pair(darkAlloy, hat.translate(WHEEL_X + 0.02, 0, 0));
-  const block = new THREE.BoxGeometry(0.05, 0.15, 0.065).translate(WHEEL_X + 0.03, 0.03, -0.165);
+  brakes.pair(darkAlloy, hat.translate(wheelX + 0.02, 0, 0));
+  const block = new THREE.BoxGeometry(0.05, 0.15, 0.065).translate(wheelX + 0.03, 0.03, -0.165);
   brakes.pair(caliper, block);
   return brakes.build();
 }

@@ -68,11 +68,14 @@ fn knock_over(game: &mut Game) {
         Vector::new(1.1, 0.0, 0.0),
         Rotation::from_rotation_y(std::f32::consts::FRAC_PI_2),
     );
-    for (x, y) in [(1.1, 0.3), (-1.5, 0.3), (1.1, 0.4), (-1.5, 0.4)] {
-        game.move_held(Vector::new(x, y, 0.0), Rotation::IDENTITY);
-        run(game, 1.5);
-        if game.phase() == Phase::Collapsed {
-            return;
+    // Back and forth, lower each time, as a log that only slides over hasn't fallen.
+    for y in [0.3, 0.25, 0.2, 0.15] {
+        for x in [1.1, -1.5] {
+            game.move_held(Vector::new(x, y, 0.0), Rotation::IDENTITY);
+            run(game, 1.5);
+            if game.phase() == Phase::Collapsed {
+                return;
+            }
         }
     }
     panic!("it still stands");

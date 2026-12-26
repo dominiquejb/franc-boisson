@@ -486,13 +486,14 @@ simpler than a realistic model.
   by user `890244234`; none of its mesh is in the repo.
 - **Wheels**: a separate model in `src/scene/arc8.ts`, styled after the Apex ARC-8, so
   other cars can use it too.
-- **Stance (to do)**: push the 440i's wheels further out, for a more aggressive offset
-  than stock. At least flush with the arches, or poking out slightly, but nothing
-  crazy. It's a tuned sports car, after all.
+- **Stance**: the 440i's wheels poke out of the arches by about 1.5 cm. It's a tuned sports
+  car, after all.
 - **Why not reuse its mesh**: it's listed as CC BY 4.0, but its internal part names
   (such as `Meshesf82chassis…`) suggest that it was taken from a game or a mod. If
   so, that licence isn't valid.
-- **Next**: the hatchback and the pickup. Decide which real cars they should be.
+- **The other two**, chosen by Dominique: a 1992–95 Honda Civic hatch (`src/scene/civic.ts`) and
+  a Toyota Tacoma Xtracab from around 1998 (`src/scene/tacoma.ts`). They share the parts in
+  `src/scene/car-parts.ts`. The Tacoma's bed has a cover, as logs would float in an open one.
 - **Method**: measure a reference, then place named points along the car's real
   creases and list the faces between them, with `src/scene/low-poly.ts`. Sink
   windows, lights and grilles into the body. Aim for 2,000 to 5,000 triangles,
@@ -624,8 +625,8 @@ Left, if that isn't enough:
 - [ ] Québec tree species, and the "Beau bouleau" birch with the Opinel.
 - [x] Québec flag, on an angled pole on the dark side of the cabin.
 - [x] Detailed BMW 440i in the driveway.
-- [ ] BMW 440i: more aggressive wheel offset, flush with the arches or slightly out.
-- [ ] Detailed models for the hatchback and the pickup.
+- [x] BMW 440i: more aggressive wheel offset, slightly out of the arches.
+- [x] Detailed models for the hatchback (Honda Civic) and the pickup (Toyota Tacoma).
 - [ ] Road and Saint-Franc-de-Boisson sign. The driveway already leads off into
       the woods behind the cabin, so the road could meet it there.
 - [x] Player characters: goofy looks, drunk faces, walking and carrying.

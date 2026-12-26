@@ -17,6 +17,8 @@ export interface Pose {
   cans: number;
   /** The kind of beer in their hand, or -1. */
   beer: number;
+  /** That beer. */
+  isOpen: boolean;
   isDrinking: boolean;
   /** Whether they keep the cooler open. */
   hasCoolerOpen: boolean;
@@ -24,22 +26,29 @@ export interface Pose {
   isSitting: boolean;
   /** Every can they know is gone from it, as in `Cooler.gone`. */
   gone: number[];
+  /** What logs just hit, on their turn. From `FriendSounds.takeHits`, usually empty. */
+  hits: number[];
 }
 
-const LENGTH = 11 + GONE_LENGTH;
+const LENGTH = 12 + GONE_LENGTH;
 
 export const packPose = (pose: Pose) =>
   new Float32Array([
     pose.x, pose.y, pose.z, pose.yaw, pose.pitch, pose.drunkenness, pose.cans, pose.beer,
-    Number(pose.isDrinking), Number(pose.hasCoolerOpen), Number(pose.isSitting), ...pose.gone,
+    Number(pose.isOpen), Number(pose.isDrinking), Number(pose.hasCoolerOpen), Number(pose.isSitting), ...pose.gone,
+    // Last, as there can be any number of them.
+    ...pose.hits,
   ]);
 
 export function unpackPose(values: Float32Array): Pose | undefined {
   if (values.length < LENGTH || !values.every(Number.isFinite)) return;
-  const [x, y, z, yaw, pitch, drunkenness, cans, beer, isDrinking, hasCoolerOpen, isSitting, ...gone] = values;
+  const [x, y, z, yaw, pitch, drunkenness, cans, beer, isOpen, isDrinking, hasCoolerOpen, isSitting, ...rest] = values;
   return {
-    x, y, z, yaw, pitch, drunkenness, beer, gone,
+    x, y, z, yaw, pitch, drunkenness, beer,
+    gone: rest.slice(0, GONE_LENGTH),
+    hits: rest.slice(GONE_LENGTH),
     cans: THREE.MathUtils.clamp(Math.floor(cans), 0, 70),
+    isOpen: isOpen > 0,
     isDrinking: isDrinking > 0,
     hasCoolerOpen: hasCoolerOpen > 0,
     isSitting: isSitting > 0,
@@ -60,6 +69,11 @@ export class Friend extends THREE.Group {
   private readonly body: Character;
   private readonly tag: THREE.Sprite;
   private pose?: Pose;
+  /**
+   * Metres they moved from one message to the next, and the time before. Those are sent evenly,
+   * even if they don't arrive that way.
+   */
+  readonly moved = { last: 0, before: 0 };
   private yaw = 0;
   private readonly before = new THREE.Vector3();
   private readonly at = new THREE.Vector3();
@@ -74,6 +88,11 @@ export class Friend extends THREE.Group {
     this.visible = false;
   }
 
+  /** The latest they said about themselves. */
+  get news(): Readonly<Pose> | undefined {
+    return this.pose;
+  }
+
   get hasCoolerOpen() {
     return this.pose?.hasCoolerOpen ?? false;
   }
@@ -84,6 +103,8 @@ export class Friend extends THREE.Group {
   }
 
   hear(pose: Pose) {
+    this.moved.before = this.moved.last;
+    this.moved.last = this.pose ? Math.hypot(pose.x - this.pose.x, pose.z - this.pose.z) : 0;
     this.pose = pose;
     this.at.set(pose.x, pose.y, pose.z);
     if (this.visible && this.position.distanceTo(this.at) < TELEPORT) return;

@@ -634,7 +634,7 @@ Left, if that isn't enough:
 - [x] Every name its own look, and a character builder for players.
 - [x] Text chat, as minimal as possible.
 - [ ] Proximity voice chat, with mouths that move.
-- [ ] Friends' sounds: footsteps, beers and logs, heard from where they are.
+- [x] Friends' sounds: footsteps, beers and logs, heard from where they are.
 - [ ] Easter eggs: a random event system, then the ones listed above.
 - [ ] Beer list: powers, alcohol content and rarity for each.
 - [x] Wizard staff.

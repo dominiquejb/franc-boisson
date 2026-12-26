@@ -7,6 +7,12 @@ When something changes for players, add a section here and set the same number i
 `package.json`: the middle number goes up for new things to do, the last one for
 fixes and touch-ups.
 
+## 0.12.0 (2026-12-26)
+
+- You can hear your friends now, from wherever they are: their steps, their jumps, their cans, their
+  gulps and, from 30 metres away, their burps. Headphones recommended. Dignity optional.
+- Their logs make noise too, so you'll hear that bad idea land before you see it.
+
 ## 0.11.0 (2026-12-26)
 
 - Drop the tower with friends around and it costs you 1,000 points, or everything you have. Whoever

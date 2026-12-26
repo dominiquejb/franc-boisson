@@ -21,7 +21,7 @@ Whatever you decide below, these have to exist.
 | **Characters** | A body others can see: walking, running, jumping, looking around, carrying a log, drinking, holding the staff, staggering, being thrown by an explosion later | L |
 | **Name tags and turn signs** | Who is who, and a very obvious "IT'S YOUR TURN" | S |
 | **Smooth movement** | Others' positions arrive some 10 times a second and are blended in between | S |
-| **Sounds from others** | Footsteps, burps and logs from where they stand. Our 3D sound already does the hard part | S |
+| **Sounds from others** | Built: footsteps, beers, burps and logs from where they are, see SOUNDS.md | S |
 | **Points for a collapse** | Built, see PLAN.md | S |
 | **When things go wrong** | Someone leaves, loses the connection, falls asleep, or hides the tab during their turn | M |
 | **Same version for everyone** | Someone with yesterday's version still open gets asked to reload | S |
@@ -172,8 +172,8 @@ Each step can be tried on its own, and playing alone keeps working all along.
      copy your seat. Esc frees the mouse to switch windows.
 3. **Taking turns** (done with step 2): one shared tower, passed on each turn. *From here on it's
    a game.*
-4. **A whole game**: timers and sitting down between turns (both done), points for a collapse and
-   an ending (both done), and friends' sounds.
+4. **A whole game**: timers and sitting down between turns (both done), points for a collapse, an
+   ending, and friends' sounds (all done).
 5. **Real characters** (first version done), designed on their own test page.
 6. **Proximity voice chat**, with moving mouths.
 7. **Mayhem**: powers against others, the firewood run, health, falling over.

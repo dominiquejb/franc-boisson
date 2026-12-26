@@ -146,6 +146,7 @@ async function start() {
     updates.check();
   };
   const multiplayer = new Multiplayer(game, logs, cooler, benches, scene, showNewFire, () => hud.announce('À ton tour!', game.phase() === Phase.Waiting ? 'As soon as everybody sits down.' : 'Everybody is watching.'), () => updates.check(), () => controls.active);
+  multiplayer.sounds = sounds.friends;
   const controls = new Controls(canvas, camera, game, logs, cooler, benches, () => {
     // With friends, everyone has to start over together.
     if (multiplayer.restart()) return;

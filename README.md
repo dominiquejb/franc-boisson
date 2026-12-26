@@ -114,7 +114,7 @@ trees, a birch with "Beau bouleau" carved into it.
 
 ## Status
 
-**Pre-alpha prototype, version 0.11.0.** You can stack logs, drink and chase your best
+**Pre-alpha prototype, version 0.12.0.** You can stack logs, drink and chase your best
 score with up to five friends. Or alone, which is less sad than it sounds. It also has a start menu.
 
 ![The start menu: a glowing "Franc-Boisson" title over the campsite at night, a box for
@@ -134,7 +134,7 @@ and his tuque over one eye. His staff of taped beer cans grows each time.](docs/
 | Playable now | Planned |
 | --- | --- |
 | Online multiplayer for up to six, joined by link | Voice chat by the fire |
-| Walking, running and jumping around the camp | Friends' footsteps and other noises |
+| Walking, running and jumping around the camp, and hearing friends do it too | Easter eggs hidden around the camp |
 | Turns, grace period, time limits and collapse | A slow-motion replay of the collapse |
 | Points for height, speed and drunkenness, and a bill for whoever drops the tower | A health bar, and burns from the fire |
 | 36 uniquely shaped logs per pile | Powers for every beer |

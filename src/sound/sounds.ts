@@ -5,6 +5,8 @@ import type { Cooler } from '../scene/cooler';
 import { find, isTyping, setText } from '../dom';
 import { Phase } from '../hud';
 import { settings, type SoundGroup } from '../settings';
+import { FriendSounds } from './friends';
+import { HIT_SIZE, soundOf } from './hits';
 import { ANIMALS, type Animal } from './nature';
 import { makeSound, SOUND_NAMES } from './recipes';
 import { loadRecordings, loopOf, type RecordedName, type Takes } from './recordings';
@@ -16,7 +18,7 @@ const NOTICE_SECONDS = 1.5;
 const PREVIEW_MS = 4000;
 
 /** The other two are only echoes. */
-type PlayedName = Exclude<RecordedName, 'clearing' | 'valley'>;
+export type PlayedName = Exclude<RecordedName, 'clearing' | 'valley'>;
 
 const GROUPS: Record<PlayedName, SoundGroup> = {
   fire: 'fire',
@@ -49,10 +51,6 @@ const loudness = (level: number) => level ** 2;
 /** Metres between footsteps. */
 const STRIDE = { walk: 0.72, run: 1.15 };
 const WALKING_SPEED = 3.2;
-/** A log hitting at this speed is as loud as it gets. */
-const HARD_HIT = 4;
-/** Floats per hit from `take_hits`. */
-const HIT_SIZE = 6;
 const NIGHT_VOLUME = 0.3;
 const FIRE_AT = new THREE.Vector3(0, 0.35, 0);
 /** Sudden jumps in the fire's flare that throw sparks. */
@@ -71,6 +69,11 @@ function pickAnimal() {
   return ANIMALS.find(({ share }) => (left -= share) < 0) ?? ANIMALS[0];
 }
 
+/** What played lately, for checking on the dev server without ears. */
+const HEARD: object[] = [];
+const MAX_HEARD = 2000;
+if (import.meta.env.DEV) Object.assign(window, { heard: HEARD });
+
 /** Decides what is heard, and when. Silent until `start`. */
 export class Sounds {
   private recorded: Takes = {};
@@ -79,6 +82,8 @@ export class Sounds {
     void this.prepare();
   });
   private readonly notice = find('#volume');
+  /** The others around the fire. */
+  readonly friends = new FriendSounds((name, options) => this.play(name, options, true));
   private readonly at = new THREE.Vector3();
   private readonly lastPlace = new THREE.Vector3();
   private speaker?: Speaker;
@@ -197,17 +202,23 @@ export class Sounds {
   update(delta: number, camera: THREE.Camera, controls: Controls, cooler: Cooler, fireSpeed: number) {
     this.noticeLeft -= delta;
     this.notice.classList.toggle('shown', this.noticeLeft > 0);
+    // Even when it's silent here, the others want to hear them. And they shouldn't pile up in a menu.
+    const hits = this.game.take_hits();
+    this.friends.keep(hits);
     if (!this.speaker) return;
     if (controls.active !== this.isActive) {
       this.isActive = controls.active;
       this.endPreview();
       this.speaker.setPaused(!controls.active);
     }
-    if (!controls.active) return;
+    if (!controls.active) {
+      this.wasOpen = cooler.isOpen;
+      return;
+    }
 
     this.speaker.listenFrom(camera);
     this.hearFire(fireSpeed, delta);
-    this.hearHits();
+    this.hearHits(hits);
     this.hearPlayer(delta, controls);
     this.hearCooler(cooler);
     this.hearAnimals(delta);
@@ -343,10 +354,19 @@ export class Sounds {
     this.quietLeft = call.duration + between(...QUIET.answer);
   }
 
-  private play(name: PlayedName, options: PlayOptions = {}) {
+  /** Returns how many seconds it takes, or 0 if it doesn't play. */
+  private play(name: PlayedName, options: PlayOptions = {}, isFriend = false) {
     const volume = (options.volume ?? 1) * this.level(GROUPS[name]);
     const takes = this.takesOf(name);
-    if (volume > 0 && takes.length) this.speaker?.play(pick(takes), { ...options, volume });
+    if (volume <= 0 || !takes.length) return 0;
+    const sound = pick(takes);
+    if (!this.speaker?.play(sound, { ...options, volume })) return 0;
+    if (import.meta.env.DEV) {
+      const { at, delay = 0 } = options;
+      HEARD.push({ name, isFriend, volume, delay, time: performance.now(), at: at?.toArray() });
+      if (HEARD.length > MAX_HEARD) HEARD.shift();
+    }
+    return (options.delay ?? 0) + sound.duration / (options.rate ?? 1);
   }
 
   private hearFire(speed: number, delta: number) {
@@ -367,19 +387,12 @@ export class Sounds {
     this.play('firePop', { at: this.at, volume, rate: between(0.7, 1.4), delay });
   }
 
-  private hearHits() {
-    const hits = this.game.take_hits();
+  private hearHits(hits: Float32Array) {
     for (let i = 0; i < hits.length; i += HIT_SIZE) {
       const [log, x, y, z, speed, onWood] = hits.subarray(i, i + HIT_SIZE);
-      const force = Math.min(1, speed / HARD_HIT);
-      // Each log has its own pitch, so choosing one by ear is possible. In theory.
-      const pitch = 0.85 + 0.35 * ((log * 0.618) % 1);
+      const { name, volume, rate } = soundOf(log, speed, onWood > 0);
       this.at.set(x, y, z);
-      this.play(onWood ? 'knock' : 'thud', {
-        at: this.at,
-        volume: 0.12 + 1.1 * force,
-        rate: (onWood ? pitch : 0.7 + 0.3 * pitch) * between(0.97, 1.03),
-      });
+      this.play(name, { at: this.at, volume, rate });
     }
   }
 
@@ -420,6 +433,7 @@ export class Sounds {
     const { isOpen } = cooler;
     if (isOpen === this.wasOpen) return;
     this.wasOpen = isOpen;
+    if (this.friends.isLidQuiet) return;
     this.at.setFromMatrixPosition(cooler.matrixWorld).y += 0.6;
     if (isOpen) this.play('coolerOpening', { at: this.at, volume: 0.8 });
     // The lid takes a moment to come down.

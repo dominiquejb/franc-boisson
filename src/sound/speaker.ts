@@ -111,8 +111,9 @@ export class Speaker {
     listener.upZ.value = u.z;
   }
 
+  /** Returns whether it's going to be heard. */
   play(sound: AudioBuffer, { at, volume = 1, rate = 1, delay = 0, pan = 0 }: PlayOptions = {}) {
-    if (this.voices >= MAX_VOICES || this.paused) return;
+    if (this.voices >= MAX_VOICES || this.paused) return false;
     this.voices++;
     const source = new AudioBufferSourceNode(this.context, { buffer: sound, playbackRate: rate });
     const gain = new GainNode(this.context, { gain: volume });
@@ -124,6 +125,7 @@ export class Speaker {
       place.disconnect();
     };
     source.start(this.context.currentTime + delay);
+    return true;
   }
 
   /**

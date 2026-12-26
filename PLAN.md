@@ -462,16 +462,18 @@ Options, to be decided:
 
 ### Forest
 
-- Trees should be species indigenous to Québec.
+- Trees are species native to Québec, in early autumn: balsam fir, black spruce, paper birch,
+  sugar maple, white pine and tamarack (done, `src/scene/trees.ts`).
 - One unique birch has "Beau bouleau" carved into it with a knife. The Opinel
-  penknife is still stuck in the trunk beside the writing.
+  penknife is still stuck in the trunk beside the writing (done). Logs pass through it, as
+  one more solid there changes how every pile settles.
 
 ### Québec references
 
 - A Québec flag flies on an angled pole on the dark side of the cabin (done).
 - There is a road nearby, with a somewhat visible road sign bearing a classic,
   punny village name in the style of "Saint-Something-de-Something". Starting
-  with **Saint-Franc-de-Boisson**.
+  with **Saint-Franc-de-Boisson** (done, in `src/scene/road-sign.ts`).
 
 ### Car models
 
@@ -622,13 +624,12 @@ Left, if that isn't enough:
         (waiting on files from Dominique).
   - [x] Opening a beer can.
 - [ ] Radio near the benches: pick a music source (options above), then model it.
-- [ ] Québec tree species, and the "Beau bouleau" birch with the Opinel.
+- [x] Québec tree species, and the "Beau bouleau" birch with the Opinel.
 - [x] Québec flag, on an angled pole on the dark side of the cabin.
 - [x] Detailed BMW 440i in the driveway.
 - [x] BMW 440i: more aggressive wheel offset, slightly out of the arches.
 - [x] Detailed models for the hatchback (Honda Civic) and the pickup (Toyota Tacoma).
-- [ ] Road and Saint-Franc-de-Boisson sign. The driveway already leads off into
-      the woods behind the cabin, so the road could meet it there.
+- [x] Road and Saint-Franc-de-Boisson sign, where the driveway ends.
 - [x] Player characters: goofy looks, drunk faces, walking and carrying.
 - [ ] Named characters: replace the placeholder with real ones, over time.
 - [x] Character builder prototype, for ourselves.

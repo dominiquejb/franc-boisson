@@ -105,7 +105,7 @@ file, add a line, save.
 
 ## The setting
 
-*Part vision: the birch, the road and the distant cars aren't in yet.*
+*Part vision: the distant cars aren't in yet.*
 
 A clear night at a cabin in the woods, near the village of
 Saint-Franc-de-Boisson. Owls, coyotes and crickets, the odd tuned car pulling
@@ -114,7 +114,7 @@ trees, a birch with "Beau bouleau" carved into it.
 
 ## Status
 
-**Pre-alpha prototype, version 0.13.0.** You can stack logs, drink and chase your best
+**Pre-alpha prototype, version 0.14.0.** You can stack logs, drink and chase your best
 score with up to five friends. Or alone, which is less sad than it sounds. It also has a start menu.
 
 ![The start menu: a glowing "Franc-Boisson" title over the campsite at night, a box for
@@ -139,7 +139,8 @@ and his tuque over one eye. His staff of taped beer cans grows each time.](docs/
 | Points for height, speed and drunkenness, and a bill for whoever drops the tower | A health bar, and burns from the fire |
 | 36 uniquely shaped logs per pile | Powers for every beer |
 | Logs that catch fire, shrink and turn to ash | Distant car pulls and a campfire radio |
-| A fire that grows and fades with its fuel | Québec trees, road sign and the birch |
+| A fire that grows and fades with its fuel | |
+| Québec trees, a village sign, and one very beautiful birch | |
 | Sound from all around, with a volume for each kind | Phones and tablets |
 | Ten beers to drink, a drunkenness meter, and blurry, wobbly consequences | |
 | A wizard staff made of your empties | Northern lights by themselves, when things get weird |

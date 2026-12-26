@@ -258,6 +258,12 @@ const SOLIDS: [Solid; 9] = [
     },
 ];
 
+/// The Beau bouleau, at the edge of the camp. Matches `BIRCH` in src/scene/birch.ts. Only
+/// players bump into it: one more solid for logs changes how every pile settles.
+const BIRCH: Vector = Vector::new(-5.6, 0.0, -3.0);
+/// A little less than the foot of its trunk, as it's square to the player.
+const BIRCH_HALF: Vector = Vector::new(0.18, 0.0, 0.18);
+
 /// What logs collide with in the yard, and whether it's made of wood.
 pub fn yard_colliders() -> impl Iterator<Item = (ColliderBuilder, bool)> {
     SOLIDS.iter().map(|solid| {
@@ -341,6 +347,11 @@ pub fn obstacles() -> Vec<Obstacle> {
             half: Vector::new(half_x, 0.0, half_z),
         }),
     );
+    obstacles.push(Obstacle {
+        center: BIRCH,
+        turn: Rotation::from_rotation_y(BIRCH.x.atan2(BIRCH.z)),
+        half: BIRCH_HALF,
+    });
     obstacles
 }
 

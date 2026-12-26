@@ -7,6 +7,14 @@ When something changes for players, add a section here and set the same number i
 `package.json`: the middle number goes up for new things to do, the last one for
 fixes and touch-ups.
 
+## 0.14.0 (2026-12-26)
+
+- The forest is now made of real Québec trees: fir, spruce, birch, maple, pine and tamarack. The
+  black spruces look like used toilet brushes, as in nature.
+- Somebody carved "Beau bouleau" into a birch at the edge of the camp, and forgot their knife in it.
+- Welcome to Saint-Franc-de-Boisson. The driveway now leads to a road with a village sign, which was
+  already crooked when we got here.
+
 ## 0.13.0 (2026-12-26)
 
 - The red hatchback is now a Honda Civic, with a wing worth at least 30 horsepower and genuine

@@ -18,6 +18,10 @@ const KEY = 'settings';
 /** These were saved on their own before there was a settings page. */
 const OLD_VOLUME_KEY = 'volume';
 const OLD_MUTED_KEY = 'muted';
+/** Goes up when a default changes, as all settings are saved together, touched or not. */
+const REVISION = 2;
+/** It was much too loud, so whoever still has this gets the new one, once. */
+const OLD_DEFAULT_VOLUME = 0.8;
 
 const DEFAULTS = {
   /** 1 is normal. */
@@ -28,7 +32,7 @@ const DEFAULTS = {
   /** Which visual effects are on. */
   effects: Object.fromEntries(GAME_EFFECTS.map((name) => [name, true])) as Record<GameEffect, boolean>,
   /** Everything together, from 0 to 1. */
-  volume: 0.8,
+  volume: 0.3,
   muted: false,
   /** 1 is as loud as it was made, and 2 the most. */
   levels: Object.fromEntries(Object.keys(SOUND_GROUPS).map((group) => [group, 1])) as Record<SoundGroup, number>,
@@ -48,7 +52,7 @@ class Settings {
 
   set(changes: Partial<Values>) {
     Object.assign(this.values, changes);
-    localStorage.setItem(KEY, JSON.stringify(this.values));
+    localStorage.setItem(KEY, JSON.stringify({ ...this.values, revision: REVISION }));
     this.listeners.forEach((listener) => listener());
   }
 
@@ -71,6 +75,7 @@ class Settings {
 
 function load(): Values {
   const saved = read();
+  if ((saved.revision ?? 1) < 2 && saved.volume === OLD_DEFAULT_VOLUME) saved.volume = undefined;
   const number = (value: unknown, fallback: number, min: number, max: number) =>
     typeof value === 'number' && Number.isFinite(value) ? MathUtils.clamp(value, min, max) : fallback;
   const levels = { ...DEFAULTS.levels };
@@ -90,7 +95,7 @@ function load(): Values {
   };
 }
 
-function read(): Partial<Values> {
+function read(): Partial<Values> & { revision?: number } {
   try {
     const saved: unknown = JSON.parse(localStorage.getItem(KEY) ?? 'null');
     if (saved && typeof saved === 'object') return saved;

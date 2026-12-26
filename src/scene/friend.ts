@@ -1,6 +1,8 @@
 import * as THREE from 'three/webgpu';
 import { Character } from '../characters/character';
 import { FIRST_LOOK, lookFrom } from '../characters/looks';
+import { lookNamed } from '../characters/named';
+import { GONE_LENGTH } from './cooler';
 
 /** What the others send about themselves, some ten times a second. */
 export interface Pose {
@@ -16,15 +18,29 @@ export interface Pose {
   /** The kind of beer in their hand, or -1. */
   beer: number;
   isDrinking: boolean;
+  /** Whether they keep the cooler open. */
+  hasCoolerOpen: boolean;
+  /** Every can they know is gone from it, as in `Cooler.gone`. */
+  gone: number[];
 }
 
+const LENGTH = 10 + GONE_LENGTH;
+
 export const packPose = (pose: Pose) =>
-  new Float32Array([pose.x, pose.y, pose.z, pose.yaw, pose.pitch, pose.drunkenness, pose.cans, pose.beer, Number(pose.isDrinking)]);
+  new Float32Array([
+    pose.x, pose.y, pose.z, pose.yaw, pose.pitch, pose.drunkenness, pose.cans, pose.beer,
+    Number(pose.isDrinking), Number(pose.hasCoolerOpen), ...pose.gone,
+  ]);
 
 export function unpackPose(values: Float32Array): Pose | undefined {
-  if (values.length < 9 || !values.every(Number.isFinite)) return;
-  const [x, y, z, yaw, pitch, drunkenness, cans, beer, isDrinking] = values;
-  return { x, y, z, yaw, pitch, drunkenness, cans: THREE.MathUtils.clamp(Math.floor(cans), 0, 70), beer, isDrinking: isDrinking > 0 };
+  if (values.length < LENGTH || !values.every(Number.isFinite)) return;
+  const [x, y, z, yaw, pitch, drunkenness, cans, beer, isDrinking, hasCoolerOpen, ...gone] = values;
+  return {
+    x, y, z, yaw, pitch, drunkenness, beer, gone,
+    cans: THREE.MathUtils.clamp(Math.floor(cans), 0, 70),
+    isDrinking: isDrinking > 0,
+    hasCoolerOpen: hasCoolerOpen > 0,
+  };
 }
 
 /** How quickly they catch up with where they said they are, per second. */
@@ -47,13 +63,17 @@ export class Friend extends THREE.Group {
 
   constructor(seat: number, name: string) {
     super();
-    // Everyone sees the same person in the same seat.
-    this.body = new Character(seat === 0 ? FIRST_LOOK : lookFrom(seat * 3 + 1));
+    // Everyone sees the same person in the same seat, unless their name is a special one.
+    this.body = new Character(lookNamed(name) ?? (seat === 0 ? FIRST_LOOK : lookFrom(seat * 3 + 1)));
     this.tag = createTag(name);
     this.tag.position.y = 2.2;
     this.add(this.body, this.tag);
     // Until we know where they are.
     this.visible = false;
+  }
+
+  get hasCoolerOpen() {
+    return this.pose?.hasCoolerOpen ?? false;
   }
 
   hear(pose: Pose) {

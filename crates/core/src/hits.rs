@@ -76,8 +76,9 @@ impl Game {
                 pair.collider1
             };
             // Only logs have a body. Everything else is fixed in place.
-            let is_wood =
-                self.world.colliders[other].parent().is_some() || self.base.contains(&other);
+            let is_wood = self.world.colliders[other].parent().is_some()
+                || self.base.contains(&other)
+                || self.cabin.contains(&other);
             touching = Some(touching == Some(true) || is_wood);
         }
         touching

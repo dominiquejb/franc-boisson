@@ -3,6 +3,7 @@ import * as THREE from 'three/webgpu';
 import { find, setText } from '../dom';
 import { Character } from './character';
 import { FIRST_LOOK, type Look, lookFrom } from './looks';
+import { lookNamed } from './named';
 import { STAGES, stageAt } from './stages';
 
 /*
@@ -163,11 +164,19 @@ async function start() {
     look = FIRST_LOOK;
     gather();
   });
+  const nameBox = find<HTMLInputElement>('#name');
+  nameBox.addEventListener('input', () => {
+    const named = lookNamed(nameBox.value);
+    nameBox.classList.toggle('found', named !== undefined);
+    if (!named) return;
+    look = named;
+    gather();
+  });
   for (const button of document.querySelectorAll('#stages button')) {
     button.addEventListener('click', () => isLineUp && setLineUp(false), { capture: true });
   }
   window.addEventListener('keydown', ({ key: pressed, metaKey, ctrlKey }) => {
-    if (metaKey || ctrlKey) return;
+    if (metaKey || ctrlKey || document.activeElement === nameBox) return;
     if (pressed in VIEWS && !isLineUp) view(VIEWS[pressed]);
     if (pressed.toLowerCase() === 'h') for (const id of ['#panel', '#help']) find(id).classList.toggle('hidden');
   });

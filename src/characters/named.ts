@@ -1,0 +1,41 @@
+import { type Look, lookFrom } from './looks';
+
+/*
+ * NAMED CHARACTERS. Whoever types one of these names on the start menu is that character.
+ *
+ * To add one, copy a line and change it. Capitals, accents and spaces in the name don't matter,
+ * and it can't be longer than 16 letters. Leave out any trait, and it's made up from the name,
+ * the same every time. Try them at /characters.html on the dev server, by typing the name.
+ *
+ *   skin, hair, iris, shirt, hatColor   colours, such as 0xb3221d
+ *   hat                                 'tuque', 'cap' or 'none'
+ *   hairStyle                           'short', 'mullet' or 'bald'
+ *   facial                              'none', 'moustache' or 'beard'
+ *   width                               of the head: 0.88 thin, 1.12 wide
+ *   jowls                               0.05 light, 0.32 heavy
+ *   lumps                               0.5 smooth, 1.4 potato
+ *   eyes                                size: 0.88 small, 1.15 big
+ *   nose                                size: 0.8 small, 1.35 big
+ *   missingTooth                        0 to 5, or 9 for a full set
+ */
+const NAMED: Record<string, Partial<Omit<Look, 'seed'>>> = {
+  // An example, until there are real ones.
+  Placeholder: {
+    skin: 0xf0c3a0, hair: 0xb5622a, iris: 0x4f8a4a, shirt: 0xe04a8b, hat: 'tuque', hatColor: 0xe04a8b,
+    hairStyle: 'mullet', facial: 'moustache', width: 1.12, jowls: 0.32, eyes: 1.15, nose: 1.35, missingTooth: 2,
+  },
+};
+
+/** `Ti-Guy`, `ti guy` and `TI-GÜY` are all the same person. */
+const simplify = (name: string) => name.normalize('NFD').toLowerCase().replace(/[^\p{L}\p{N}]/gu, '');
+
+const characters = new Map(Object.entries(NAMED).map(([name, traits]) => [simplify(name), traits]));
+
+/** The character with this name, if there is one. Everyone's computer gives the same answer. */
+export function lookNamed(name: string): Look | undefined {
+  const key = simplify(name);
+  const traits = characters.get(key);
+  if (!traits) return;
+  const seed = [...key].reduce((sum, letter) => (sum * 31 + letter.codePointAt(0)!) % 100_003, 7);
+  return { ...lookFrom(seed), ...traits };
+}

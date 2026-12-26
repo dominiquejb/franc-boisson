@@ -23,6 +23,10 @@ const CLOSE_DISTANCE = 2.2;
 /** How far off a can the player may aim, and how far it then comes out of the ice. */
 const AIM = 0.05;
 const LIFT = 0.04;
+/** How many cans fit in one number, which has to survive as a 32-bit float. */
+const BITS = 24;
+/** Numbers it takes for all 70 cans. */
+export const GONE_LENGTH = 3;
 
 const plastic = (hex: number) =>
   new THREE.MeshStandardMaterial({ color: hex, roughness: 0.55, flatShading: true });
@@ -37,7 +41,10 @@ export class Cooler extends THREE.Group {
   private readonly toLocal = new THREE.Matrix4();
   private readonly outside = new THREE.Box3();
   private readonly hit = new THREE.Vector3();
+  /** By the player themself, who keeps it open by standing next to it. */
   private opened = false;
+  /** Set to whether somebody else is keeping it open. */
+  isHeldOpen = false;
   private isInReach = false;
   private readonly taken = new Set<number>();
   /** The can the player looks at, if they can take it. */
@@ -57,13 +64,36 @@ export class Cooler extends THREE.Group {
   }
 
   get isOpen() {
+    return this.opened || this.isHeldOpen;
+  }
+
+  /** Whether this player is keeping it open. */
+  get isOpenedHere() {
     return this.opened;
+  }
+
+  /** Which cans are gone, as bits in a few whole numbers. */
+  get gone() {
+    const bits = Array.from({ length: GONE_LENGTH }, () => 0);
+    for (const can of this.taken) bits[Math.floor(can / BITS)] += 2 ** (can % BITS);
+    return bits;
+  }
+
+  /** Takes out the cans that are gone for somebody else. */
+  share(gone: readonly number[]) {
+    this.stock.places.forEach((_, can) => {
+      const isGone = Math.floor(gone[Math.floor(can / BITS)] / 2 ** (can % BITS)) % 2 === 1;
+      if (!isGone || this.taken.has(can)) return;
+      if (can === this.aimed) this.aimed = undefined;
+      this.taken.add(can);
+      this.place(can);
+    });
   }
 
   /** What the player can do here, if they are looking at it from close by. */
   get prompt() {
     if (!this.isInReach) return undefined;
-    if (!this.opened) return 'Click to open the cooler';
+    if (!this.isOpen) return 'Click to open the cooler';
     if (this.hasBeer) return 'Finish the one you have first, champion';
     if (this.aimed === undefined) return 'Look at a beer to pick it';
     const { name, percent } = BEERS[this.stock.kinds[this.aimed]];
@@ -74,7 +104,7 @@ export class Cooler extends THREE.Group {
   use() {
     if (!this.isInReach) return false;
     const can = this.aimed;
-    if (!this.opened) {
+    if (!this.isOpen) {
       this.opened = true;
     } else if (can !== undefined) {
       this.aim(undefined);
@@ -100,19 +130,21 @@ export class Cooler extends THREE.Group {
     this.ray.applyMatrix4(this.toLocal);
     const { x, z } = this.ray.origin;
     if (Math.hypot(x, z) > CLOSE_DISTANCE) this.opened = false;
+    // Whoever opened it can leave without shutting it on someone else's fingers.
+    else if (this.isHeldOpen) this.opened = true;
 
     // The raised lid counts too.
-    const height = BODY_HEIGHT + (this.opened ? DEPTH : LID_HEIGHT);
+    const height = BODY_HEIGHT + (this.isOpen ? DEPTH : LID_HEIGHT);
     this.outside.min.set(-WIDTH / 2, 0, -DEPTH / 2);
     this.outside.max.set(WIDTH / 2, height, DEPTH / 2);
     const hit = this.ray.intersectBox(this.outside, this.hit);
     this.isInReach = isPlaying && hit !== null && hit.distanceTo(this.ray.origin) < REACH;
 
-    const canTake = this.isInReach && this.opened && !hasBeer;
+    const canTake = this.isInReach && this.isOpen && !hasBeer;
     this.aim(canTake ? this.findCan() : undefined);
 
     const { rotation } = this.lid;
-    rotation.x = THREE.MathUtils.damp(rotation.x, this.opened ? OPEN_ANGLE : 0, 7, delta);
+    rotation.x = THREE.MathUtils.damp(rotation.x, this.isOpen ? OPEN_ANGLE : 0, 7, delta);
     this.lamp.intensity = 0.5 * (rotation.x / OPEN_ANGLE);
     const isShut = Math.abs(rotation.x) < 0.001;
     for (const part of this.contents) part.visible = !isShut;

@@ -114,15 +114,15 @@ look**. What changes along the way:
 |---|---|---|
 | 5 | How does a match end? | **Decided: there are no rounds, just one campfire that everyone takes turns adding logs to.** Still open is who wins. Recommended: the collapse ends the game, as it does alone, and most points wins once the culprit has paid. Anyone can then start a new fire |
 | 6 | What does a collapse cost, and what do the others get? | The culprit loses 1,000. The one before gains 500, then 250, and so on, down to zero for the last |
-| 7 | What if someone takes forever? | After 90 seconds their log is dropped where it is and the turn passes. The fire usually gets there first |
-| 8 | Someone leaves or loses the connection? | Their character falls asleep on a bench and is skipped. They can come back with the same link |
-| 9 | Can people join halfway? | Yes, at the end of the turn order, with zero points |
+| 7 | What if someone takes forever? | **Decided: everything has a timer**, in your face for the last 5 seconds, and being late is punished. See PLAN.md. Still open is how long: 60 seconds for a turn and 15 to sit down are first guesses |
+| 8 | Someone leaves or loses the connection? | **Built**: they're skipped, and get their seat and points back with the same link. Later, their character could fall asleep on a bench instead of vanishing |
+| 9 | Can people join halfway? | **Built**: yes, with zero points |
 
 **Can wait:**
 
 | # | Question | Recommendation |
 |---|---|---|
-| 10 | What do characters look like? | **Decided: our own**, in the spirit of Têtes à claques, as goofy as possible. Simple shapes with a name on them until they're ready |
+| 10 | What do characters look like? | **Decided: our own**, in the spirit of Têtes à claques, as goofy as possible. They're in the game. Some names get a character made by hand, see PLAN.md |
 | 11 | Voice chat from the start? | **Decided: Discord for now**, proximity voice chat in the game eventually |
 | 12 | Do players bump into each other? | Later, and only as a joke or a power |
 | 13 | Is the drunkenness of others visible? | **Decided: yes**, in the face most of all, see Characters. The staff's length tells the rest |
@@ -156,16 +156,24 @@ Each step can be tried on its own, and playing alone keeps working all along.
      seat and points back when it returns. So does a reloaded page.
    - Anyone can start a new fire with R after a collapse, and everybody gets the same one.
    - If the server can't be reached, you play alone.
+   - The cooler is shared too: an open lid, and the beers that are gone.
+   - Everyone needs the same version of the game. After an update, all reload the page.
+   - To try it by yourself, open the invite link in **two windows side by side**. Two tabs won't do,
+     as the hidden one falls asleep. Paste the link rather than duplicating the tab, which would
+     copy your seat. Esc frees the mouse to switch windows.
 3. **Taking turns** (done with step 2): one shared tower, passed on each turn. *From here on it's
    a game.*
-4. **A whole game**: points for a collapse, an ending, a limit for slow turns, and friends' sounds.
+4. **A whole game**: points for a collapse, an ending, timers, sitting down between turns, and
+   friends' sounds.
 5. **Real characters** (first version done), designed on their own test page.
 6. **Proximity voice chat**, with moving mouths.
 7. **Mayhem**: powers against others, the firewood run, health, falling over.
 
 ## Unknown until we try
 
-- How late others see things, for real, between two homes.
+The first real game with a friend was in December 2026, on 0.7.1. Verdict: "works pretty great".
+It brought the shared cooler, logs that bump into the cabin and cars, and a lower volume (0.7.2).
+
 - Whether two or three seconds of settling logs look right to the watchers.
 - How six characters weigh on slow computers, now that the effects do too.
 - Whether losing your turn after 12 seconds in another tab is too harsh.

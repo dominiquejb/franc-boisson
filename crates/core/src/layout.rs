@@ -149,6 +149,104 @@ const YARD_OBSTACLES: [([f32; 2], f32, [f32; 2]); 4] = [
     ([10.0, -0.4], 0.07, [0.98, 2.7]),
 ];
 
+/// Something in the yard that logs bounce off: a side view of [forward, up] points, which
+/// may not have hollows, stretched to both sides.
+struct Solid {
+    /// Which of `YARD_OBSTACLES` it belongs to.
+    at: usize,
+    half_width: f32,
+    outline: &'static [[f32; 2]],
+}
+
+/// The cabin's walls and roof, then each car's body and windows. Matches
+/// src/scene/surroundings.ts, src/scene/cars.ts and src/scene/bmw-440i.ts. They all reach the
+/// ground, so that nothing rolls under a car for good.
+const SOLIDS: [Solid; 8] = [
+    Solid {
+        at: 0,
+        half_width: 2.65,
+        outline: &[[-1.94, 0.0], [1.94, 0.0], [1.94, 2.4], [-1.94, 2.4]],
+    },
+    Solid {
+        at: 0,
+        half_width: 2.9,
+        outline: &[[-2.3, 2.4], [2.3, 2.4], [0.0, 4.1]],
+    },
+    Solid {
+        at: 1,
+        half_width: 0.91,
+        outline: &[
+            [-2.3, 0.0],
+            [2.3, 0.0],
+            [2.32, 0.58],
+            [1.86, 0.77],
+            [1.0, 0.92],
+            [-2.2, 1.04],
+        ],
+    },
+    Solid {
+        at: 1,
+        half_width: 0.7,
+        outline: &[[-1.7, 1.0], [1.0, 0.9], [0.1, 1.36], [-0.7, 1.36]],
+    },
+    Solid {
+        at: 2,
+        half_width: 0.85,
+        outline: &[
+            [-1.95, 0.0],
+            [1.95, 0.0],
+            [2.0, 0.6],
+            [1.85, 0.75],
+            [0.95, 0.9],
+            [-1.95, 0.92],
+        ],
+    },
+    Solid {
+        at: 2,
+        half_width: 0.75,
+        outline: &[[-1.9, 0.9], [1.0, 0.88], [0.3, 1.43], [-1.7, 1.44]],
+    },
+    Solid {
+        at: 3,
+        half_width: 0.98,
+        outline: &[
+            [-2.7, 0.0],
+            [2.6, 0.0],
+            [2.65, 0.95],
+            [2.5, 1.12],
+            [1.35, 1.18],
+            [-2.7, 1.18],
+        ],
+    },
+    Solid {
+        at: 3,
+        half_width: 0.87,
+        outline: &[[-0.5, 1.16], [1.4, 1.16], [0.85, 1.83], [-0.4, 1.83]],
+    },
+];
+
+/// What logs collide with in the yard, and whether it's made of wood.
+pub fn yard_colliders() -> impl Iterator<Item = (ColliderBuilder, bool)> {
+    SOLIDS.iter().map(|solid| {
+        let ([x, z], own_turn, _) = YARD_OBSTACLES[solid.at];
+        let points: Vec<Vector> = solid
+            .outline
+            .iter()
+            .flat_map(|&[z, y]| [-1.0, 1.0].map(|side| Vector::new(side * solid.half_width, y, z)))
+            .collect();
+        let turn = yard_turn();
+        let pose = Pose::from_parts(
+            YARD + turn * Vector::new(x, 0.0, z),
+            turn * Rotation::from_rotation_y(own_turn),
+        );
+        let collider = ColliderBuilder::convex_hull(&points)
+            .expect("outlines always have volume")
+            .position(pose)
+            .friction(0.6);
+        (collider, solid.at == 0)
+    })
+}
+
 fn yard_turn() -> Rotation {
     Rotation::from_rotation_y((-YARD.x).atan2(-YARD.z))
 }

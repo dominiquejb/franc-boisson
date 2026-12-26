@@ -89,7 +89,8 @@ For multiplayer, on top of the scoring above. When a player makes the tower coll
 
 There are no rounds: everyone takes turns on one campfire (decided 25 December 2026).
 
-Open: the actual amounts, and who wins when it collapses.
+Open: the actual amounts, and who wins when it collapses. Suggestions are in questions 5 and 6 of
+[MULTIPLAYER.md](MULTIPLAYER.md).
 
 ### Prototype rules (first guesses, to be tuned)
 
@@ -125,8 +126,8 @@ Design rules:
 - The simulation runs at a fixed 60 Hz. Rendering interpolates between steps.
 - JS reads transforms as a view over wasm memory. The view must be recreated
   if that memory grows.
-- Moving the simulation into a Web Worker is deferred until multiplayer or
-  performance calls for it.
+- Moving the simulation into a Web Worker is deferred until performance
+  calls for it. Multiplayer didn't need it.
 
 ## Multiplayer (first version online)
 
@@ -152,10 +153,11 @@ the order of building.
 1. **Hello world** (done): the campfire scene in the browser, with a pile of
    physics-driven logs that can be picked up and dropped.
 2. **Living fire** (done): logs catch, feed the flames, shrink and turn to ash.
-3. **Tower building** (in progress): first-person movement, turns, grace period
+3. **Tower building** (done): first-person movement, turns, grace period,
    collapse and scoring, played alone.
 4. **Feel**: tuning, log handling, sound.
-5. **Multiplayer**: decide what's open in [MULTIPLAYER.md](MULTIPLAYER.md), then build it step by step.
+5. **Multiplayer** (in progress): taking turns with friends works. What's next is in
+   [MULTIPLAYER.md](MULTIPLAYER.md).
 6. **Drinking**: a first version comes before multiplayer (see Up next). The rest is in the ideas below.
 
 ## Up next (Decided)
@@ -166,7 +168,7 @@ In this order, from the triage of [IDEAS.md](IDEAS.md) on 25 December 2026:
 2. **Landing shadow** (done): a faint outline of where the held log will land.
 3. **Settings page** (done, volumes still to be tuned by ear): mouse speed, and a volume for each kind of sound. Dominique uses the
    volumes to find the right level for everything, those become the new 100%, and the page
-   stays for players.
+   stays for players. The overall volume starts at 30%, as it was too loud (decided 26 December 2026).
 4. **Drinking**, sooner rather than later. Taking, opening and drinking a beer comes first
    (done), then the staff and the first powers. See Drinking below.
 5. **Slow-motion replay of the collapse**, trombone included. Losing the tower should be a
@@ -182,6 +184,56 @@ Not being built yet.
 A good idea to keep, but not now. After GAME OVER, a button copies a link and a boast:
 "1,874 points, 55 cm. Fais mieux, champion." Whoever opens it plays with the same pile and
 sees the score to beat. It's a taste of multiplayer with no server.
+
+### Everybody sits down
+
+- One key sits you on a bench, and gets you up again. While someone builds, everyone else sits.
+- It's never automatic: after your turn, you walk over and sit down yourself.
+- **The next turn only starts once everybody but the next player is sitting**, and the game says
+  so: who has to build, who has to sit, and who everyone is waiting for.
+- There's a time limit (see below), so nobody can hold up the game.
+- Open: whether you can still get a beer during someone's turn, and whether the first turn waits
+  too. Four benches have to seat five, so two on some.
+
+### A timer for everything (Decided, not built)
+
+**Nobody ever waits long for a player.** Whatever the game waits for has a time limit: sitting
+down, choosing and placing a log, and whatever comes later.
+
+- The timer is clearly on the screen from the start, for everybody.
+- **For the last 5 seconds it's IN YOUR FACE**: huge, loud and impossible to miss.
+- Too late means punishment, and the game goes on without you.
+- Open: how long each one is, and what each punishment is. Suggestions, not decided:
+  - Sitting down: 15 seconds. Then the turn starts anyway, and whoever still stands loses points.
+  - Placing a log: 60 seconds. Then the log drops from your hands, you lose points, and the turn
+    passes on.
+  - Losing points is the obvious punishment, but this game can do better: being forced to down a
+    beer, for example.
+
+### The smoke break
+
+An idea from Dominique, for later. Instead of placing a log, light a cigarette or a cigar and
+**skip your turn**.
+
+- You score nothing, but you can't make the tower collapse either.
+- Never two turns in a row.
+- Maybe you only have a few for the whole game. Some beers could give you more, as one of their
+  powers (see Drinking).
+- Open: how many you start with, and whether a cigar does more than a cigarette. Suggestions: two
+  cigarettes per game to start with. The cigar is a rare find, given by a beer, and takes longer to
+  smoke, so the next player inherits a tower that has burned more.
+- Open: whether the fire keeps burning while you smoke. It probably should: the tower is frozen at
+  the start of every turn, so if everybody smoked, nothing would ever happen. Then a tower that
+  falls during your smoke break needs a culprit. Suggestion: the smoker.
+
+### Logs stay around the fire (Left for now)
+
+Meant to keep things simple, by not needing collisions with everything around the camp. The
+cabin and the cars turned out to be easy, so there's no need. If there ever is, it's an invisible
+wall around the fire and the pile for whoever carries a log, with an exception for the firewood run.
+
+If the cabin or a car ever moves or changes size, its outline has to follow: `SOLIDS` in
+`crates/core/src/layout.rs`.
 
 ### The firewood run
 
@@ -446,14 +498,29 @@ simpler than a realistic model.
 ### Characters
 
 Decided on 25 December 2026: our own, in this spirit, and the drunker the player, the drunker
-the face. A first version is on a test page. See Characters in [MULTIPLAYER.md](MULTIPLAYER.md).
+the face. A first version is in the game, and on a test page. See Characters in [MULTIPLAYER.md](MULTIPLAYER.md).
 
 - Players look like characters from **Têtes à claques**, the Québec web series.
 - Their mouths are animated by **proximity voice chat**: you hear the others from
   where they stand, and see their mouths move as they talk.
-- Depends on multiplayer, so keep voice in mind when choosing how players connect.
+- Voice comes later. Until then, friends talk on Discord.
 - As with the beers, borrowing the look is fine for a private game among friends.
   If the game ever goes public, make the style our own.
+
+**Named characters** (the system is built): type a special name, and you are that character, made by
+hand. They're listed in `src/characters/named.ts`, with one placeholder for now. Dominique adds the
+real ones over time.
+
+- Everybody else gets a generated look from their seat number, so the first player in always
+  looks the same. It could come from the name instead, to look the same every time you play.
+- Two friends with the same name are twins.
+- Whoever types "Placeholder" gets the placeholder, until it's replaced.
+- Suggestion, not decided: tell nobody which names exist, so friends find them by accident.
+
+**A character builder**, eventually: choose your own shirt, hat, skin, eyes and so on.
+
+- A look is already only a list of traits (`Look` in `src/characters/looks.ts`), so it needs a page
+  to choose them, a place in the browser to keep them, and the room server to pass them on.
 
 ### Easter eggs
 
@@ -512,6 +579,9 @@ Left, if that isn't enough:
 ### To do
 
 - [ ] **Next**: the rest of [Up next](#up-next-decided), starting with drinking.
+- [ ] A timer for everything, in your face for the last 5 seconds (see above).
+- [ ] Everybody sits down between turns (see above).
+- [ ] The smoke break (see above).
 - [ ] Tune the volumes by ear on the settings page, press "Copy levels" (dev server only)
       and make the result the new 100%.
 - [ ] Confirm that it runs smoothly on slower computers (see Performance above).
@@ -520,7 +590,7 @@ Left, if that isn't enough:
       placing logs, and a layout that fits. It replaces the message phones get now.
       Needs the performance work first.
 - [x] Scoring for each log, and a best score.
-- [ ] Points for a collapse, once there is multiplayer.
+- [ ] Points for a collapse. Multiplayer is there now, so nothing holds it up.
 - [ ] Tune the scoring by playing.
 - [ ] Sound (see Sound above), in this order:
   - [x] Sound engine: 3D positions, volume and mute, starting with START.
@@ -533,7 +603,7 @@ Left, if that isn't enough:
   - [ ] A real recording of a cooler lid.
   - [ ] Distant car pulls: moving along the road, with the pitch dropping as they pass
         (waiting on files from Dominique).
-  - [ ] Opening a beer can, once a can can be taken out of the cooler.
+  - [x] Opening a beer can.
 - [ ] Radio near the benches: pick a music source (options above), then model it.
 - [ ] Québec tree species, and the "Beau bouleau" birch with the Opinel.
 - [x] Québec flag, on an angled pole on the dark side of the cabin.
@@ -542,8 +612,11 @@ Left, if that isn't enough:
 - [ ] Detailed models for the hatchback and the pickup.
 - [ ] Road and Saint-Franc-de-Boisson sign. The driveway already leads off into
       the woods behind the cabin, so the road could meet it there.
-- [ ] Player characters: a first look and the drunk faces are done, on `/characters.html`. Next
-      come walking and carrying, then voice-driven mouths.
+- [x] Player characters: goofy looks, drunk faces, walking and carrying.
+- [ ] Named characters: replace the placeholder with real ones, over time.
+- [ ] Character builder.
+- [ ] Proximity voice chat, with mouths that move.
+- [ ] Friends' sounds: footsteps, beers and logs, heard from where they are.
 - [ ] Easter eggs: a random event system, then the ones listed above.
 - [ ] Beer list: powers, alcohol content and rarity for each.
 - [x] Wizard staff.

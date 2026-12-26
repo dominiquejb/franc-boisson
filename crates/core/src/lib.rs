@@ -97,6 +97,7 @@ pub struct Game {
     obstacles: Vec<layout::Obstacle>,
     ground: ColliderHandle,
     base: Vec<ColliderHandle>,
+    cabin: Vec<ColliderHandle>,
     accumulator: f32,
     /// Seconds since another computer's state was loaded.
     since_load: f32,
@@ -143,6 +144,13 @@ impl Game {
             let collider = world.insert_collider(prop.collider(), None);
             if prop.kind == PropKind::BurningLog {
                 base.push(collider);
+            }
+        }
+        let mut cabin = Vec::new();
+        for (collider, is_wood) in layout::yard_colliders() {
+            let collider = world.insert_collider(collider, None);
+            if is_wood {
+                cabin.push(collider);
             }
         }
 
@@ -199,6 +207,7 @@ impl Game {
             obstacles: layout::obstacles(),
             ground,
             base,
+            cabin,
             accumulator: 0.0,
             since_load: f32::INFINITY,
         };

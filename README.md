@@ -108,7 +108,7 @@ trees, a birch with "Beau bouleau" carved into it.
 
 ## Status
 
-**Pre-alpha prototype, version 0.7.1.** You can stack logs, drink and chase your best
+**Pre-alpha prototype, version 0.7.2.** You can stack logs, drink and chase your best
 score with up to five friends. Or alone, which is less sad than it sounds. It also has a start menu.
 
 ![The start menu: a glowing "Franc-Boisson" title over the campsite at night, a box for
@@ -195,6 +195,7 @@ the bottom of the game comes from `package.json`.
 - `crates/wasm`: thin browser bindings for the core.
 - `src`: Three.js rendering, input and sound.
 - `shouts.txt`: what the game shouts when you score.
+- `src/characters/named.ts`: names that turn you into a particular character. Add yours there.
 - `src/beers.ts`: the beers in the cooler, with their strength and colour.
 - [SOUNDS.md](SOUNDS.md): where every sound comes from, and why.
 - [VISUALS.md](VISUALS.md): the visual effects, and ideas for more. Try them all at

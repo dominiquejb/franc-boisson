@@ -461,3 +461,62 @@ fn building_knocks_on_wood() {
     let hits = game.take_hits();
     assert!(hits.iter().any(|hit| hit.on_wood), "{hits:?}");
 }
+
+/// A place in the yard, seen from the cabin, which faces the fire.
+fn in_yard(x: f32, y: f32, z: f32) -> Vector {
+    let (cabin, turn) = (
+        Vector::new(-8.5, 0.0, -11.0),
+        Rotation::from_rotation_y(8.5_f32.atan2(11.0)),
+    );
+    cabin + turn * Vector::new(x, y, z)
+}
+
+#[test]
+fn logs_cannot_be_pushed_into_the_cabin_or_the_cars() {
+    // In front of each, and how far its front is from the cabin's middle.
+    for (x, front) in [(0.0, 1.94), (4.7, 2.6), (7.35, 1.98), (10.0, 2.2)] {
+        let mut game = Game::new(1);
+        let log = split_logs(&game)[0];
+        carry(
+            &mut game,
+            log,
+            Vector::new(0.0, 0.0, 2.0),
+            Rotation::IDENTITY,
+        );
+        game.move_held(in_yard(x, 0.5, 5.0), Rotation::IDENTITY);
+        run(&mut game, 6.0);
+        assert!(
+            game.log_pose(log)
+                .translation
+                .distance(in_yard(x, 0.5, 5.0))
+                < 0.1
+        );
+        game.move_held(in_yard(x, 0.5, 0.0), Rotation::IDENTITY);
+        run(&mut game, 3.0);
+        let into = in_yard(x, 0.5, front);
+        let towards_fire = (in_yard(x, 0.5, 5.0) - into).normalize();
+        let gap = (game.log_pose(log).translation - into).dot(towards_fire);
+        assert!((-0.02..0.6).contains(&gap), "at {x}: {gap}");
+    }
+}
+
+#[test]
+fn a_log_can_be_left_on_a_car() {
+    let mut game = Game::new(1);
+    let log = split_logs(&game)[0];
+    carry(
+        &mut game,
+        log,
+        Vector::new(0.0, 0.0, 2.0),
+        Rotation::IDENTITY,
+    );
+    // The back of the pickup.
+    game.move_held(in_yard(10.0, 2.2, 5.0), Rotation::IDENTITY);
+    run(&mut game, 6.0);
+    game.move_held(in_yard(10.0, 2.2, -1.8), Rotation::IDENTITY);
+    run(&mut game, 4.0);
+    game.release();
+    run(&mut game, 4.0);
+    let height = game.log_pose(log).translation.y;
+    assert!((1.2..1.5).contains(&height), "{height}");
+}

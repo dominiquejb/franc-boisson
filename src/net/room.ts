@@ -79,7 +79,9 @@ export class Room {
   }
 
   private hearBinary(data: ArrayBuffer) {
-    const [kind, seat] = new Uint8Array(data, 0, HEADER);
+    const [kind, seat, round] = new Uint8Array(data, 0, HEADER);
+    // From before the last restart, so with beers that are back in the cooler.
+    if (round !== this.round % 256) return;
     if (kind === Kind.Pose) this.handlers.onPose(seat, new Float32Array(data, HEADER));
     if (kind === Kind.Fire) this.handlers.onFire(new Uint8Array(data, HEADER));
   }

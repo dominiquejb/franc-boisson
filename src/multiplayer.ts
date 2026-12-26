@@ -6,6 +6,7 @@ import { DEFAULT_NAME } from './menu';
 import { copyLink, createRoomCode, invitedTo } from './net/invite';
 import { MAX_PLAYERS, type Person } from './net/protocol';
 import { hasServer, Room, type Trouble } from './net/room';
+import type { Cooler } from './scene/cooler';
 import { Friend, packPose, unpackPose } from './scene/friend';
 import type { Logs } from './scene/logs';
 import { formatPoints } from './scoring';
@@ -56,6 +57,7 @@ export class Multiplayer {
   constructor(
     private readonly game: Game,
     private readonly logs: Logs,
+    private readonly cooler: Cooler,
     private readonly scene: THREE.Scene,
     private readonly onNewFire: () => void,
     private readonly onMyTurn: () => void,
@@ -133,6 +135,7 @@ export class Multiplayer {
       const isCarrying = carried !== undefined && seat === game.current_seat();
       friend.update(delta, camera, isCarrying ? this.logs.poseOf(carried) : undefined);
     }
+    this.cooler.isHeldOpen = [...this.friends.values()].some((friend) => friend.hasCoolerOpen);
     this.show();
   }
 
@@ -163,7 +166,10 @@ export class Multiplayer {
       },
       onPose: (seat, values) => {
         const pose = unpackPose(values);
-        if (pose) this.friends.get(seat)?.hear(pose);
+        const friend = this.friends.get(seat);
+        if (!pose || !friend) return;
+        friend.hear(pose);
+        this.cooler.share(pose.gone);
       },
       onFire: (bytes) => this.load(bytes),
       onLost: () => (this.isIn = false),
@@ -255,6 +261,8 @@ export class Multiplayer {
       cans: game.beers_finished(),
       beer: game.beer_left() === undefined ? -1 : drinking.beer,
       isDrinking: drinking.isDrinking,
+      hasCoolerOpen: this.cooler.isOpenedHere,
+      gone: this.cooler.gone,
     });
     const isSame = pose.every((value, i) => Math.abs(value - this.lastPose[i]) < 1e-3);
     if (isSame && this.sinceChange < SIGN_OF_LIFE_SECONDS) return;

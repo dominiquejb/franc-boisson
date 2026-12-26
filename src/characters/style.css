@@ -7,3 +7,5 @@ button[aria-pressed='true'], #stages .now { color: #1a0f06; background: #ff9a4a;
   position: absolute; width: 240px; margin-left: -120px; text-align: center; text-shadow: 0 1px 4px #000, 0 0 2px #000;
 }
 #names b { display: block; font-size: 20px; color: #ffb060; }
+#name { box-sizing: border-box; width: 100%; margin-top: 8px; padding: 6px 8px; font: inherit; color: inherit; background: #0006; border: 1px solid #fff3; border-radius: 6px; }
+#name.found { border-color: #ff9a4a; }

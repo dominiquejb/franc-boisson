@@ -7,6 +7,14 @@ When something changes for players, add a section here and set the same number i
 `package.json`: the middle number goes up for new things to do, the last one for
 fixes and touch-ups.
 
+## 0.7.2 (2026-12-26)
+
+- When a friend opens the cooler, you see and hear it open too, and the beers they take are gone
+  for everybody. It stays open as long as someone's standing next to it.
+- The cabin and the cars are solid for logs. You can now leave one on somebody's hood.
+- The game starts at 30% volume instead of 80%. If you had picked another volume yourself, it
+  stays.
+
 ## 0.7.1 (2026-12-25)
 
 - Friends are much lighter to draw: a full campfire runs a lot smoother on slower computers.

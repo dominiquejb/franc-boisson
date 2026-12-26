@@ -1,7 +1,9 @@
-import { type Look, lookFrom } from './looks';
+import { type Look, lookFrom, SEEDS } from './looks';
+import { fromPlayer } from './saved';
 
 /*
- * NAMED CHARACTERS. Whoever types one of these names on the start menu is that character.
+ * NAMED CHARACTERS. Whoever types one of these names on the start menu is that character, and
+ * can't change it. Any other name gives a face too, always the same one, made up from its letters.
  *
  * To add one, copy a line and change it. Capitals, accents and spaces in the name don't matter,
  * and it can't be longer than 16 letters. Leave out any trait, and it's made up from the name,
@@ -29,15 +31,21 @@ const NAMED: Record<string, Partial<Look>> = {
 };
 
 /** `Ti-Guy`, `ti guy` and `TI-GÜY` are all the same person. */
-const simplify = (name: string) => name.normalize('NFD').toLowerCase().replace(/[^\p{L}\p{N}]/gu, '');
+export const simplify = (name: string) => name.normalize('NFD').toLowerCase().replace(/[^\p{L}\p{N}]/gu, '');
 
 const characters = new Map(Object.entries(NAMED).map(([name, traits]) => [simplify(name), traits]));
 
-/** The character with this name, if there is one. Everyone's computer gives the same answer. */
-export function lookNamed(name: string): Look | undefined {
+/** Whether it's one of the names above. */
+export const isNamed = (name: string) => characters.has(simplify(name));
+
+/**
+ * What somebody with this name looks like: the character above, or what they `chose`, or else
+ * whatever the name happens to give. Everyone's computer gives the same answer.
+ */
+export function lookOf(name: string, chosen?: string): Look {
   const key = simplify(name);
   const traits = characters.get(key);
-  if (!traits) return;
-  const seed = [...key].reduce((sum, letter) => (sum * 31 + letter.codePointAt(0)!) % 100_003, 7);
+  if (!traits && chosen) return fromPlayer(chosen);
+  const seed = [...key].reduce((sum, letter) => (sum * 31 + letter.codePointAt(0)!) % SEEDS, 7);
   return { ...lookFrom(seed), ...traits };
 }

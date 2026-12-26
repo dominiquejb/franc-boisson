@@ -1,8 +1,8 @@
-import { COLOURS, FIRST_LOOK, type Look, STYLES } from './looks';
+import { COLOURS, FIRST_LOOK, LIMITS, type Look, SEEDS, STYLES } from './looks';
 
 /*
- * The character in the builder as text: in the address of the page, so that reloading or
- * sharing it keeps them, and as a line for named.ts.
+ * Characters as text: to keep them in the browser, to send them to friends, for the address of
+ * the builder, and as a line for named.ts.
  */
 
 const isColour = (key: string) => key in COLOURS;
@@ -11,7 +11,7 @@ const asText = (key: string, value: string | number) => {
   return isColour(key) ? `0x${value.toString(16).padStart(6, '0')}` : String(Math.round(value * 100) / 100);
 };
 
-export function toAddress(look: Look, name: string) {
+export function toAddress(look: Look, name = '') {
   const traits = Object.entries(look).map(([key, value]) => [key, asText(key, value)]);
   return new URLSearchParams([...(name ? [['name', name]] : []), ...traits]).toString();
 }
@@ -29,6 +29,20 @@ export function fromAddress(text: string): { look: Look; name: string } {
     return [key, Number.isFinite(Number(value)) ? Number(value) : usual];
   });
   return { look: Object.fromEntries(traits) as Look, name: given.get('name') ?? '' };
+}
+
+/** For what comes from somebody else, or from an older version: nobody gets a head the size of the cabin. */
+export function fromPlayer(text: string): Look {
+  const { look } = fromAddress(text);
+  const whole = (value: number, most: number) => Math.round(Math.min(most, Math.max(0, value)));
+  for (const key of Object.keys(COLOURS) as (keyof typeof COLOURS)[]) look[key] = whole(look[key], 0xffffff);
+  for (const key of Object.keys(LIMITS) as (keyof typeof LIMITS)[]) {
+    const [least, most] = LIMITS[key];
+    look[key] = Math.min(most, Math.max(least, look[key]));
+  }
+  look.seed = whole(look.seed, SEEDS - 1);
+  look.missingTooth = whole(look.missingTooth, 9);
+  return look;
 }
 
 /** What to paste into the list in named.ts. */

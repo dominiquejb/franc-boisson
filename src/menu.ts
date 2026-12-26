@@ -56,8 +56,8 @@ export class Menu {
     return this.open;
   }
 
-  /** Points the camera at the campsite while the menu is open. */
-  frame(camera: THREE.PerspectiveCamera, elapsed: number) {
+  /** Points the camera at the campsite while the menu is open. `adjust` can still move it. */
+  frame(camera: THREE.PerspectiveCamera, elapsed: number, adjust: () => void) {
     const swing = this.isStill ? 0 : Math.sin((elapsed / VIEW.period) * Math.PI * 2);
     const angle = VIEW.angle + VIEW.swing * swing;
     // Further back in a tall window, which shows less from side to side.
@@ -71,6 +71,7 @@ export class Menu {
     const halfWidth = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) * camera.aspect;
     const excess = Math.atan2(x, -z) - Math.atan(halfWidth * 0.93);
     if (excess > 0) camera.rotateOnWorldAxis(UP, -excess);
+    adjust();
     this.lastPosition.copy(camera.position);
     this.lastTurn.copy(camera.quaternion);
   }

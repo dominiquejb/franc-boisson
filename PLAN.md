@@ -511,23 +511,25 @@ the face. A first version is in the game, and on a test page. See Characters in 
 hand. They're listed in `src/characters/named.ts`, with one placeholder for now. Dominique adds the
 real ones over time.
 
-- Everybody else gets a generated look from their seat number, so the first player in always
-  looks the same. It could come from the name instead, to look the same every time you play.
+- **Any other name is a seed** (decided and built 26 December 2026): it always gives the same
+  character, on every computer. Capitals, accents and spaces don't matter. Without a name, you look
+  like "Player 1", "Player 2" and so on.
+- Nobody can change a named character, not even whoever has the name.
 - Two friends with the same name are twins.
 - Whoever types "Placeholder" gets the placeholder, until it's replaced.
 - Suggestion, not decided: tell nobody which names exist, so friends find them by accident.
 
-**A character builder**, eventually for players: choose your own shirt, hat, skin, eyes and so on.
+**Two character builders** (both built 26 December 2026):
 
-- **A prototype for ourselves is done** (26 December 2026), at `/characters.html` on the dev server.
-  It has every trait of a character (`Look` in `src/characters/looks.ts`), and everything the face
-  and body do when drunk (`src/characters/stages.ts`). Sliders go far past what the game uses, so
-  some parts come loose at the ends.
-- It copies a character as text for `named.ts`. The address of the page holds the character too, so
-  a link to it brings them back.
+- **For players**, on the start menu: "Change my face" (`src/mirror.ts`). It starts from the face
+  that comes with the name. The browser keeps the changes for that name, and friends get to see
+  them. Sliders go past normal, but not so far that parts come loose (`LIMITS` in
+  `src/characters/looks.ts`).
+- **For ourselves**, at `/characters.html` on the dev server. It also has everything the face and
+  body do when drunk (`src/characters/stages.ts`), and goes as far as it likes. It copies a character
+  as text for `named.ts`, and the address of the page holds the character too, so a link brings
+  them back.
 - Next: Dominique plays with it, and lists what to add or fix on the characters.
-- For players, it still needs a friendlier page, a place in the browser to keep the look, and the
-  room server to pass it on.
 - Not adjustable yet: body size and shape, jeans, boots, ears, where the eyes and the mouth sit,
   eyebrow thickness, and the shirt's pattern.
 
@@ -624,7 +626,7 @@ Left, if that isn't enough:
 - [x] Player characters: goofy looks, drunk faces, walking and carrying.
 - [ ] Named characters: replace the placeholder with real ones, over time.
 - [x] Character builder prototype, for ourselves.
-- [ ] Character builder for players.
+- [x] Every name its own look, and a character builder for players.
 - [ ] Proximity voice chat, with mouths that move.
 - [ ] Friends' sounds: footsteps, beers and logs, heard from where they are.
 - [ ] Easter eggs: a random event system, then the ones listed above.

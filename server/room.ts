@@ -1,6 +1,6 @@
 import { DurableObject } from 'cloudflare:workers';
 import {
-  Closed, HEADER, isRoomCode, Kind, MAX_BINARY, MAX_NAME, MAX_PLAYERS, type Person, type ToPlayer, type ToServer,
+  Closed, HEADER, isRoomCode, Kind, MAX_BINARY, MAX_LOOK, MAX_NAME, MAX_PLAYERS, type Person, type ToPlayer, type ToServer,
 } from '../src/net/protocol';
 
 /*
@@ -92,7 +92,7 @@ export class Room extends DurableObject<Env> {
     this.fire = undefined;
   }
 
-  private async welcome(socket: WebSocket, { version, key, name }: ToServer & { type: 'hello' }) {
+  private async welcome(socket: WebSocket, { version, key, name, look }: ToServer & { type: 'hello' }) {
     // The same tab coming back before its old connection was given up.
     const seatBefore = this.keys.indexOf(key);
     for (const other of this.present()) {
@@ -119,7 +119,7 @@ export class Room extends DurableObject<Env> {
     await this.remember();
     await this.ctx.storage.deleteAlarm();
 
-    const person: Person = { seat, name: name.trim().slice(0, MAX_NAME) || `Player ${seat + 1}` };
+    const person: Person = { seat, name: name.trim().slice(0, MAX_NAME) || `Player ${seat + 1}`, look };
     socket.serializeAttachment(person);
     const people = this.present().map((other) => personAt(other)!);
     tell(socket, { type: 'welcome', seat, round: this.round, people, hasFire: this.fire !== undefined });
@@ -198,12 +198,13 @@ function refuse(socket: WebSocket, reason: 'version' | 'full') {
 }
 
 function parse(message: string): ToServer | undefined {
-  if (message.length > 500) return;
+  if (message.length > 1000) return;
   try {
     const said = JSON.parse(message);
     if (said?.type === 'restart' && Number.isInteger(said.round)) return said;
     const isHello = said?.type === 'hello' && [said.version, said.key, said.name].every((text) => typeof text === 'string');
-    if (isHello && said.key.length >= 16) return said;
+    const isLook = said?.look === undefined || (typeof said.look === 'string' && said.look.length <= MAX_LOOK);
+    if (isHello && isLook && said.key.length >= 16) return said;
   } catch {
     // Not from the game.
   }

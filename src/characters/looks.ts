@@ -46,7 +46,17 @@ export const RANGES = {
   nose: [0.8, 1.35],
 } as const;
 
-/** The same number always gives the same face, so only the number has to be sent to others. */
+/** Every seed there is, and how far players can take each trait themselves. Further, and parts come loose. */
+export const SEEDS = 9973;
+export const LIMITS: Record<keyof typeof RANGES, readonly [number, number]> = {
+  width: [0.75, 1.35],
+  jowls: [-0.1, 0.55],
+  lumps: [0, 2.5],
+  eyes: [0.6, 1.45],
+  nose: [0.5, 2.2],
+};
+
+/** The same number always gives the same face. */
 export function lookFrom(seed: number): Look {
   const random = seededRandom(seed * 7919);
   const pick = <T>(list: readonly T[]) => list[Math.floor(random(0, list.length))];

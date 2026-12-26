@@ -50,6 +50,8 @@ holds a staff of seven with his tongue hanging out. The scoreboard says it's Ré
 *The regulars, waiting for you to mess up.*
 
 - **One tower, one turn each.** When it isn't your turn: walk around, drink, heckle.
+- **Your name is your face.** Every name gives its own potato head, always the same one.
+  Change it on the start menu, if you dare.
 - **You look as drunk as you are.** Everybody can see it.
 - **Leave and come back** with the same link, and your seat and points are waiting. If you go
   quiet for 12 seconds, your turn is skipped.
@@ -108,7 +110,7 @@ trees, a birch with "Beau bouleau" carved into it.
 
 ## Status
 
-**Pre-alpha prototype, version 0.7.3.** You can stack logs, drink and chase your best
+**Pre-alpha prototype, version 0.8.0.** You can stack logs, drink and chase your best
 score with up to five friends. Or alone, which is less sad than it sounds. It also has a start menu.
 
 ![The start menu: a glowing "Franc-Boisson" title over the campsite at night, a box for

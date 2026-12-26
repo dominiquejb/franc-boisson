@@ -7,6 +7,16 @@ When something changes for players, add a section here and set the same number i
 `package.json`: the middle number goes up for new things to do, the last one for
 fixes and touch-ups.
 
+## 0.8.0 (2026-12-26)
+
+- Your face comes from your name. The same name gives the same potato every time, on everybody's
+  screen, however you spell it. Try your friends' names. Try your boss's.
+- See yourself on the start menu, standing by the fire in last night's empties.
+- Don't like it? "Change my face": skin, hair, hat, beard, shirt, lumps, jowls, and a nose of up to
+  twice the legal size. There's a slider to see how it looks drunk. Your friends see it too, and the
+  game remembers it for that name.
+- A few names come with a face of their own, and nobody gets to change those.
+
 ## 0.7.3 (2026-12-26)
 
 - The game keeps itself up to date. When a new version is out, it refreshes by itself in the start

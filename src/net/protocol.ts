@@ -7,6 +7,7 @@
 
 export const MAX_PLAYERS = 6;
 export const MAX_NAME = 16;
+export const MAX_LOOK = 300;
 export const HEADER = 4;
 export const MAX_BINARY = 8192;
 
@@ -16,11 +17,13 @@ export const Kind = { Pose: 1, Fire: 2 } as const;
 export interface Person {
   seat: number;
   name: string;
+  /** The look they made themselves, as text. Without it, they look like their name. */
+  look?: string;
 }
 
 export type ToServer =
   /** `key` is a secret of this browser tab, to get the same seat back. */
-  | { type: 'hello'; version: string; key: string; name: string }
+  | { type: 'hello'; version: string; key: string; name: string; look?: string }
   | { type: 'restart'; round: number };
 
 export type ToPlayer =

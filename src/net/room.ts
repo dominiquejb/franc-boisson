@@ -38,6 +38,7 @@ export class Room {
   constructor(
     private readonly code: string,
     private readonly name: string,
+    private readonly look: string | undefined,
     private readonly handlers: Handlers,
   ) {
     this.connect();
@@ -62,7 +63,7 @@ export class Room {
     const socket = new WebSocket(`${SERVER}/${this.code}`);
     this.socket = socket;
     socket.binaryType = 'arraybuffer';
-    socket.onopen = () => this.send({ type: 'hello', version, key: tabKey(), name: this.name });
+    socket.onopen = () => this.send({ type: 'hello', version, key: tabKey(), name: this.name, look: this.look });
     socket.onmessage = ({ data }: MessageEvent<string | ArrayBuffer>) => {
       if (typeof data === 'string') this.hear(JSON.parse(data));
       else this.hearBinary(data);

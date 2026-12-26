@@ -35,6 +35,7 @@ export class Multiplayer {
   private room?: Room;
   private code = hasServer ? invitedTo() : undefined;
   private name = '';
+  private look?: string;
   private hasStarted = false;
   private isIn = false;
   private hasArrived = false;
@@ -109,10 +110,11 @@ export class Multiplayer {
     return this.people.get(seat)?.name ?? `Player ${seat + 1}`;
   }
 
-  /** Call once the player has a name. */
-  start(name: string) {
+  /** Call once the player has a name, and a look unless it comes from the name. */
+  start(name: string, look?: string) {
     // The server numbers those without a name.
     this.name = name === DEFAULT_NAME ? '' : name;
+    this.look = look;
     this.hasStarted = true;
     this.connect();
   }
@@ -148,7 +150,7 @@ export class Multiplayer {
   private connect() {
     if (this.room || !this.code) return;
     this.trouble = '';
-    this.room = new Room(this.code, this.name, {
+    this.room = new Room(this.code, this.name, this.look, {
       onMessage: (message) => {
         if (message.type === 'welcome') this.enter(message.seat, message.people, message.hasFire);
         if (message.type === 'joined') {
@@ -229,7 +231,7 @@ export class Multiplayer {
     this.forget(person.seat);
     this.people.set(person.seat, person);
     if (person.seat === this.game.my_seat()) return;
-    const friend = new Friend(person.seat, person.name);
+    const friend = new Friend(person);
     this.friends.set(person.seat, friend);
     this.scene.add(friend);
     // They haven't seen us yet.

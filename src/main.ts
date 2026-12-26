@@ -5,6 +5,7 @@ import { Controls } from './controls';
 import { Drinking } from './drinking';
 import { Hud, Phase } from './hud';
 import { Menu } from './menu';
+import { Mirror } from './mirror';
 import { Multiplayer } from './multiplayer';
 import { Resolution } from './resolution';
 import { CanBurst } from './scene/can-burst';
@@ -147,8 +148,10 @@ async function start() {
   const menu = new Menu(() => {
     sounds.start();
     controls.start();
-    multiplayer.start(menu.playerName);
+    multiplayer.start(menu.playerName, mirror.chosen);
+    mirror.leave();
   });
+  const mirror = new Mirror(scene, lantern);
   const settingsPage = new SettingsPage(
     (group) => sounds.preview(group),
     () => controls.start(),
@@ -166,7 +169,8 @@ async function start() {
     // A long stall shouldn't become a leap.
     const delta = Math.min(timer.getDelta(), 0.1);
     if (menu.isOpen) {
-      menu.frame(camera, timer.getElapsed());
+      menu.frame(camera, timer.getElapsed(), () => mirror.frame(camera, delta));
+      mirror.update(delta, camera);
     } else {
       controls.update(delta);
       menu.arrive(camera, delta);

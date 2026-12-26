@@ -3,6 +3,8 @@
  * hand. Call `show` when it changes in any other way.
  */
 
+import './rows.css';
+
 export interface Row<T> {
   element: HTMLElement;
   show(value: T): void;

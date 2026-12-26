@@ -67,6 +67,7 @@
         <label for="player-name">Your name</label>
         <input id="player-name" type="text" maxlength="16" spellcheck="false" />
         <button id="start" type="submit" disabled>Lighting the fire…</button>
+        <button id="open-mirror" type="button">Change my face</button>
         <button class="invite" type="button" hidden>Invite friends</button>
         <button id="open-settings" type="button">Settings</button>
       </form>
@@ -75,6 +76,19 @@
         <p>You can't stack logs with your thumbs. Put down the phone, crack open a tallboy, and come back on a computer with a keyboard and mouse.</p>
       </div>
     </div>
+    <section id="mirror" aria-labelledby="mirror-name" hidden>
+      <div id="mirror-panel">
+        <h2 id="mirror-name"></h2>
+        <p class="keys">Every name has its own face. Yours can be worse. Drag to turn around. The orange part of a slider is normal. Normal is optional.</p>
+        <div class="buttons">
+          <button id="mirror-random" type="button">Surprise me</button>
+          <button id="mirror-reset" type="button">Back to my name's face</button>
+        </div>
+        <div id="mirror-traits"></div>
+        <div id="mirror-drunk"></div>
+        <button id="close-mirror" type="button">That's me</button>
+      </div>
+    </section>
     <section id="settings" aria-labelledby="settings-title" hidden>
       <h2 id="settings-title">Paused</h2>
       <button class="invite" type="button" hidden>Invite friends</button>

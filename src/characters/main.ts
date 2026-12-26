@@ -2,12 +2,13 @@ import * as THREE from 'three/webgpu';
 import { BEERS } from '../beers';
 import { find, setText } from '../dom';
 import { Character } from './character';
-import { COLOURS, FIRST_LOOK, type Look, lookFrom, RANGES } from './looks';
-import { lookNamed } from './named';
-import { choiceRow, colourRow, type Row, sliderRow, swatchRow } from './rows';
+import { FIRST_LOOK, type LIMITS, type Look, lookFrom, SEEDS } from './looks';
+import { isNamed, lookOf } from './named';
+import { type Row, sliderRow, swatchRow } from './rows';
 import { fromAddress, toAddress, toLine } from './saved';
 import { type Expression, expressionAt, STAGES, stageAt } from './stages';
 import { createStudio, type View } from './studio';
+import { addTitle, Traits } from './traits';
 
 /*
  * The character builder, at /characters.html on the dev server: every trait of a character, and
@@ -30,13 +31,7 @@ const WALK_SPEED = 1.6;
 const RUN_SPEED = 4.5;
 
 /** How far each slider goes, which is further than anybody should. */
-const HEAD: [key: keyof typeof RANGES, label: string, min: number, max: number][] = [
-  ['width', 'Head width', 0.5, 1.8],
-  ['jowls', 'Jowls', -0.3, 1],
-  ['lumps', 'Lumps', 0, 6],
-  ['eyes', 'Eyes', 0.4, 2],
-  ['nose', 'Nose', 0.3, 4],
-];
+const HEAD: typeof LIMITS = { width: [0.5, 1.8], jowls: [-0.3, 1], lumps: [0, 6], eyes: [0.4, 2], nose: [0.3, 4] };
 
 const EXPRESSION: [title: string, sliders: [key: keyof Expression, label: string, min: number, max: number][]][] = [
   ['Eyes', [
@@ -146,46 +141,19 @@ async function start() {
   };
 
   // Who they are.
-  const rows = new Map<keyof Look, Row<never>>();
-  const traits = find('#traits');
-  const add = <K extends keyof Look>(key: K, row: Row<Look[K]>) => {
-    rows.set(key, row);
-    traits.append(row.element);
-  };
-  const title = (parent: HTMLElement, text: string) => parent.append(Object.assign(document.createElement('h2'), { textContent: text }));
   const change = (some: Partial<Look>) => {
     look = { ...look, ...some };
     isStale = true;
     save(false);
   };
-  const slider = (key: 'seed' | keyof typeof RANGES, label: string, min: number, max: number, step?: number) => {
-    const row = sliderRow(label, { min, max, step, usual: key === 'seed' ? undefined : RANGES[key] }, (value) => change({ [key]: value }), () => {
-      row.show(FIRST_LOOK[key]);
-      change({ [key]: FIRST_LOOK[key] });
-    });
-    add(key, row);
-  };
-  title(traits, 'Colours');
-  const colours: [keyof typeof COLOURS, string][] = [['skin', 'Skin'], ['hair', 'Hair'], ['iris', 'Eyes'], ['shirt', 'Shirt'], ['hatColor', 'Hat']];
-  for (const [key, label] of colours) add(key, colourRow(label, COLOURS[key], (value) => change({ [key]: value })));
-  title(traits, 'Style');
-  add('hat', choiceRow('Hat', [['tuque', 'Tuque'], ['cap', 'Cap'], ['none', 'None']], (hat) => change({ hat })));
-  add('hairStyle', choiceRow('Hair', [['short', 'Short'], ['mullet', 'Mullet'], ['bald', 'Bald']], (hairStyle) => change({ hairStyle })));
-  add('facial', choiceRow('Face', [['none', 'Shaved'], ['moustache', 'Moustache'], ['beard', 'Beard']], (facial) => change({ facial })));
-  title(traits, 'Potato');
-  for (const args of HEAD) slider(...args);
-  slider('seed', 'Which lumps', 0, 200, 1);
-  const teeth = [[9, 'No'], [0, '1'], [1, '2'], [2, '3'], [3, '4'], [4, '5'], [5, '6']] as const;
-  add('missingTooth', choiceRow<number>('Lost tooth', teeth, (missingTooth) => change({ missingTooth })));
+  const traits = new Traits(find('#traits'), HEAD, () => FIRST_LOOK, change);
 
   const showLook = () => {
-    // From 6 to 9 they all have a full set.
-    const shown = { ...look, missingTooth: look.missingTooth > 5 ? 9 : look.missingTooth };
-    for (const [key, row] of rows) row.show(shown[key] as never);
+    traits.show(look);
     showKnown();
   };
   const showKnown = () => {
-    const isKnown = lookNamed(nameBox.value) !== undefined;
+    const isKnown = isNamed(nameBox.value);
     nameBox.classList.toggle('found', isKnown);
     setText(find('#known'), isKnown ? 'This one is already in named.ts.' : '');
   };
@@ -219,12 +187,12 @@ async function start() {
   window.addEventListener('popstate', load);
   load();
 
-  find('#other').addEventListener('click', () => become(lookFrom(1 + Math.floor(Math.random() * 200))));
+  find('#other').addEventListener('click', () => become(lookFrom(Math.floor(Math.random() * SEEDS))));
   find('#first').addEventListener('click', () => become(FIRST_LOOK));
+  find('#from-name').addEventListener('click', () => become(lookOf(nameBox.value), nameBox.value));
   find('#undo').addEventListener('click', () => history.back());
   nameBox.addEventListener('input', () => {
-    const named = lookNamed(nameBox.value);
-    if (named) become(named, nameBox.value);
+    if (isNamed(nameBox.value)) become(lookOf(nameBox.value), nameBox.value);
     else save(false);
     showKnown();
   });
@@ -243,7 +211,7 @@ async function start() {
   // How they're doing.
   const face = new Map<keyof Expression, Row<number>>();
   for (const [name, sliders] of EXPRESSION) {
-    title(find('#expression'), name);
+    addTitle(find('#expression'), name);
     for (const [key, label, min, max] of sliders) {
       const looks = STAGES.map((stage) => stage.look[key]);
       const usual = [Math.min(...looks), Math.max(...looks)] as const;

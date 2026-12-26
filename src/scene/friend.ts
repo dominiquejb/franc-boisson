@@ -1,7 +1,7 @@
 import * as THREE from 'three/webgpu';
 import { Character } from '../characters/character';
-import { FIRST_LOOK, lookFrom } from '../characters/looks';
-import { lookNamed } from '../characters/named';
+import { lookOf } from '../characters/named';
+import type { Person } from '../net/protocol';
 import { GONE_LENGTH } from './cooler';
 
 /** What the others send about themselves, some ten times a second. */
@@ -61,10 +61,9 @@ export class Friend extends THREE.Group {
   private readonly before = new THREE.Vector3();
   private readonly at = new THREE.Vector3();
 
-  constructor(seat: number, name: string) {
+  constructor({ name, look }: Person) {
     super();
-    // Everyone sees the same person in the same seat, unless their name is a special one.
-    this.body = new Character(lookNamed(name) ?? (seat === 0 ? FIRST_LOOK : lookFrom(seat * 3 + 1)));
+    this.body = new Character(lookOf(name, look));
     this.tag = createTag(name);
     this.tag.position.y = 2.2;
     this.add(this.body, this.tag);

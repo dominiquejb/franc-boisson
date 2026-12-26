@@ -502,6 +502,13 @@ body {
     visibility 0.7s;
 }
 
+/* While the player is busy with their face. */
+#menu.behind {
+  opacity: 0;
+  visibility: hidden;
+  transition-duration: 0.25s;
+}
+
 #menu.closed {
   opacity: 0;
   visibility: hidden;
@@ -664,6 +671,7 @@ body {
 }
 
 #menu .invite,
+#menu #open-mirror,
 #menu #open-settings {
   margin-top: 0;
   padding: 0.6rem;
@@ -675,8 +683,124 @@ body {
 }
 
 #menu .invite:hover,
+#menu #open-mirror:hover:enabled,
 #menu #open-settings:hover {
   background: #2a2320;
+}
+
+#menu #open-mirror:disabled {
+  opacity: 0.7;
+  cursor: default;
+}
+
+#mirror {
+  position: fixed;
+  inset: 0;
+  z-index: 2;
+  cursor: grab;
+  touch-action: none;
+}
+
+#mirror:active {
+  cursor: grabbing;
+}
+
+#mirror[hidden] {
+  display: none;
+}
+
+#mirror-panel {
+  position: absolute;
+  inset: 1rem 1rem auto auto;
+  box-sizing: border-box;
+  width: min(23rem, 60vw);
+  max-height: calc(100% - 3rem);
+  overflow: auto;
+  padding: 1.25rem 1.5rem 1.5rem;
+  border-radius: 10px;
+  background: #0b0d14e6;
+  color: #f3d9b8;
+  font: 500 0.95rem/1.4 system-ui, sans-serif;
+  cursor: auto;
+}
+
+#mirror h2 {
+  margin: 1rem 0 0.25rem;
+  color: #ffc86b;
+  font-size: 1rem;
+}
+
+#mirror #mirror-name {
+  margin: 0;
+  color: #ffe9bf;
+  font-size: 1.7rem;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+
+#mirror .keys {
+  margin: 0.25rem 0 0.75rem;
+}
+
+#mirror .buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+#mirror button {
+  padding: 0.5rem 0.8rem;
+  border: 0;
+  border-radius: 6px;
+  background: #2a2320;
+  color: inherit;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+#mirror button:hover {
+  filter: brightness(1.15);
+}
+
+#mirror .row {
+  grid-template-columns: 31% 1fr 2.4rem;
+}
+
+#mirror .row .choices button {
+  padding: 0.2rem 0.5rem;
+}
+
+#mirror .row .choices .swatch {
+  padding: 0;
+  border: 2px solid #ffffff28;
+}
+
+#mirror .row .choices button[aria-pressed='true'] {
+  border-color: #fff;
+}
+
+#mirror .row .choices button:not(.swatch)[aria-pressed='true'],
+#mirror #close-mirror {
+  background: #ff8a2b;
+  color: #241003;
+}
+
+#mirror-drunk {
+  margin-top: 1rem;
+}
+
+#mirror #close-mirror {
+  position: sticky;
+  bottom: 0;
+  z-index: 1;
+  /* So that nothing peeks out around it. */
+  box-shadow: 0 0 0 0.6rem #0b0d14, 0 1.5rem 0 0.6rem #0b0d14;
+  width: 100%;
+  margin-top: 1rem;
+  padding: 0.8rem;
+  font-size: 1.2rem;
+  font-weight: 800;
 }
 
 #settings {
@@ -798,6 +922,7 @@ body {
 }
 
 #settings :is(input, button):focus-visible,
+#mirror :is(input, button):focus-visible,
 #menu :is(input, button):focus-visible {
   outline: 3px solid #ffe9bf;
   outline-offset: 2px;

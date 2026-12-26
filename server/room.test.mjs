@@ -9,7 +9,7 @@ const newRoom = () => `test-room-${String((Date.now() + rooms++) % 10000).padSta
 const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
 /** Someone at the door, with everything they've heard so far. */
-async function enter(room, name, { key = crypto.randomUUID(), version = '1' } = {}) {
+async function enter(room, name, { key = crypto.randomUUID(), version = '1', look } = {}) {
   const socket = new WebSocket(`${SERVER}/${room}`, { headers: { Origin } });
   socket.binaryType = 'arraybuffer';
   const heard = [];
@@ -21,7 +21,7 @@ async function enter(room, name, { key = crypto.randomUUID(), version = '1' } = 
     socket.onerror = reject;
   });
   const say = (message) => socket.send(typeof message === 'string' ? message : message instanceof Array ? new Uint8Array(message) : JSON.stringify(message));
-  say({ type: 'hello', version, key, name });
+  say({ type: 'hello', version, key, name, look });
   const next = async (accept) => {
     for (let i = 0; i < 100; i++) {
       const at = heard.findIndex(accept);
@@ -118,6 +118,21 @@ test('a room has six seats and one version', async () => {
   const fresh = await enter(room, 'New', { version: '2' });
   assert.equal((await fresh.of('welcome')).seat, 0);
   fresh.close();
+});
+
+test('friends hear about the look you made', async () => {
+  const room = newRoom();
+  const a = await enter(room, 'A', { look: 'hat=cap&nose=2' });
+  assert.equal((await a.of('welcome')).people[0].look, 'hat=cap&nose=2');
+  const b = await enter(room, 'B');
+  const { people } = await b.of('welcome');
+  assert.equal(people.find(({ name }) => name === 'A').look, 'hat=cap&nose=2');
+  assert.equal((await a.of('joined')).person.look, undefined);
+  // A novel isn't a look.
+  const c = await enter(room, 'C', { look: 'x'.repeat(301) });
+  await wait(300);
+  assert.deepEqual(c.heard, []);
+  for (const person of [a, b, c]) person.close();
 });
 
 test('nonsense is ignored', async () => {

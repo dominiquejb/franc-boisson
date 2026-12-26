@@ -81,8 +81,9 @@ that moves with your voice. "Inspired by" and not copied, since the game is publ
 
 **First version built**: `/characters.html` on the dev server shows one with a slider from sober to
 finished, or all five stages in a row, and is a character builder now (see PLAN.md). `src/characters/stages.ts` holds what the face does at
-each stage. Everything about someone's looks comes from one number, so that's all that has to
-be sent to the others.
+each stage. Someone's looks come from their name, so
+there's nothing to send. Only a look that the player changed goes along, as a short text (`look` in
+`src/net/protocol.ts`).
 
 They walk, run, jump, carry logs and drink in the game now, and are light enough for six.
 

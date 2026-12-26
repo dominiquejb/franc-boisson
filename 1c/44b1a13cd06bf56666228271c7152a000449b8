@@ -1,0 +1,129 @@
+crates/core/tests/players.rs
+  s_22df1b3ed801e7::t_79f53e984bcb63 242-243,245,251-252
+  s_22df1b3ed801e7::t_bc016edba37e85 114-136
+  s_22df1b3ed801e7::t_dfe826281d6054 310,313-314
+  s_22df1b3ed801e7::t_2ad4124ce4d0c4 111
+  s_22df1b3ed801e7::t_1a2a0268f8bad5 1-110,112-113,137-241,244,246-250,253-309,311-312,315-317
+src/net/room.ts
+  s_22df1b3ed801e7::t_37d3a71e30f5a6 39-40
+  s_22df1b3ed801e7::t_007268207a55bd 1-38,41-124
+crates/core/src/fire.rs
+  s_22df1b3ed801e7::t_dbc911de853689 35,72
+src/scene/friend.ts
+  s_22df1b3ed801e7::t_007268207a55bd 1-35,38-69,71-87,90-120
+  s_22df1b3ed801e7::t_63713c799b347b 36-37,70,88-89
+MULTIPLAYER.md
+  s_22df1b3ed801e7::t_a0e3874e1ae0af 3,148,152-153
+  s_22df1b3ed801e7::t_17a0817d84f9da 108,136-139,141-142,145-147
+  s_22df1b3ed801e7::t_2cd9d51a953788 4,87-88,149-151,154-163,172
+  s_22df1b3ed801e7::t_09c6e207727a84 34,140,143-144
+src/net/invite.ts
+  s_22df1b3ed801e7::t_007268207a55bd 1-34
+crates/core/src/turns.rs
+  s_22df1b3ed801e7::t_dbc911de853689 47,49-52,54-55,57,59-75,224,227-228,274-275,293,297
+.gitignore
+  s_22df1b3ed801e7::t_1831d50df29acc 8
+server/room.ts
+  s_22df1b3ed801e7::t_1831d50df29acc 1-39,41-48,50-123,126-147,149-184,186-210
+  s_22df1b3ed801e7::t_0575337e941a7c 40,49,148,185
+  s_22df1b3ed801e7::t_f38262c8ee8a26 124-125
+src/net/protocol.ts
+  s_22df1b3ed801e7::t_1831d50df29acc 1-26,29-38
+  s_22df1b3ed801e7::t_f38262c8ee8a26 27-28
+index.html
+  s_22df1b3ed801e7::t_f38262c8ee8a26 31-32,66,70,80
+src/controls.ts
+  s_22df1b3ed801e7::t_f38262c8ee8a26 119-123
+src/hud.ts
+  s_22df1b3ed801e7::t_f38262c8ee8a26 10-11,25-29,34-35,40,44-58,61,86-87
+  s_22df1b3ed801e7::t_63713c799b347b 68
+  s_22df1b3ed801e7::t_5c8855e01da084 88-89
+crates/core/src/lib.rs
+  s_22df1b3ed801e7::t_bc016edba37e85 341-346
+  s_22df1b3ed801e7::t_dbc911de853689 10,12,27-28,59-60,77,85,91,101-102,106,108-126,187,193,203,246-252,255,258-263,275-279,316,318-320,332,350,352-356,362-363,393-395,434,455,459-474
+src/main.ts
+  s_22df1b3ed801e7::t_2a2dd67ccbcf6f 187
+  s_22df1b3ed801e7::t_f38262c8ee8a26 9,127-129,133,136-143,148,173-175,184,190-191
+src/style.css
+  s_22df1b3ed801e7::t_f38262c8ee8a26 405-448,599-611,666,677,711-713
+  s_22df1b3ed801e7::t_c69ed7d7eac388 714
+.env.production
+  s_22df1b3ed801e7::t_a0e3874e1ae0af 1-2
+PLAN.md
+  s_22df1b3ed801e7::t_a0e3874e1ae0af 131
+src/scoring.ts
+  s_22df1b3ed801e7::t_f38262c8ee8a26 35-36,39-45,81,97,108,124-125,131,141
+  s_22df1b3ed801e7::t_84aed5934fcc6a 77-80
+server/cloudflare.d.ts
+  s_22df1b3ed801e7::t_1831d50df29acc 1-39
+README.md
+  s_22df1b3ed801e7::t_2cd9d51a953788 204
+  s_22df1b3ed801e7::t_a0e3874e1ae0af 5-6,24-25,41-45,49-57,111-112,120,130-131,202-203
+  s_22df1b3ed801e7::t_37d3a71e30f5a6 46-48
+server/room.test.mjs
+  s_22df1b3ed801e7::t_0575337e941a7c 1-38,40-154
+  s_22df1b3ed801e7::t_f38262c8ee8a26 39
+server/tsconfig.json
+  s_22df1b3ed801e7::t_1831d50df29acc 1-5
+src/characters/character.ts
+  s_22df1b3ed801e7::t_f38262c8ee8a26 2,4,35-38,64-74,118,121,124-126,142-159,203,244-279,282-284,287-288,293-294,298-299,313-315,319-320
+src/drinking.ts
+  s_22df1b3ed801e7::t_f38262c8ee8a26 40-41,50-54,78
+crates/core/tests/game.rs
+  s_22df1b3ed801e7::t_1a2a0268f8bad5 1-3
+crates/core/src/hits.rs
+  s_22df1b3ed801e7::t_ca2240599dcead 66
+src/multiplayer.ts
+  s_22df1b3ed801e7::t_8e29517651afdb 5,106-107
+  s_22df1b3ed801e7::t_63713c799b347b 20-22,40,134,179-180
+  s_22df1b3ed801e7::t_2a2dd67ccbcf6f 95-99
+  s_22df1b3ed801e7::t_f38262c8ee8a26 69,144,151-152,174,183,192,196-198
+  s_22df1b3ed801e7::t_007268207a55bd 1-4,6-19,23-39,41-68,70-94,100-105,108-133,135-143,145-150,153-173,175-178,181-182,184-191,193-195,199-292
+crates/core/src/score.rs
+  s_22df1b3ed801e7::t_dbc911de853689 13,15-16,26,28-29,43-50,56,65,70,72
+src/characters/head.ts
+  s_22df1b3ed801e7::t_f38262c8ee8a26 3,104,139-143,388
+crates/core/src/save.rs
+  s_22df1b3ed801e7::t_dbc911de853689 1-6,8-14,18-246,248,250-251,262-335,337,339-347,358-359,362-384,389-401
+  s_22df1b3ed801e7::t_ca2240599dcead 15-17,247,249,252-261,348-357
+  s_22df1b3ed801e7::t_b052622fb925b0 336,338,360-361
+  s_22df1b3ed801e7::t_bc016edba37e85 7,385-388
+crates/core/tests/common/mod.rs
+  s_22df1b3ed801e7::t_1a2a0268f8bad5 1-86
+crates/wasm/src/lib.rs
+  s_22df1b3ed801e7::t_dbc911de853689 30,32,177-235
+  s_22df1b3ed801e7::t_f38262c8ee8a26 160-164
+  s_22df1b3ed801e7::t_79e5e82284643c 236
+server/wrangler.jsonc
+  s_22df1b3ed801e7::t_1831d50df29acc 1-8
+src/menu.ts
+  s_22df1b3ed801e7::t_8e29517651afdb 5
+  s_22df1b3ed801e7::t_f38262c8ee8a26 33-34
+package.json
+  s_22df1b3ed801e7::t_0575337e941a7c 11
+  s_22df1b3ed801e7::t_1831d50df29acc 10,12
+  s_22df1b3ed801e7::t_a0e3874e1ae0af 4
+CHANGELOG.md
+  s_22df1b3ed801e7::t_a0e3874e1ae0af 10-22
+crates/core/src/seats.rs
+  s_22df1b3ed801e7::t_dbc911de853689 1-125,129-140
+  s_22df1b3ed801e7::t_84aed5934fcc6a 126-128
+package-lock.json
+  s_22df1b3ed801e7::t_e81cb7c259f7d5 3,9
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "1c44b1a13cd06bf56666228271c7152a000449b8",
+  "prompts": {},
+  "sessions": {
+    "s_22df1b3ed801e7": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "6f99a6da-db87-4fb6-b3b6-da80510c8d6a",
+        "model": "claude-opus-5-6"
+      },
+      "human_author": "Dominique Jacques-Brissette <dominique@spellbook.legal>"
+    }
+  }
+}

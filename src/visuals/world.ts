@@ -6,7 +6,7 @@ import * as THREE from 'three/webgpu';
 import type { Logs } from '../scene/logs';
 import type { Amounts, Effect } from './effects';
 
-type Swap = { mesh: THREE.Mesh; plain: THREE.Material; make: () => THREE.Material };
+type Swap = { effect: Effect; mesh: THREE.Mesh; plain: THREE.Material; make: () => THREE.Material };
 
 const CORE_HEIGHT = 0.42;
 const PUFFS = 40;
@@ -21,7 +21,7 @@ export class WorldEffects {
   private readonly time = uniform(0);
   private readonly fireSize = uniform(1);
   private readonly extras = new Map<Effect, THREE.Object3D>();
-  private readonly swaps = new Map<Effect, Swap>();
+  private readonly swaps: Swap[] = [];
   private readonly made = new Map<string, THREE.Material>();
   private readonly fireHalo: THREE.Sprite;
   private readonly plainLogs: THREE.MeshStandardNodeMaterial;
@@ -42,13 +42,15 @@ export class WorldEffects {
     this.plainLogs = logs.mesh.material as THREE.MeshStandardNodeMaterial;
     this.dome = sky.children[0] as THREE.Mesh;
     this.plainDome = this.dome.material as THREE.MeshBasicNodeMaterial;
-    const [ground, trees, yard] = surroundings.children as THREE.Mesh[];
-    this.casters.push(trees);
+    const [ground, trees, yard, leaves] = surroundings.children as THREE.Mesh[];
+    this.casters.push(trees, leaves);
     yard.traverse((part) => {
       if (part instanceof THREE.Mesh) this.casters.push(part);
     });
-    this.swaps.set('wind', { mesh: trees, plain: trees.material as THREE.Material, make: () => this.swaying(trees) });
-    this.swaps.set('wet', { mesh: ground, plain: ground.material as THREE.Material, make: () => this.wet(ground) });
+    const swap = (effect: Effect, mesh: THREE.Mesh, make: () => THREE.Material) =>
+      this.swaps.push({ effect, mesh, plain: mesh.material as THREE.Material, make });
+    for (const swaying of [trees, leaves]) swap('wind', swaying, () => this.swaying(swaying));
+    swap('wet', ground, () => this.wet(ground));
 
     const smoke = this.createSmoke();
     const haze = new THREE.Group();
@@ -83,8 +85,8 @@ export class WorldEffects {
   apply(on: ReadonlySet<Effect>) {
     this.core.visible = on.has('beams');
     for (const [name, extra] of this.extras) extra.visible = on.has(name);
-    for (const [name, { mesh, plain, make }] of this.swaps) {
-      mesh.material = on.has(name) ? this.once(name, make) : plain;
+    for (const { effect, mesh, plain, make } of this.swaps) {
+      mesh.material = on.has(effect) ? this.once(effect + mesh.id, make) : plain;
     }
     const wood = (['embers', 'pixels', 'beams'] as const).filter((name) => on.has(name));
     this.logs.mesh.material = wood.length ? this.once(wood.join(), () => this.fancyLogs(wood)) : this.plainLogs;
@@ -112,9 +114,8 @@ export class WorldEffects {
   }
 
   private swaying(trees: THREE.Mesh) {
-    // Every species keeps its own colours, which are part of the shape.
-    const { vertexColors, flatShading } = trees.material as THREE.MeshLambertMaterial;
-    const material = new THREE.MeshLambertNodeMaterial({ vertexColors, flatShading });
+    const { color, vertexColors, flatShading } = trees.material as THREE.MeshLambertMaterial;
+    const material = new THREE.MeshLambertNodeMaterial({ color, vertexColors, flatShading });
     // Already where each tree stands. The tops move, the trunks don't.
     const at = positionLocal;
     const phase = at.x.mul(0.35).add(at.z.mul(0.27));

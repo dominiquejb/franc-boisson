@@ -1,17 +1,16 @@
 import * as THREE from 'three/webgpu';
 import { color, mix, mx_noise_float, positionWorld, smoothstep } from 'three/tsl';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { createBirch, createBirchLeaves } from './birch';
+import { BIRCH, createBirch, createBirchLeaves } from './birch';
 import { createParkedCars } from './cars';
 import { createFlagpole } from './flag';
 import { mergeFixed } from './merge';
 import { seededRandom } from './random';
 import { createRoad, createRoadSign, isByTheRoad } from './road-sign';
-import { createForest, pickSpecies, plant } from './trees';
 
 /**
  * Everything beyond the play area: the ground, the trees, and the yard with all that's built
- * or carved. src/visuals/world.ts counts on these three, in this order.
+ * or carved, then the birch's leaves. src/visuals/world.ts counts on these four, in this order.
  */
 export function createSurroundings(): THREE.Group {
   const group = new THREE.Group();
@@ -25,7 +24,7 @@ export function createSurroundings(): THREE.Group {
   // Stays where it is by the campfire, and gets drawn with the rest.
   yard.attach(createBirch());
   mergeFixed(yard);
-  group.add(createGround(), createTrees(yard), yard);
+  group.add(createGround(), createTrees(yard), yard, createBirchLeaves());
   return group;
 }
 
@@ -50,20 +49,21 @@ const CABIN = new THREE.Vector3(-8.5, 0, -11);
 
 /** Gravel areas beside the cabin, in the yard's frame. */
 const PARKING = { left: 3.2, right: 11.2, back: -3.4, front: 3.2 };
-const LANE = { left: 3.6, right: 7, back: -16, front: -3 };
-
-/** The way to the road from the fire, around the Y axis from +X. */
-const ROAD_ANGLE = -1.95;
+const LANE = { left: 3.6, right: 7, back: -34, front: -3 };
+/** Where the gravel meets the road. The trees leave the lane's whole length free. */
+const LANE_END = -16;
 
 /** Where the player can walk around the cabin and cars, as in crates/core/src/layout.rs. */
 const WALKABLE = { left: -5, right: 12.7, back: -6 };
+/** How far a tree's branches can reach. */
+const BRANCHES = 1.9;
 
 function createDriveway() {
   const driveway = new THREE.Group();
   const gravel = new THREE.MeshStandardNodeMaterial({ roughness: 1 });
   const grain = mx_noise_float(positionWorld.mul(9)).mul(0.35).add(0.8);
   gravel.colorNode = color(0x6f6a62).mul(grain);
-  for (const { left, right, back, front } of [PARKING, LANE]) {
+  for (const { left, right, back, front } of [PARKING, { ...LANE, back: LANE_END }]) {
     const patch = new THREE.Mesh(
       new THREE.PlaneGeometry(right - left, front - back).rotateX(-Math.PI / 2),
       gravel,
@@ -97,36 +97,59 @@ function isOnDriveway({ x, z }: THREE.Vector3) {
 }
 
 /** Whether a tree here would have the player walking through its branches. */
-function isInTheWay({ x, z }: THREE.Vector3, reach: number) {
+function isInTheWay({ x, z }: THREE.Vector3) {
   const { left, right, back } = WALKABLE;
-  return x > left - reach && x < right + reach && z > back - reach;
+  return x > left - BRANCHES && x < right + BRANCHES && z > back - BRANCHES;
 }
 
+/** One conifer, in many sizes. */
 function createTrees(yard: THREE.Object3D) {
   const random = seededRandom(5);
-  const trees = createBirchLeaves(random);
-  const pose = new THREE.Object3D();
+  const layers = [
+    new THREE.CylinderGeometry(0.03, 0.045, 0.3, 6).translate(0, 0.1, 0),
+    new THREE.ConeGeometry(0.24, 0.45, 7).translate(0, 0.4, 0),
+    new THREE.ConeGeometry(0.19, 0.4, 7).translate(0, 0.62, 0),
+    new THREE.ConeGeometry(0.13, 0.32, 7).translate(0, 0.84, 0),
+  ];
+  const count = 420;
+  const behindRoad = 40;
+  const trees = new THREE.InstancedMesh(
+    mergeGeometries(layers),
+    new THREE.MeshLambertMaterial({ color: 0x24371f, flatShading: true }),
+    count + behindRoad,
+  );
+  const tree = new THREE.Object3D();
   const inYard = new THREE.Vector3();
-  for (let i = 0; i < 440; i++) {
-    const species = pickSpecies(random);
-    // The last ones close the woods behind the road, which is further away.
-    const isBehindRoad = i >= 390;
-    const angle = isBehindRoad ? ROAD_ANGLE + random(-0.55, 0.55) : random(0, Math.PI * 2);
-    const radius = isBehindRoad ? random(34, 48) : 14 + 26 * random() ** 1.3;
-    const height = random(...species.height) * (0.8 + radius / 70);
-    const reach = species.reach * height;
-    pose.position.set(Math.cos(angle) * radius, 0, Math.sin(angle) * radius);
-    if (pose.position.distanceTo(CABIN) < 5) continue;
-    yard.worldToLocal(inYard.copy(pose.position));
-    if (isOnDriveway(inYard) || isByTheRoad(inYard, reach)) continue;
+  for (let placed = 0; placed < count; ) {
+    const angle = random(0, Math.PI * 2);
+    const radius = 14 + 26 * random() ** 1.3;
+    tree.position.set(Math.cos(angle) * radius, 0, Math.sin(angle) * radius);
+    if (tree.position.distanceTo(CABIN) < 5) continue;
+    if (isOnDriveway(yard.worldToLocal(inYard.copy(tree.position)))) continue;
     // In the yard's frame, so nothing past the fire counts.
-    if (inYard.z < CABIN.length() && isInTheWay(inYard, reach)) continue;
-    pose.scale.set(height * random(0.85, 1.1), height, height * random(0.85, 1.1));
-    pose.rotation.set(random(-0.04, 0.04), random(0, Math.PI * 2), random(-0.04, 0.04));
-    pose.updateMatrix();
-    trees.push(plant(species, pose.matrix, random));
+    const isHidden =
+      (inYard.z < CABIN.length() && isInTheWay(inYard)) ||
+      isByTheRoad(inYard, BRANCHES) ||
+      tree.position.distanceTo(BIRCH) < 2.4;
+    const height = random(4.5, 7.5) * (0.8 + radius / 70);
+    tree.scale.set(height * random(0.8, 1.1), height, height * random(0.8, 1.1));
+    tree.rotation.set(random(-0.04, 0.04), random(0, Math.PI), random(-0.04, 0.04));
+    // Shrunk away rather than skipped, which would rearrange the whole forest.
+    if (isHidden) tree.scale.setScalar(0);
+    tree.updateMatrix();
+    trees.setMatrixAt(placed++, tree.matrix);
   }
-  return createForest(trees);
+  // The woods go on across the road.
+  for (let i = 0; i < behindRoad; i++) {
+    const height = random(5, 9);
+    yard.localToWorld(tree.position.set(random(-20, 26), 0, random(-36, -25)));
+    tree.scale.setScalar(isByTheRoad(yard.worldToLocal(inYard.copy(tree.position)), BRANCHES) ? 0 : height);
+    tree.rotation.set(0, random(0, Math.PI), 0);
+    tree.updateMatrix();
+    trees.setMatrixAt(count + i, tree.matrix);
+  }
+  trees.frustumCulled = false;
+  return trees;
 }
 
 function createCabin() {

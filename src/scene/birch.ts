@@ -1,11 +1,11 @@
 import * as THREE from 'three/webgpu';
 import { color, float, mix, mx_noise_float, smoothstep, texture, uv, vec2, vec3 } from 'three/tsl';
-import { blob, piece } from './trees';
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import { paint } from './merge';
+import { seededRandom } from './random';
 
-type Random = (min?: number, max?: number) => number;
-
-/** At the edge of the camp. Matches `BIRCH` in crates/core/src/layout.rs, which is its solid part. */
-export const BIRCH = new THREE.Vector3(-5.6, 0, -3.0);
+/** Where the trees begin, beside the dark side of the cabin. Matches `BIRCH` in crates/core/src/layout.rs, which is its solid part. */
+export const BIRCH = new THREE.Vector3(-14.45, 0, -10.2);
 
 const HEIGHT = 7.2;
 const RADIUS = { foot: 0.21, top: 0.05 };
@@ -18,7 +18,7 @@ const radiusAt = (height: number) => THREE.MathUtils.lerp(RADIUS.foot, RADIUS.to
 
 /**
  * The one and only Beau bouleau, with the words facing the campfire and the knife still in it.
- * Its leaves are part of the forest, to move with the wind.
+ * Its leaves are apart, to move with the wind.
  */
 export function createBirch(): THREE.Group {
   const birch = new THREE.Group();
@@ -38,7 +38,8 @@ export function createBirch(): THREE.Group {
 }
 
 /** The branches and leaves, high enough to walk under. */
-export function createBirchLeaves(random: Random): THREE.BufferGeometry[] {
+export function createBirchLeaves(): THREE.Mesh {
+  const random = seededRandom(8);
   const parts: THREE.BufferGeometry[] = [];
   const up = new THREE.Vector3(0, 1, 0);
   for (let i = 0; i < 11; i++) {
@@ -51,10 +52,29 @@ export function createBirchLeaves(random: Random): THREE.BufferGeometry[] {
     parts.push(piece(0x8d877a, branch.applyMatrix4(turn).translate(0, from, 0)));
     const { x, y, z } = direction.multiplyScalar(length);
     const size = 0.72 - i * 0.03;
-    parts.push(blob(i % 3 ? 0x5d6124 : 0x7a6a22, random, [x, from + y, z], [size, size * 0.62, size]));
+    parts.push(blob(i % 3 ? 0x5d6124 : 0x7a6a22, random(0, Math.PI), [x, from + y, z], [size, size * 0.62, size]));
   }
-  parts.push(blob(0x5d6124, random, [0, HEIGHT + 0.05, 0], [0.42, 0.6, 0.42]));
-  return parts.map((part) => part.translate(BIRCH.x, 0, BIRCH.z));
+  parts.push(blob(0x5d6124, 0, [0, HEIGHT + 0.05, 0], [0.42, 0.6, 0.42]));
+  // Where the tree stands is part of the shape, as the wind needs to know.
+  const shape = mergeGeometries(parts).translate(BIRCH.x, 0, BIRCH.z);
+  const leaves = new THREE.Mesh(shape, new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: true }));
+  // The wind moves them outside the bounds of the still shape.
+  leaves.frustumCulled = false;
+  return leaves;
+}
+
+/** Leaves and branches come in pieces of a single colour. */
+function piece(color: number, geometry: THREE.BufferGeometry) {
+  const flat = geometry.index ? geometry.toNonIndexed() : geometry;
+  flat.deleteAttribute('uv');
+  paint(flat, new THREE.Color(color));
+  return flat;
+}
+
+/** A clump of leaves. */
+function blob(color: number, turn: number, at: [number, number, number], size: [number, number, number]) {
+  const clump = new THREE.IcosahedronGeometry(1, 0).rotateY(turn).rotateX(turn * 2);
+  return piece(color, clump.scale(...size).translate(...at));
 }
 
 /** White paper bark with dark dashes, black at the foot, and the carving cut through to the wood. */

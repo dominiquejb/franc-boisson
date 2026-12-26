@@ -3,6 +3,7 @@ import { color, mix, mx_noise_float, positionWorld, smoothstep } from 'three/tsl
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { BIRCH, createBirch, createBirchLeaves } from './birch';
 import { createParkedCars } from './cars';
+import { createDeepWoods } from './deep-woods';
 import { createFlagpole } from './flag';
 import { mergeFixed } from './merge';
 import { seededRandom } from './random';
@@ -10,7 +11,8 @@ import { createRoad, createRoadSign, isByTheRoad } from './road-sign';
 
 /**
  * Everything beyond the play area: the ground, the trees, and the yard with all that's built
- * or carved, then the birch's leaves. src/visuals/world.ts counts on these four, in this order.
+ * or carved, then the birch's leaves and the dark behind it
+ * all. src/visuals/world.ts counts on the first four, in this order.
  */
 export function createSurroundings(): THREE.Group {
   const group = new THREE.Group();
@@ -24,7 +26,7 @@ export function createSurroundings(): THREE.Group {
   // Stays where it is by the campfire, and gets drawn with the rest.
   yard.attach(createBirch());
   mergeFixed(yard);
-  group.add(createGround(), createTrees(yard), yard, createBirchLeaves());
+  group.add(createGround(), createTrees(yard), yard, createBirchLeaves(), createDeepWoods());
   return group;
 }
 
@@ -112,7 +114,7 @@ function createTrees(yard: THREE.Object3D) {
     new THREE.ConeGeometry(0.13, 0.32, 7).translate(0, 0.84, 0),
   ];
   const count = 420;
-  const behindRoad = 40;
+  const behindRoad = 16;
   const trees = new THREE.InstancedMesh(
     mergeGeometries(layers),
     new THREE.MeshLambertMaterial({ color: 0x24371f, flatShading: true }),
@@ -142,7 +144,7 @@ function createTrees(yard: THREE.Object3D) {
   // The woods go on across the road.
   for (let i = 0; i < behindRoad; i++) {
     const height = random(5, 9);
-    yard.localToWorld(tree.position.set(random(-20, 26), 0, random(-36, -25)));
+    yard.localToWorld(tree.position.set(random(-16, 16), 0, random(-28, -23)));
     tree.scale.setScalar(isByTheRoad(yard.worldToLocal(inYard.copy(tree.position)), BRANCHES) ? 0 : height);
     tree.rotation.set(0, random(0, Math.PI), 0);
     tree.updateMatrix();

@@ -33,7 +33,8 @@ impl Game {
         self.write_log_state();
     }
 
-    /// Times in seconds, where 0 means there's no limit. Penalties in points.
+    /// Times in seconds, where 0 means there's no limit. Penalties and rewards in points.
+    #[allow(clippy::too_many_arguments)]
     pub fn set_rules(
         &mut self,
         grace: f32,
@@ -41,6 +42,8 @@ impl Game {
         sit: f32,
         place_penalty: u32,
         sit_penalty: u32,
+        collapse_penalty: u32,
+        collapse_reward: u32,
     ) {
         self.core.set_rules(Rules {
             grace,
@@ -48,6 +51,8 @@ impl Game {
             sit,
             place_penalty,
             sit_penalty,
+            collapse_penalty,
+            collapse_reward,
         });
     }
 
@@ -229,6 +234,16 @@ impl Game {
     /// Who placed the latest log.
     pub fn last_award_seat(&self) -> usize {
         self.core.last_award().map_or(0, |award| award.seat)
+    }
+
+    /// Who made the tower collapse, then how many points each seat gained or lost by it.
+    /// Empty while it stands, or if there was no company.
+    pub fn collapse(&self) -> Vec<i32> {
+        self.core.collapse().map_or_else(Vec::new, |collapse| {
+            let mut out = vec![collapse.culprit as i32];
+            out.extend(collapse.changes);
+            out
+        })
     }
 
     /// What logs have hit since the last call. Six floats each: log, position, speed

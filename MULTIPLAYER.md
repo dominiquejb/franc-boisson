@@ -22,7 +22,7 @@ Whatever you decide below, these have to exist.
 | **Name tags and turn signs** | Who is who, and a very obvious "IT'S YOUR TURN" | S |
 | **Smooth movement** | Others' positions arrive some 10 times a second and are blended in between | S |
 | **Sounds from others** | Footsteps, burps and logs from where they stand. Our 3D sound already does the hard part | S |
-| **Points for a collapse** | Already decided in PLAN.md, except for the amounts | S |
+| **Points for a collapse** | Built, see PLAN.md | S |
 | **When things go wrong** | Someone leaves, loses the connection, falls asleep, or hides the tab during their turn | M |
 | **Same version for everyone** | Someone with yesterday's version still open gets asked to reload | S |
 | **A pause that isn't** | Esc opens the menu, but the world goes on | S |
@@ -113,8 +113,8 @@ look**. What changes along the way:
 
 | # | Question | Recommendation |
 |---|---|---|
-| 5 | How does a match end? | **Decided: there are no rounds, just one campfire that everyone takes turns adding logs to.** Still open is who wins. Recommended: the collapse ends the game, as it does alone, and most points wins once the culprit has paid. Anyone can then start a new fire |
-| 6 | What does a collapse cost, and what do the others get? | The culprit loses 1,000. The one before gains 500, then 250, and so on, down to zero for the last |
+| 5 | How does a match end? | **Decided: there are no rounds, just one campfire that everyone takes turns adding logs to.** **Built**: the collapse ends the game, and most points wins once the culprit has paid. Anyone can then start a new fire |
+| 6 | What does a collapse cost, and what do the others get? | **Built**: the culprit loses 1,000. The one before gains 500, then 250, and so on, down to zero for the last |
 | 7 | What if someone takes forever? | **Decided: everything has a timer**, in your face for the last 5 seconds, and being late is punished. **Built**: 60 seconds for a turn and 15 to sit down, all in `src/timers.ts`. Whoever is next runs the wait for the benches, going by where the others say they're sitting |
 | 8 | Someone leaves or loses the connection? | **Built**: they're skipped, and get their seat and points back with the same link. Later, their character could fall asleep on a bench instead of vanishing |
 | 9 | Can people join halfway? | **Built**: yes, with zero points |
@@ -172,8 +172,8 @@ Each step can be tried on its own, and playing alone keeps working all along.
      copy your seat. Esc frees the mouse to switch windows.
 3. **Taking turns** (done with step 2): one shared tower, passed on each turn. *From here on it's
    a game.*
-4. **A whole game**: timers and sitting down between turns (both done), points for a collapse, an
-   ending, and friends' sounds.
+4. **A whole game**: timers and sitting down between turns (both done), points for a collapse and
+   an ending (both done), and friends' sounds.
 5. **Real characters** (first version done), designed on their own test page.
 6. **Proximity voice chat**, with moving mouths.
 7. **Mayhem**: powers against others, the firewood run, health, falling over.

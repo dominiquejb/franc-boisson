@@ -78,19 +78,21 @@ First guesses, to be tuned:
   period counts. Waiting for a log to settle doesn't.
 - Drunkenness goes from ×1 when sober to ×2 when fully drunk.
 
-### Points for a collapse (Decided, not built)
+### Points for a collapse (Built)
 
 For multiplayer, on top of the scoring above. When a player makes the tower collapse:
 
-- That player loses points.
-- The player who went just before them gains some points, the one before that a
-  bit less, and so on back through the turn order.
-- The last of the other players in that order gains zero.
+- That player loses 1,000 points, or all they have if that's less.
+- The player who went just before them gains 500, the one before that 250, and so on back
+  through the turn order, half as much each time.
+- The last of the other players in that order gains zero. With only two players, the other
+  one gets the 500.
+- Most points wins the fire, once everyone has paid. A tower that burns away counts too.
+
+The amounts are in `COLLAPSE` in `src/timers.ts`. Leaving before the tower falls still avoids
+the bill.
 
 There are no rounds: everyone takes turns on one campfire (decided 25 December 2026).
-
-Open: the actual amounts, and who wins when it collapses. Suggestions are in questions 5 and 6 of
-[MULTIPLAYER.md](MULTIPLAYER.md).
 
 ### Prototype rules (first guesses, to be tuned)
 
@@ -604,7 +606,7 @@ Left, if that isn't enough:
       placing logs, and a layout that fits. It replaces the message phones get now.
       Needs the performance work first.
 - [x] Scoring for each log, and a best score.
-- [ ] Points for a collapse. Multiplayer is there now, so nothing holds it up.
+- [x] Points for a collapse.
 - [ ] Tune the scoring by playing.
 - [ ] Sound (see Sound above), in this order:
   - [x] Sound engine: 3D positions, volume and mute, starting with START.

@@ -2,6 +2,7 @@ import type { Game } from './wasm/game';
 import { find, setText } from './dom';
 import { formatPoints, type Scoring } from './scoring';
 import { pickFailShout } from './shouts';
+import { Verdict } from './verdict';
 
 /** Match `Phase` and `Hint` in crates/core/src/turns.rs. */
 export const Phase = { Grace: 0, Building: 1, Collapsed: 2, Waiting: 3 } as const;
@@ -16,12 +17,16 @@ export class Hud {
   private readonly speed = find('#speed');
   private readonly message = find('#message');
   private readonly over = find('#over');
+  private readonly verdict: Verdict;
   private latest?: HTMLElement;
 
   constructor(
     private readonly game: Game,
     private readonly scoring: Scoring,
-  ) {}
+    nameOf: (seat: number) => string,
+  ) {
+    this.verdict = new Verdict(game, nameOf);
+  }
 
   /**
    * `nearby` is what the player can do with the thing they are looking at. `other` is who has
@@ -78,11 +83,16 @@ export class Hud {
   private showResult(other: string | undefined, isShared: boolean) {
     const { game, scoring } = this;
     const { earlierBest } = scoring;
-    const best = scoring.isNewBest ? ' · New best!' : earlierBest > 0 ? ` · Best ${formatPoints(earlierBest)}` : '';
+    const height = formatHeight(game.tower_height());
     setText(find('#over .shout'), pickFailShout());
+    const verdict = this.verdict.show(height);
+    // On a line of its own, as the points above it are what's left after paying.
+    const record = scoring.isNewBest ? `Your new best: ${formatPoints(scoring.highest)}!` : earlierBest > 0 ? `Your best is still ${formatPoints(earlierBest)}` : '';
+    setText(find('#over .record'), verdict ? record : '');
+    const best = scoring.isNewBest ? ' · New best!' : earlierBest > 0 ? ` · Best ${formatPoints(earlierBest)}` : '';
     setText(
       find('#over .result'),
-      `${other ? `${other} dropped the tower!` : isShared ? 'You dropped the tower!' : 'The tower fell!'} ${isShared ? 'You have ' : ''}${formatPoints(game.score())} points, ${formatHeight(game.tower_height())} high${best}`,
+      verdict ?? `${other ? `${other} dropped the tower!` : isShared ? 'You dropped the tower!' : 'The tower fell!'} ${isShared ? 'You have ' : ''}${formatPoints(game.score())} points, ${height} high${best}`,
     );
   }
 

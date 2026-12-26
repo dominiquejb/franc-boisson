@@ -13,6 +13,8 @@ const RULES: Rules = Rules {
     sit: 10.0,
     place_penalty: 40,
     sit_penalty: 25,
+    collapse_penalty: 1000,
+    collapse_reward: 500,
 };
 
 /// The first turn has begun before the others came.

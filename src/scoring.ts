@@ -3,6 +3,7 @@ import type { Game } from './wasm/game';
 import type { CanBurst } from './scene/can-burst';
 import type { Sounds } from './sound/sounds';
 import { find, setText } from './dom';
+import { Phase } from './hud';
 import { pickShout } from './shouts';
 
 const BEST_KEY = 'best-score';
@@ -25,6 +26,10 @@ export class Scoring {
   /** The score that has reached the scoreboard, and what it shows while counting up to them. */
   private landed = 0;
   private shown = 0;
+  /** The most points this round, even if some were lost since. */
+  private peak = 0;
+  /** The most the scoreboard has shown, which follows once points land. */
+  private shownPeak = 0;
   /** Counts restarts, so that points still in the air from an earlier round don't land. */
   private round = 0;
 
@@ -50,7 +55,11 @@ export class Scoring {
 
   /** Whether this round has beaten an earlier one. */
   get isNewBest() {
-    return this.best > 0 && this.game.score() > this.best;
+    return this.best > 0 && this.peak > this.best;
+  }
+
+  get highest() {
+    return this.peak;
   }
 
   update(delta: number, camera: THREE.Camera, playerName: string) {
@@ -58,19 +67,24 @@ export class Scoring {
     if (turn < this.turn) this.reset();
     else if (turn > this.turn) this.celebrate(camera);
     this.turn = turn;
-    // Punished for being late.
-    this.landed = Math.min(this.landed, this.game.score());
+    const score = this.game.score();
+    // Saved right away, in case the page is closed before the tower falls.
+    if (score > this.peak && score > this.best) localStorage.setItem(BEST_KEY, String(score));
+    this.peak = Math.max(this.peak, score);
+    // Punished for being late, or everybody settling up after a collapse, which can also pay.
+    this.landed = this.game.phase() === Phase.Collapsed ? score : Math.min(this.landed, score);
 
     this.shown = THREE.MathUtils.damp(this.shown, this.landed, 9, delta);
     if (this.landed - this.shown < 1) this.shown = this.landed;
     setText(this.name, playerName);
     setText(this.score, formatPoints(this.shown));
-    setText(this.bestLine, `Best ${formatPoints(Math.max(this.best, this.shown))}`);
+    this.shownPeak = Math.max(this.shownPeak, this.shown);
+    setText(this.bestLine, `Best ${formatPoints(Math.max(this.best, this.shownPeak))}`);
   }
 
   private reset() {
     this.round++;
-    this.landed = this.shown = 0;
+    this.landed = this.shown = this.peak = this.shownPeak = 0;
     this.best = Number(localStorage.getItem(BEST_KEY)) || 0;
     for (const pop of this.root.querySelectorAll('.pop')) pop.remove();
   }
@@ -82,8 +96,6 @@ export class Scoring {
     const [points, height, speed, drink, x, y, z] = award;
     const friend = this.friendAt(this.game.last_award_seat());
     const total = this.game.score();
-    // Saved right away, in case the page is closed before the tower falls.
-    if (total > this.best) localStorage.setItem(BEST_KEY, String(total));
     this.at.set(x, y, z);
     if (!this.isStill) this.cans.burst(this.at, 25 + points / 7);
     this.sounds.score(points, this.at);

@@ -17,6 +17,10 @@ pub struct Rules {
     pub sit: f32,
     pub place_penalty: u32,
     pub sit_penalty: u32,
+    /// For whoever makes the tower collapse, with company.
+    pub collapse_penalty: u32,
+    /// For the player just before them. It halves for each one before that.
+    pub collapse_reward: u32,
 }
 
 impl Default for Rules {
@@ -28,6 +32,8 @@ impl Default for Rules {
             sit: 0.0,
             place_penalty: 0,
             sit_penalty: 0,
+            collapse_penalty: 0,
+            collapse_reward: 0,
         }
     }
 }

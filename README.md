@@ -21,8 +21,7 @@ the lit windows of a cabin behind.](docs/screenshot.jpg)
 
 ## The game
 
-*This is the vision. You can already do most of it, but beer has no powers yet, and dropping
-the tower costs you nothing but your dignity.*
+*This is the vision. You can already do most of it, but beer has no powers yet.*
 
 Take turns adding a log to a tower built on the fire. Make it collapse and you
 lose points, while the players who went just before you gain some.
@@ -115,7 +114,7 @@ trees, a birch with "Beau bouleau" carved into it.
 
 ## Status
 
-**Pre-alpha prototype, version 0.10.2.** You can stack logs, drink and chase your best
+**Pre-alpha prototype, version 0.11.0.** You can stack logs, drink and chase your best
 score with up to five friends. Or alone, which is less sad than it sounds. It also has a start menu.
 
 ![The start menu: a glowing "Franc-Boisson" title over the campsite at night, a box for
@@ -136,8 +135,8 @@ and his tuque over one eye. His staff of taped beer cans grows each time.](docs/
 | --- | --- |
 | Online multiplayer for up to six, joined by link | Voice chat by the fire |
 | Walking, running and jumping around the camp | Friends' footsteps and other noises |
-| Turns, grace period, time limits and collapse | Points lost and won when the tower falls |
-| Points for height, speed and drunkenness, shouts and a best score | A health bar, and burns from the fire |
+| Turns, grace period, time limits and collapse | A slow-motion replay of the collapse |
+| Points for height, speed and drunkenness, and a bill for whoever drops the tower | A health bar, and burns from the fire |
 | 36 uniquely shaped logs per pile | Powers for every beer |
 | Logs that catch fire, shrink and turn to ash | Distant car pulls and a campfire radio |
 | A fire that grows and fades with its fuel | Québec trees, road sign and the birch |

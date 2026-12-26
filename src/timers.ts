@@ -23,3 +23,17 @@ export const PENALTIES = {
   /** No log on the tower in time. The turn goes to the next player. */
   placeLog: 100,
 };
+
+/**
+ * What it costs to drop the tower with friends around, in points. Burning it down by doing nothing
+ * counts too. Alone, it's free.
+ */
+export const COLLAPSE = {
+  /** For whoever did it. They can't go below zero either. */
+  penalty: 1000,
+  /**
+   * For the player just before them, who left it like that. The one before gets half, the one before
+   * that half again, and the last one nothing. With only two players, the other one gets it all.
+   */
+  reward: 500,
+};

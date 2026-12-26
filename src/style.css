@@ -325,6 +325,69 @@ body {
   font-weight: 600;
 }
 
+/* With friends there's a lot more to read. */
+#over.shared {
+  gap: 0.6rem;
+}
+
+#over.shared h2 {
+  font-size: clamp(3rem, min(9vw, 15vh), 7rem);
+}
+
+#over table {
+  border-spacing: 0 0.2rem;
+  font-size: 1.1rem;
+  font-variant-numeric: tabular-nums;
+}
+
+#over:not(.shared) table,
+#over p:empty {
+  display: none;
+}
+
+#over td {
+  padding: 0.1rem 0.8rem;
+  background: #0b0d14b3;
+  text-align: left;
+}
+
+#over .change,
+#over .total {
+  font-weight: 800;
+  text-align: right;
+}
+
+#over .change {
+  color: #9be37a;
+}
+
+#over .total {
+  color: #ffc86b;
+}
+
+#over .culprit .change {
+  color: #ff7a5c;
+}
+
+#over .unchanged .change {
+  color: inherit;
+}
+
+#over .winning td {
+  background: #6b3d08d9;
+  color: #fff;
+}
+
+#over .winning .who::before {
+  content: '👑 ';
+}
+
+#over .winner {
+  color: #fff;
+  font-size: 1.5rem;
+  font-weight: 800;
+}
+
 #over .again {
   margin-top: 1.5rem;
   color: #fff;
@@ -345,6 +408,11 @@ body {
   font: inherit;
   text-shadow: none;
   animation: press 1.2s 2s infinite;
+}
+
+#over.shared .again {
+  margin-top: 0.5rem;
+  font-size: 1.5rem;
 }
 
 /* Points still in the air would fly over it. */

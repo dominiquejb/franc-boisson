@@ -7,6 +7,15 @@ When something changes for players, add a section here and set the same number i
 `package.json`: the middle number goes up for new things to do, the last one for
 fixes and touch-ups.
 
+## 0.11.0 (2026-12-26)
+
+- Drop the tower with friends around and it costs you 1,000 points, or everything you have. Whoever
+  went just before you gets 500 for leaving it like that, the one before gets half, and so on. The
+  last one gets nothing, as is tradition.
+- With friends, GAME OVER now names the guilty, shows who profited, and crowns whoever wins the fire.
+- Your best score now counts the most points you had in a round, even if you then lost them all
+  like a champion.
+
 ## 0.10.2 (2026-12-26)
 
 - The northern lights work in Zen and Firefox too. Until now they switched off the whole sky there,

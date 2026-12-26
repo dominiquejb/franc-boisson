@@ -7,6 +7,11 @@ When something changes for players, add a section here and set the same number i
 `package.json`: the middle number goes up for new things to do, the last one for
 fixes and touch-ups.
 
+## 0.10.1 (2026-12-26)
+
+- The server where friends find each other has moved, so playing together works again. Nobody
+  helped it carry the couch.
+
 ## 0.10.0 (2026-12-26)
 
 - Sit down! E puts you on the nearest bench, and gets you up again. There's room for two on each,

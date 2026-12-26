@@ -60,7 +60,7 @@ export function mergeFixed(group: THREE.Object3D) {
 }
 
 /** Moves a material's colour into the shape itself. */
-function paint(geometry: THREE.BufferGeometry, { r, g, b }: THREE.Color) {
+export function paint(geometry: THREE.BufferGeometry, { r, g, b }: THREE.Color) {
   const colors = new Float32Array(geometry.getAttribute('position').count * 3);
   for (let i = 0; i < colors.length; i += 3) colors.set([r, g, b], i);
   geometry.setAttribute('color', new THREE.BufferAttribute(colors, 3));

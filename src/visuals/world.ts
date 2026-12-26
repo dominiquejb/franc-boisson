@@ -112,8 +112,9 @@ export class WorldEffects {
   }
 
   private swaying(trees: THREE.Mesh) {
-    const { color: green, flatShading } = trees.material as THREE.MeshLambertMaterial;
-    const material = new THREE.MeshLambertNodeMaterial({ color: green, flatShading });
+    // Every species keeps its own colours, which are part of the shape.
+    const { vertexColors, flatShading } = trees.material as THREE.MeshLambertMaterial;
+    const material = new THREE.MeshLambertNodeMaterial({ vertexColors, flatShading });
     // Already where each tree stands. The tops move, the trunks don't.
     const at = positionLocal;
     const phase = at.x.mul(0.35).add(at.z.mul(0.27));

@@ -5,13 +5,13 @@
 //! That only works between identical versions of the game.
 
 use crate::fire::in_pit;
-use crate::score::Award;
+use crate::score::{Award, Collapse};
 use crate::seats::{MAX_PLAYERS, Seat};
 use crate::{Game, Held, Hint, Hits, Phase, Rules, Turns};
 use rapier3d::prelude::*;
 
 /// Change this along with anything below.
-const FORMAT: u32 = 2;
+const FORMAT: u32 = 3;
 /// Metres and radians per second.
 const RESTING_SPEED: f32 = 0.05;
 const RESTING_SPIN: f32 = 0.4;
@@ -118,6 +118,7 @@ struct Save {
     choosing_seconds: f32,
     tower_height: f32,
     award: Option<Award>,
+    collapse: Option<Collapse>,
     held: Option<Held>,
     /// Nothing for ash.
     logs: Vec<Option<SavedLog>>,
@@ -137,6 +138,7 @@ impl Save {
             choosing_seconds: 0.0,
             tower_height: 0.0,
             award: None,
+            collapse: None,
             held: None,
             logs: Vec::new(),
         }
@@ -178,7 +180,8 @@ impl Save {
 
         let mut has_award = self.award.is_some();
         let mut has_held = self.held.is_some();
-        codec.flags(&mut [&mut has_award, &mut has_held]);
+        let mut has_collapse = self.collapse.is_some();
+        codec.flags(&mut [&mut has_award, &mut has_held, &mut has_collapse]);
         if has_award {
             let award = self.award.get_or_insert_default();
             let mut seat = award.seat as u32;
@@ -197,6 +200,18 @@ impl Save {
             held.log = log as usize;
             codec.vector(&mut held.target);
             codec.rotation(&mut held.rotation);
+        }
+
+        if has_collapse {
+            let collapse = self.collapse.get_or_insert_default();
+            let mut culprit = collapse.culprit as u32;
+            codec.number(&mut culprit);
+            collapse.culprit = culprit as usize;
+            for change in &mut collapse.changes {
+                let mut bits = change.cast_unsigned();
+                codec.number(&mut bits);
+                *change = bits.cast_signed();
+            }
         }
 
         for slot in &mut self.logs {
@@ -232,6 +247,7 @@ impl Save {
             && (self.current as usize) < self.seats.len()
             && Phase::from_number(self.phase).is_some()
             && Hint::from_number(self.hint).is_some()
+            && (self.collapse).is_none_or(|collapse| collapse.culprit < self.seats.len())
             && self.held.as_ref().is_none_or(|held| {
                 is_turned(held.rotation) && self.logs.get(held.log).is_some_and(Option::is_some)
             })
@@ -284,6 +300,7 @@ impl Game {
             choosing_seconds: self.score.seconds,
             tower_height: self.score.tower_height,
             award: self.score.last,
+            collapse: self.score.collapse,
             held: self.held.clone(),
             logs: logs.collect(),
         };
@@ -332,6 +349,7 @@ impl Game {
         self.score.seconds = save.choosing_seconds;
         self.score.tower_height = save.tower_height;
         self.score.last = save.award;
+        self.score.collapse = save.collapse;
         // Nobody who comes back in the middle of their turn is still holding on.
         self.held = save.held.filter(|_| !self.is_my_turn());
 

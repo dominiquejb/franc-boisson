@@ -1,6 +1,6 @@
-//! Points for each log that comes to rest on the tower.
+//! Points for each log that comes to rest on the tower, and for its collapse.
 
-use crate::Game;
+use crate::{Game, MAX_PLAYERS};
 use rapier3d::prelude::Vector;
 
 /// The higher a log lies, the more it's worth.
@@ -21,9 +21,20 @@ pub struct Award {
     pub position: Vector,
 }
 
+/// Who made the tower collapse, and what that did to everybody's points.
+#[derive(Clone, Copy, PartialEq, Eq, Debug, Default)]
+pub struct Collapse {
+    /// Kept here, as the turn passes on if they storm off.
+    pub culprit: usize,
+    /// For each seat. The culprit can lose less than the penalty, as nobody goes below zero.
+    pub changes: [i32; MAX_PLAYERS],
+}
+
 #[derive(Default)]
 pub(crate) struct Score {
     pub last: Option<Award>,
+    /// Nothing while the tower stands, or when it fell with nobody else around.
+    pub collapse: Option<Collapse>,
     /// Time spent choosing and placing this turn's log.
     pub seconds: f32,
     pub tower_height: f32,
@@ -74,6 +85,33 @@ impl Game {
 
     pub fn last_award(&self) -> Option<Award> {
         self.score.last
+    }
+
+    /// How the collapse was paid for. Nothing if there was none, or no company.
+    pub fn collapse(&self) -> Option<Collapse> {
+        self.score.collapse
+    }
+
+    /// The current player pays, and those who went before them profit, each half as much as
+    /// the next. The last one gets nothing, unless there's only one. Call once per collapse.
+    pub(crate) fn settle_collapse(&mut self) {
+        let others = self.seats.others_before();
+        if others.is_empty() {
+            return;
+        }
+        let culprit = self.seats.current;
+        let before: Vec<u32> = self.seats.list.iter().map(|seat| seat.points).collect();
+        self.punish(1 << culprit, self.rules.collapse_penalty);
+        let winners = (others.len() - 1).max(1);
+        for (i, &seat) in others[..winners].iter().enumerate() {
+            let points = &mut self.seats.list[seat].points;
+            *points = points.saturating_add(self.rules.collapse_reward >> i);
+        }
+        let mut changes = [0; MAX_PLAYERS];
+        for (seat, &points) in before.iter().enumerate() {
+            changes[seat] = self.points(seat).wrapping_sub(points) as i32;
+        }
+        self.score.collapse = Some(Collapse { culprit, changes });
     }
 
     /// What a log let go of right now would be multiplied by for speed.

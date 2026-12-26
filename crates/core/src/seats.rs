@@ -55,6 +55,16 @@ impl Seats {
             .find(|&seat| self.list[seat].is_here)
             .unwrap_or(self.current)
     }
+
+    /// The others who are here, from the one who went just before the current player
+    /// and back through the turn order.
+    pub fn others_before(&self) -> Vec<usize> {
+        let count = self.list.len();
+        (1..count)
+            .map(|step| (self.current + count - step) % count)
+            .filter(|&seat| self.list[seat].is_here)
+            .collect()
+    }
 }
 
 impl Game {

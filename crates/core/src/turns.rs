@@ -210,6 +210,7 @@ impl Game {
         if fallen || burned_away {
             self.turns.phase = Phase::Collapsed;
             self.turns.hint = Hint::None;
+            self.settle_collapse();
             return;
         }
 

@@ -16,7 +16,7 @@ import { Sounds } from './sound/sounds';
 import { settings } from './settings';
 import { SettingsPage } from './settings-page';
 import { Stats } from './stats';
-import { PENALTIES, TIMERS } from './timers';
+import { COLLAPSE, PENALTIES, TIMERS } from './timers';
 import { Updates } from './updates';
 import { CanInHand } from './scene/can-in-hand';
 import { Cooler } from './scene/cooler';
@@ -55,7 +55,7 @@ async function start() {
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
 
   const game = new Game(randomSeed());
-  game.set_rules(TIMERS.frozenTower, TIMERS.placeLog, TIMERS.sitDown, PENALTIES.placeLog, PENALTIES.sitDown);
+  game.set_rules(TIMERS.frozenTower, TIMERS.placeLog, TIMERS.sitDown, PENALTIES.placeLog, PENALTIES.sitDown, COLLAPSE.penalty, COLLAPSE.reward);
   const scene = new THREE.Scene();
   scene.fog = new THREE.Fog(0x0c1630, 14, 60);
   const camera = new THREE.PerspectiveCamera(65, 1, 0.05, 200);
@@ -134,7 +134,7 @@ async function start() {
   );
   const drinking = new Drinking(game, can, staff, sounds);
   cooler.onTake = (kind) => drinking.take(kind);
-  const hud = new Hud(game, scoring);
+  const hud = new Hud(game, scoring, (seat) => multiplayer.nameOf(seat));
   const clock = new Clock(game, hud, sounds, (seat) => multiplayer.nameOf(seat));
   const benches = new Benches(game, camera);
   const showNewFire = () => {

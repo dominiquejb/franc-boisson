@@ -1,0 +1,25 @@
+crates/core/src/layout.rs
+  s_22df1b3ed801e7::t_d6ed024919056d 243,245
+src/scene/birch.ts
+  s_22df1b3ed801e7::t_f706f2e61b83a4 3-5,7-8,21,41-42,55,57-77
+src/scene/surroundings.ts
+  s_22df1b3ed801e7::t_4e5abafb5138fd 4,13,27,52-54,58-59,66,100,102,105,108-121,123-128,130-149,151-152
+src/visuals/world.ts
+  s_22df1b3ed801e7::t_ccac8499ff0dcc 9,24,45-46,50-53,88-89,117-118
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "c114dcccce8838b7018ef5f95847766a79c6ce74",
+  "prompts": {},
+  "sessions": {
+    "s_22df1b3ed801e7": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "6f99a6da-db87-4fb6-b3b6-da80510c8d6a",
+        "model": "unknown"
+      },
+      "human_author": "Dominique Jacques-Brissette <dominique@spellbook.legal>"
+    }
+  }
+}

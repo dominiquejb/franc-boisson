@@ -9,10 +9,12 @@ const SERVER: string = import.meta.env.DEV ? `ws://${location.hostname}:8787` : 
 const KEY = 'room-key';
 /** Longer after every failure. */
 const RETRY_MS = [500, 1000, 2000, 4000];
+/** While the others are on another version. */
+const KNOCK_MS = 3000;
 
 export const hasServer = SERVER !== '';
 
-export type Trouble = 'version' | 'full' | 'replaced' | 'unreachable';
+export type Trouble = 'full' | 'replaced' | 'unreachable';
 
 interface Handlers {
   onMessage(message: Exclude<ToPlayer, { type: 'refused' }>): void;
@@ -20,6 +22,8 @@ interface Handlers {
   onFire(bytes: Uint8Array): void;
   /** It keeps trying to come back, unless it calls `onTrouble`. */
   onLost(): void;
+  /** The others have another version. It keeps trying, as they'll have ours sooner or later. */
+  onOtherVersion(): void;
   onTrouble(trouble: Trouble): void;
 }
 
@@ -29,6 +33,7 @@ export class Room {
   private round = 0;
   private failures = 0;
   private hasBeenIn = false;
+  private isOtherVersion = false;
 
   constructor(
     private readonly code: string,
@@ -67,12 +72,15 @@ export class Room {
 
   private hear(message: ToPlayer) {
     if (message.type === 'refused') {
-      this.handlers.onTrouble(message.reason);
+      this.isOtherVersion = message.reason === 'version';
+      if (message.reason === 'version') this.handlers.onOtherVersion();
+      else this.handlers.onTrouble(message.reason);
       return;
     }
     if (message.type === 'welcome') {
       this.failures = 0;
       this.hasBeenIn = true;
+      this.isOtherVersion = false;
     }
     if ('round' in message) this.round = message.round;
     this.handlers.onMessage(message);
@@ -87,7 +95,10 @@ export class Room {
   }
 
   private onClose(code: number) {
-    if (code === Closed.Refused) return;
+    if (code === Closed.Refused) {
+      if (this.isOtherVersion) this.retry(KNOCK_MS);
+      return;
+    }
     if (code === Closed.Replaced) {
       this.handlers.onTrouble('replaced');
       return;
@@ -97,7 +108,10 @@ export class Room {
       return;
     }
     this.handlers.onLost();
-    const delay = RETRY_MS[Math.min(this.failures++, RETRY_MS.length - 1)];
+    this.retry(RETRY_MS[Math.min(this.failures++, RETRY_MS.length - 1)]);
+  }
+
+  private retry(delay: number) {
     setTimeout(() => {
       // No use while nobody is looking, as the server would only drop them again.
       if (!document.hidden) this.connect();

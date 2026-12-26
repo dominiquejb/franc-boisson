@@ -1,7 +1,6 @@
 import * as THREE from 'three/webgpu';
 import { uniform } from 'three/tsl';
 import init, { Game } from './wasm/game';
-import { version } from '../package.json';
 import { Controls } from './controls';
 import { Drinking } from './drinking';
 import { Hud, Phase } from './hud';
@@ -14,6 +13,7 @@ import { Sounds } from './sound/sounds';
 import { settings } from './settings';
 import { SettingsPage } from './settings-page';
 import { Stats } from './stats';
+import { Updates } from './updates';
 import { CanInHand } from './scene/can-in-hand';
 import { Cooler } from './scene/cooler';
 import { DrunkView } from './scene/drunk-view';
@@ -36,7 +36,7 @@ const randomSeed = () => crypto.getRandomValues(new Uint32Array(1))[0];
 
 const message = document.querySelector<HTMLElement>('#message')!;
 
-document.querySelector('#version')!.textContent = `v${version}`;
+const updates = new Updates();
 
 async function start() {
   const canvas = document.querySelector<HTMLCanvasElement>('#game')!;
@@ -134,8 +134,10 @@ async function start() {
     logs.rebuild();
     cooler.restock();
     scoring.catchUp();
+    // The best moment to find out about a new version is when nothing is built yet.
+    updates.check();
   };
-  const multiplayer = new Multiplayer(game, logs, cooler, scene, showNewFire, () => hud.announce('À ton tour!', 'Everybody is watching.'));
+  const multiplayer = new Multiplayer(game, logs, cooler, scene, showNewFire, () => hud.announce('À ton tour!', 'Everybody is watching.'), () => updates.check());
   const controls = new Controls(canvas, camera, game, logs, cooler, () => {
     // With friends, everyone has to start over together.
     if (multiplayer.restart()) return;
@@ -157,6 +159,8 @@ async function start() {
   let fireSpeed = 1;
   await renderer.setAnimationLoop((now: number) => {
     timer.update(now);
+    const hasTower = game.tower_size() > 0 || game.phase() === Phase.Collapsed;
+    updates.update(menu.isOpen || multiplayer.isLeftBehind || !hasTower, () => menu.keepName());
     resolution.update(now);
     stats.update(now);
     // A long stall shouldn't become a leap.

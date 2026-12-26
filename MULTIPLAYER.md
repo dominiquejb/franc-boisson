@@ -157,7 +157,13 @@ Each step can be tried on its own, and playing alone keeps working all along.
    - Anyone can start a new fire with R after a collapse, and everybody gets the same one.
    - If the server can't be reached, you play alone.
    - The cooler is shared too: an open lid, and the beers that are gone.
-   - Everyone needs the same version of the game. After an update, all reload the page.
+   - Everyone needs the same version of the game, so it keeps itself up to date (`src/updates.ts`).
+     Every build writes `version.txt`, with only the version from `package.json`. Open games read it
+     at the start, every two minutes, when their tab comes back and at every new fire. If it says
+     something else, they refresh as soon as there's no tower to lose.
+   - So **every push that changes the game needs a new version number**, or open games won't notice.
+   - Someone with a newer version than their friends keeps knocking until those start a new fire.
+     Versions before 0.7.3 don't check, so those need one last reload by hand.
    - To try it by yourself, open the invite link in **two windows side by side**. Two tabs won't do,
      as the hidden one falls asleep. Paste the link rather than duplicating the tab, which would
      copy your seat. Esc frees the mouse to switch windows.

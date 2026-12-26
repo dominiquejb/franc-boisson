@@ -47,6 +47,11 @@ export class Menu {
     });
   }
 
+  /** For after refreshing the page, even if they were still typing. */
+  keepName() {
+    if (this.open) localStorage.setItem(NAME_KEY, this.input.value.trim());
+  }
+
   get isOpen() {
     return this.open;
   }

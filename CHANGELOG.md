@@ -7,6 +7,14 @@ When something changes for players, add a section here and set the same number i
 `package.json`: the middle number goes up for new things to do, the last one for
 fixes and touch-ups.
 
+## 0.7.3 (2026-12-26)
+
+- The game keeps itself up to date. When a new version is out, it refreshes by itself in the start
+  menu or before the first log. It never takes away a tower: with one standing, the bottom of the
+  screen says that you get the new version with the next fire.
+- If you join friends who are still on an older version, you get in as soon as they start their
+  next fire, without reloading anything.
+
 ## 0.7.2 (2026-12-26)
 
 - When a friend opens the cooler, you see and hear it open too, and the beers they take are gone

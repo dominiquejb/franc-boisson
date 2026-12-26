@@ -22,7 +22,6 @@ const SIGN_OF_LIFE_SECONDS = 2;
 const ELBOW_ROOM = [0, 1, -1, 2, -2, 3];
 
 const TROUBLES: Record<Trouble, string> = {
-  version: 'Your friends have another version of the game. Everybody should reload the page.',
   full: `That campfire is full: ${MAX_PLAYERS} players is the most. You're playing alone.`,
   replaced: 'You joined again from another tab, so this one is playing alone.',
   unreachable: "Can't reach your friends' campfire right now. You're playing alone. Reload to try again.",
@@ -41,6 +40,7 @@ export class Multiplayer {
   private hasArrived = false;
   /** The next campfire replaces ours, whoever's turn we think it is. */
   private isNewcomer = false;
+  private isOtherVersion = false;
   private trouble = '';
   private readonly people = new Map<number, Person>();
   private readonly friends = new Map<number, Friend>();
@@ -61,6 +61,7 @@ export class Multiplayer {
     private readonly scene: THREE.Scene,
     private readonly onNewFire: () => void,
     private readonly onMyTurn: () => void,
+    private readonly onOtherVersion: () => void,
   ) {
     for (const button of document.querySelectorAll<HTMLButtonElement>('.invite')) {
       button.hidden = !hasServer;
@@ -81,6 +82,11 @@ export class Multiplayer {
   /** The campfire stands still until the connection is back. */
   get isWaiting() {
     return this.isOn && (!this.isIn || this.isNewcomer);
+  }
+
+  /** The others are on another version, so there's no way back to their tower with this one. */
+  get isLeftBehind() {
+    return this.isOtherVersion;
   }
 
   /** With somebody else around. */
@@ -173,6 +179,11 @@ export class Multiplayer {
       },
       onFire: (bytes) => this.load(bytes),
       onLost: () => (this.isIn = false),
+      onOtherVersion: () => {
+        this.isIn = false;
+        this.isOtherVersion = true;
+        this.onOtherVersion();
+      },
       onTrouble: (trouble) => this.giveUp(trouble),
     });
   }
@@ -186,6 +197,7 @@ export class Multiplayer {
     this.hasArrived = true;
     for (const person of people) this.meet(person);
     this.isIn = true;
+    this.isOtherVersion = false;
     this.isNewcomer = hasFire || people.length > 1;
     if (!this.isNewcomer) this.count();
     this.sinceFire = 0;
@@ -235,7 +247,7 @@ export class Multiplayer {
   private giveUp(trouble: Trouble) {
     this.trouble = TROUBLES[trouble];
     this.room = undefined;
-    this.isIn = this.isNewcomer = false;
+    this.isIn = this.isNewcomer = this.isOtherVersion = false;
     const me = this.game.my_seat();
     for (const seat of [...this.people.keys()]) this.forget(seat);
     for (let seat = 0; seat < this.game.seat_count(); seat++) if (seat !== me) this.game.leave(seat);
@@ -278,8 +290,13 @@ export class Multiplayer {
     if (this.hasStarted) this.connect();
   }
 
+  private get waitingFor() {
+    if (this.isOtherVersion) return 'Your friends are on the old version. You get in with their next fire.';
+    return this.people.size > 0 ? 'Connection lost. Coming back…' : 'Walking to the campfire…';
+  }
+
   private show() {
-    const text = this.trouble || (this.isWaiting ? (this.people.size > 0 ? 'Connection lost. Coming back…' : 'Walking to the campfire…') : '');
+    const text = this.trouble || (this.isWaiting ? this.waitingFor : '');
     setText(this.notice, text);
     this.list.hidden = !this.hasCompany;
     if (!this.hasCompany) return;

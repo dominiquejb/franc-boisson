@@ -112,7 +112,7 @@ trees, a birch with "Beau bouleau" carved into it.
 
 ## Status
 
-**Pre-alpha prototype, version 0.15.0.** You can stack logs, drink and chase your best
+**Pre-alpha prototype, version 0.16.0.** You can stack logs, drink and chase your best
 score with up to five friends. Or alone, which is less sad than it sounds. It also has a start menu.
 
 ![The start menu: a glowing "Franc-Boisson" title over the campsite at night, a box for
@@ -138,7 +138,7 @@ and his tuque over one eye. His staff of taped beer cans grows each time.](docs/
 | 36 uniquely shaped logs per pile | Powers for every beer |
 | Logs that catch fire, shrink and turn to ash | A campfire radio |
 | A fire that grows and fades with its fuel | |
-| Québec trees, a village sign, and one very beautiful birch | |
+| A dark forest, a village sign, and one very beautiful birch | |
 | Sound from all around, tuned cars on distant backroads included, with a volume for each kind | Phones and tablets |
 | Ten beers to drink, a drunkenness meter, and blurry, wobbly consequences | |
 | A wizard staff made of your empties | Northern lights by themselves, when things get weird |

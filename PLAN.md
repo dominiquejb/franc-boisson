@@ -469,8 +469,9 @@ Options, to be decided:
 
 ### Forest
 
-- Trees are species native to Québec, in early autumn: balsam fir, black spruce, paper birch,
-  sugar maple, white pine and tamarack (done, `src/scene/trees.ts`).
+- The forest is one kind of conifer in many sizes. We tried six native species, and Dominique
+  preferred the simple conifers (26 December 2026). The six are still in git, in commit `9ec36f1`.
+- No sky shows between the trunks: `src/scene/deep-woods.ts` puts a ring of dark outlines behind them.
 - One unique birch has "Beau bouleau" carved into it with a knife. The Opinel
   penknife is still stuck in the trunk beside the writing (done). Logs pass through it, as
   one more solid there changes how every pile settles.
@@ -631,7 +632,7 @@ Left, if that isn't enough:
         (waiting on files from Dominique).
   - [x] Opening a beer can.
 - [ ] Radio near the benches: pick a music source (options above), then model it.
-- [x] Québec tree species, and the "Beau bouleau" birch with the Opinel.
+- [x] The "Beau bouleau" birch with the Opinel, hidden among the trees.
 - [x] Québec flag, on an angled pole on the dark side of the cabin.
 - [x] Detailed BMW 440i in the driveway.
 - [x] BMW 440i: more aggressive wheel offset, slightly out of the arches.

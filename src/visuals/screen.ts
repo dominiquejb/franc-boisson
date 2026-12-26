@@ -253,8 +253,10 @@ export class ScreenEffects {
         const at = eye.add(ray.mul(start.add(stride.mul(float(i).add(jitter)))));
         const patch = mx_noise_float(vec3(at.xz.mul(0.32).add(vec2(time.mul(0.1), 0)), at.y.mul(0.9).sub(time.mul(0.05)))).mul(1.1).add(0.5).clamp();
         const near = dot(at, at);
+        // Thin among the trees, or it would glow between the trunks as if there were a clearing behind.
+        const open = smoothstep(180, 600, near).mul(0.8).oneMinus();
         // The fire dries the air right around it.
-        const thick = patch.mul(float(1).sub(at.y.div(MIST_TOP)).clamp().pow(1.5)).mul(smoothstep(1, 16, near)).mul(0.13).mul(amounts.mist);
+        const thick = patch.mul(open).mul(float(1).sub(at.y.div(MIST_TOP)).clamp().pow(1.5)).mul(smoothstep(1, 16, near)).mul(0.13).mul(amounts.mist);
         const caught = float(1).sub(exp(thick.mul(stride).negate()));
         const glow = vec3(1, 0.4, 0.12).mul(firelight).mul(float(2.2).div(near.add(3)));
         light.addAssign(vec3(0.045, 0.068, 0.13).add(glow).mul(caught).mul(clear));

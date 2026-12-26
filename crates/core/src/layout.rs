@@ -258,9 +258,9 @@ const SOLIDS: [Solid; 9] = [
     },
 ];
 
-/// The Beau bouleau, at the edge of the camp. Matches `BIRCH` in src/scene/birch.ts. Only
+/// The Beau bouleau, where the trees begin. Matches `BIRCH` in src/scene/birch.ts. Only
 /// players bump into it: one more solid for logs changes how every pile settles.
-const BIRCH: Vector = Vector::new(-5.6, 0.0, -3.0);
+const BIRCH: Vector = Vector::new(-14.45, 0.0, -10.2);
 /// A little less than the foot of its trunk, as it's square to the player.
 const BIRCH_HALF: Vector = Vector::new(0.18, 0.0, 0.18);
 

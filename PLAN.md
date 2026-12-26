@@ -517,10 +517,19 @@ real ones over time.
 - Whoever types "Placeholder" gets the placeholder, until it's replaced.
 - Suggestion, not decided: tell nobody which names exist, so friends find them by accident.
 
-**A character builder**, eventually: choose your own shirt, hat, skin, eyes and so on.
+**A character builder**, eventually for players: choose your own shirt, hat, skin, eyes and so on.
 
-- A look is already only a list of traits (`Look` in `src/characters/looks.ts`), so it needs a page
-  to choose them, a place in the browser to keep them, and the room server to pass them on.
+- **A prototype for ourselves is done** (26 December 2026), at `/characters.html` on the dev server.
+  It has every trait of a character (`Look` in `src/characters/looks.ts`), and everything the face
+  and body do when drunk (`src/characters/stages.ts`). Sliders go far past what the game uses, so
+  some parts come loose at the ends.
+- It copies a character as text for `named.ts`. The address of the page holds the character too, so
+  a link to it brings them back.
+- Next: Dominique plays with it, and lists what to add or fix on the characters.
+- For players, it still needs a friendlier page, a place in the browser to keep the look, and the
+  room server to pass it on.
+- Not adjustable yet: body size and shape, jeans, boots, ears, where the eyes and the mouth sit,
+  eyebrow thickness, and the shirt's pattern.
 
 ### Easter eggs
 
@@ -614,7 +623,8 @@ Left, if that isn't enough:
       the woods behind the cabin, so the road could meet it there.
 - [x] Player characters: goofy looks, drunk faces, walking and carrying.
 - [ ] Named characters: replace the placeholder with real ones, over time.
-- [ ] Character builder.
+- [x] Character builder prototype, for ourselves.
+- [ ] Character builder for players.
 - [ ] Proximity voice chat, with mouths that move.
 - [ ] Friends' sounds: footsteps, beers and logs, heard from where they are.
 - [ ] Easter eggs: a random event system, then the ones listed above.

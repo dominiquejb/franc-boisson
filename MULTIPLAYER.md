@@ -80,7 +80,7 @@ The Têtes à claques idea fits option 1 very well: a big potato head, tiny body
 that moves with your voice. "Inspired by" and not copied, since the game is public.
 
 **First version built**: `/characters.html` on the dev server shows one with a slider from sober to
-finished, or all five stages in a row. `src/characters/stages.ts` holds what the face does at
+finished, or all five stages in a row, and is a character builder now (see PLAN.md). `src/characters/stages.ts` holds what the face does at
 each stage. Everything about someone's looks comes from one number, so that's all that has to
 be sent to the others.
 

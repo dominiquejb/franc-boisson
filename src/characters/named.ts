@@ -5,7 +5,8 @@ import { type Look, lookFrom } from './looks';
  *
  * To add one, copy a line and change it. Capitals, accents and spaces in the name don't matter,
  * and it can't be longer than 16 letters. Leave out any trait, and it's made up from the name,
- * the same every time. Try them at /characters.html on the dev server, by typing the name.
+ * the same every time. The easiest way to make one is the character builder, at /characters.html
+ * on the dev server: it copies the line for you.
  *
  *   skin, hair, iris, shirt, hatColor   colours, such as 0xb3221d
  *   hat                                 'tuque', 'cap' or 'none'
@@ -17,8 +18,9 @@ import { type Look, lookFrom } from './looks';
  *   eyes                                size: 0.88 small, 1.15 big
  *   nose                                size: 0.8 small, 1.35 big
  *   missingTooth                        0 to 5, or 9 for a full set
+ *   seed                                any whole number: where the lumps are, how crooked the teeth
  */
-const NAMED: Record<string, Partial<Omit<Look, 'seed'>>> = {
+const NAMED: Record<string, Partial<Look>> = {
   // An example, until there are real ones.
   Placeholder: {
     skin: 0xf0c3a0, hair: 0xb5622a, iris: 0x4f8a4a, shirt: 0xe04a8b, hat: 'tuque', hatColor: 0xe04a8b,

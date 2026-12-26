@@ -5,7 +5,7 @@ import { type Finish, Fused, Part } from './fused';
 import { HandCans } from './hand-cans';
 import { Head } from './head';
 import type { Look } from './looks';
-import { expressionAt } from './stages';
+import { type Expression, expressionAt } from './stages';
 import { Tube } from './tube';
 
 const { clamp, damp, lerp, smoothstep } = THREE.MathUtils;
@@ -31,6 +31,8 @@ export class Character extends THREE.Group {
   readonly lookAtPoint = new THREE.Vector3(0, 1.3, 5);
   /** How they're moving through the world, in metres per second. The caller moves them. */
   readonly velocity = new THREE.Vector3();
+  /** Parts of the expression that don't follow from how drunk they are. For the builder. */
+  adjusted?: Partial<Expression>;
   /** Something held with both hands, wherever that is. Arms stretch. */
   carried?: THREE.Object3D;
 
@@ -138,6 +140,19 @@ export class Character extends THREE.Group {
     this.held.setBeer(kind);
   }
 
+  /** Goes on where another one was, so that changing a trait doesn't sober anybody up. */
+  takeOver(other: Character) {
+    this.time = other.time;
+    this.shown = other.shown;
+    this.stride = other.stride;
+    this.pace = other.pace;
+    this.napping = other.napping;
+    this.untilHiccup = other.untilHiccup;
+    Object.assign(this.roll, other.roll);
+    Object.assign(this.nod, other.nod);
+    this.hands.forEach((hand, i) => hand.position.copy(other.hands[i].position));
+  }
+
   hic() {
     this.hiccup = 1;
     this.napping = 0;
@@ -151,7 +166,7 @@ export class Character extends THREE.Group {
     this.time += delta;
     this.shown = damp(this.shown, clamp(this.drunkenness, 0, 1), 5, delta);
     const drunk = this.shown;
-    const face = expressionAt(drunk);
+    const face = this.adjusted ? { ...expressionAt(drunk), ...this.adjusted } : expressionAt(drunk);
     const { sway } = face;
     this.passTime(delta, face.sleepy);
 

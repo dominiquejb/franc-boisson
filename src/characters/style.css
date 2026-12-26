@@ -1,11 +1,38 @@
+.panel {
+  position: fixed; top: 12px; bottom: 12px; width: clamp(230px, 27vw, 330px); overflow-y: auto;
+  box-sizing: border-box; padding: 14px 16px; border-radius: 10px; background: #0b0e17e0;
+}
+.panel.hidden { display: none; }
+#looks { left: 12px; }
+#mood { right: 12px; }
+#help { left: 0; right: 0; width: max-content; max-width: 40vw; margin: 0 auto 12px; text-align: center; }
+.panel .buttons { margin-top: 6px; }
+.note { margin: 6px 0; color: #b8aa98; }
+.note:empty { display: none; }
 #drunk { width: 100%; margin: 0 0 8px; accent-color: #ff9a4a; }
-#stages { display: flex; flex-wrap: wrap; gap: 6px; }
-#panel .buttons { margin-top: 6px; }
 button[aria-pressed='true'], #stages .now { color: #1a0f06; background: #ff9a4a; }
+
+.row { display: grid; grid-template-columns: minmax(64px, 28%) 1fr 34px; align-items: center; gap: 8px; min-height: 26px; }
+#hands { margin-top: 8px; }
+.row output { text-align: right; font-variant-numeric: tabular-nums; color: #b8aa98; }
+.row.changed > :is(span, output) { color: #ff9a4a; font-weight: 700; }
+.row .choices { grid-column: 2 / -1; display: flex; flex-wrap: wrap; gap: 4px; padding: 3px 0; }
+.row .choices button { padding: 3px 7px; }
+.row .choices .swatch { width: 22px; height: 22px; padding: 0; border: 2px solid #ffffff28; background-clip: padding-box; }
+.row .choices .swatch[aria-pressed='true'] { border-color: #fff; }
+.row input[type='color'] { width: 34px; height: 22px; padding: 0; border: 0; background: none; cursor: pointer; }
+/* `--from` and `--to` mark what the game itself uses. */
+.row input[type='range'] {
+  width: 100%; height: 6px; margin: 0; appearance: none; border-radius: 3px; cursor: pointer;
+  background: linear-gradient(90deg, #ffffff30 var(--from), #ff9a4a var(--from) var(--to), #ffffff30 var(--to));
+}
+.row input[type='range']::-webkit-slider-thumb { appearance: none; width: 14px; height: 14px; border-radius: 50%; background: #f4e6d2; }
+.row input[type='range']::-moz-range-thumb { width: 14px; height: 14px; border: 0; border-radius: 50%; background: #f4e6d2; }
+
 #names { position: fixed; inset: 0; pointer-events: none; overflow: hidden; }
 #names div {
-  position: absolute; width: 240px; margin-left: -120px; text-align: center; text-shadow: 0 1px 4px #000, 0 0 2px #000;
+  position: absolute; width: 150px; margin-left: -75px; text-align: center; text-shadow: 0 1px 4px #000, 0 0 2px #000;
 }
 #names b { display: block; font-size: 20px; color: #ffb060; }
-#name { box-sizing: border-box; width: 100%; margin-top: 8px; padding: 6px 8px; font: inherit; color: inherit; background: #0006; border: 1px solid #fff3; border-radius: 6px; }
+#name { box-sizing: border-box; width: 100%; padding: 6px 8px; font: inherit; color: inherit; background: #0006; border: 1px solid #fff3; border-radius: 6px; }
 #name.found { border-color: #ff9a4a; }

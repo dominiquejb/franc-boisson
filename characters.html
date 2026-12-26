@@ -3,34 +3,60 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width" />
-    <title>Drunk face test page</title>
+    <title>Character builder</title>
     <link rel="stylesheet" href="/src/visuals/style.css" />
     <link rel="stylesheet" href="/src/characters/style.css" />
   </head>
   <body>
     <canvas></canvas>
-    <aside id="panel">
+    <aside id="looks" class="panel">
+      <h1>Who's this?</h1>
+      <input id="name" type="text" maxlength="16" autocomplete="off" spellcheck="false" placeholder="Name this character" aria-label="Character's name" />
+      <p id="known" class="note"></p>
+      <div class="buttons">
+        <button id="other">Surprise me</button>
+        <button id="first">The first one</button>
+        <button id="undo">Undo</button>
+      </div>
+      <div id="traits"></div>
+      <div class="buttons">
+        <button id="copy-look">Copy for named.ts</button>
+        <button id="copy-link">Copy link</button>
+      </div>
+      <p class="note">The orange part of a slider is what the game gives people. Go past it. Double-click a slider to put it back.</p>
+    </aside>
+    <aside id="mood" class="panel">
       <h1>How drunk do I look?</h1>
       <p id="speed">Waking them up…</p>
       <input id="drunk" type="range" min="0" max="1" step="0.01" value="0" aria-label="How drunk" />
-      <div id="stages"></div>
+      <div id="stages" class="buttons"></div>
       <h2>Do something</h2>
       <div class="buttons">
         <button id="drink">Down eight beers</button>
         <button id="hic">Hiccup</button>
         <button id="talk" aria-pressed="false">Talk</button>
+        <button id="walk" aria-pressed="false">Walk</button>
+        <button id="run" aria-pressed="false">Run</button>
+        <button id="sip" aria-pressed="false">Drink</button>
+        <button id="carry" aria-pressed="false">Carry a log</button>
       </div>
+      <div id="hands"></div>
       <h2>Show</h2>
       <div class="buttons">
         <button id="all" aria-pressed="false">All five stages</button>
         <button id="light" aria-pressed="false">Campfire light</button>
-        <button id="other">Somebody else</button>
-        <button id="first">The first one</button>
+        <button id="spin" aria-pressed="false">Turn around</button>
       </div>
-      <input id="name" type="text" maxlength="16" autocomplete="off" spellcheck="false" placeholder="Type a character's name" aria-label="Character's name" />
+      <h2>Face and body</h2>
+      <p class="note">These follow the drunkenness, until you move one. Double-click it to let go. Left and right are the character's own.</p>
+      <div class="buttons">
+        <button id="let-go">Let go of all</button>
+        <button id="copy-face">Copy the face</button>
+      </div>
+      <div id="expression"></div>
     </aside>
     <div id="names"></div>
-    <p id="help">Drag to look around · Scroll to zoom · <b>1</b> face, <b>2</b> whole body, <b>3</b> side · <b>H</b> hides the panel</p>
+    <p id="help">Drag to look around · Scroll to zoom · <b>1</b> face, <b>2</b> whole body, <b>3</b> side, <b>4</b> back · <b>H</b> hides the panels</p>
     <script type="module" src="/src/characters/main.ts"></script>
   </body>
 </html>

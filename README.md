@@ -202,8 +202,8 @@ the bottom of the game comes from `package.json`.
   `/visuals.html` on the dev server.
 - `server`: the small server that friends meet through, on Cloudflare. Run it on
   your own computer with `npm run server`, next to `npm run dev`. See [MULTIPLAYER.md](MULTIPLAYER.md).
-- `src/characters`: the players as others see them. Get them
-  drunk at `/characters.html` on the dev server.
+- `src/characters`: the players as others see them. Build one, and get them
+  drunk, at `/characters.html` on the dev server.
 
 Built with [Three.js](https://threejs.org), Rust compiled to WebAssembly, and the
 [Rapier](https://rapier.rs) physics engine.

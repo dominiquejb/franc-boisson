@@ -24,7 +24,19 @@ export interface FarOptions {
   distance: number;
   volume?: number;
   rate?: number;
+  /** Seconds from now. */
+  delay?: number;
+  /**
+   * For something that drives by: how far around us it gets while it plays, in radians. It
+   * comes closer until halfway, then leaves.
+   */
+  passing?: number;
 }
+
+/** How much higher something sounds on its way here, and lower on its way out. */
+const DOPPLER = 0.025;
+/** What's under this doesn't make it over the hills, and only makes small speakers rattle. */
+const FAR_BASS = 110;
 
 /** Far enough that walking around the camp doesn't change the direction. */
 const HORIZON = 200;
@@ -133,7 +145,7 @@ export class Speaker {
    * most of the direct sound, until there's little left but the hills echoing it. Returns
    * a way to stop it.
    */
-  playFar(sound: AudioBuffer, { direction, distance, volume = 1, rate = 1 }: FarOptions) {
+  playFar(sound: AudioBuffer, { direction, distance, volume = 1, rate = 1, delay = 0, passing = 0 }: FarOptions) {
     if (this.paused) return;
     const { context } = this;
     const source = new AudioBufferSourceNode(context, { buffer: sound, playbackRate: rate });
@@ -141,15 +153,28 @@ export class Speaker {
     const air = new BiquadFilterNode(context, { type: 'lowpass', frequency: muffle, Q: 0.3 });
     const wind = new GainNode(context, { gain: volume });
     // The wind carries it closer and away again.
-    wind.gain.setValueAtTime(volume, context.currentTime);
+    const start = context.currentTime + delay;
     const seconds = sound.duration / rate;
+    wind.gain.setValueAtTime(passing ? 0 : volume, start);
     for (let t = 0.6; t < seconds; t += 0.6) {
-      wind.gain.linearRampToValueAtTime(volume * (1 - 0.55 * distance * Math.random()), context.currentTime + t);
+      const closeness = passing ? Math.sin((Math.PI * t) / seconds) ** 0.7 : 1;
+      wind.gain.linearRampToValueAtTime(volume * closeness * (1 - 0.55 * distance * Math.random()), start + t);
     }
-    source.connect(air).connect(wind);
+    if (passing) {
+      wind.gain.linearRampToValueAtTime(0, start + seconds);
+      air.frequency.setValueAtTime(muffle * 0.5, start);
+      air.frequency.linearRampToValueAtTime(muffle, start + seconds * 0.5);
+      air.frequency.linearRampToValueAtTime(muffle * 0.5, start + seconds);
+      source.playbackRate.setValueAtTime(rate * (1 + DOPPLER), start);
+      source.playbackRate.setValueAtTime(rate * (1 + DOPPLER), start + seconds * 0.35);
+      source.playbackRate.linearRampToValueAtTime(rate * (1 - DOPPLER), start + seconds * 0.65);
+      source.connect(new BiquadFilterNode(context, { type: 'highpass', frequency: FAR_BASS })).connect(air).connect(wind);
+    } else {
+      source.connect(air).connect(wind);
+    }
 
     const direct = new GainNode(context, { gain: 0.6 - 0.42 * distance });
-    this.horizon(direct, direction);
+    this.horizon(direct, direction - passing / 2, direction + passing / 2, start, seconds);
     wind.connect(direct);
     const reverb = new GainNode(context, { gain: 0.05 + 0.16 * distance });
     wind.connect(reverb).connect(this.hills);
@@ -161,7 +186,7 @@ export class Speaker {
       wind.connect(late).connect(dull).connect(faint);
       this.horizon(faint, direction + side);
     }
-    source.start();
+    source.start(start);
     return () => source.stop();
   }
 
@@ -193,9 +218,9 @@ export class Speaker {
   /**
    * Has something heard from far off in a direction. How loud is up to the caller.
    * Hoots are too low to place by ear, so half of it goes through a plainer kind of
-   * panning, which exaggerates left and right.
+   * panning, which exaggerates left and right. It can move on to another direction.
    */
-  private horizon(from: AudioNode, direction: number) {
+  private horizon(from: AudioNode, direction: number, to = direction, start = 0, seconds = 0) {
     for (const panningModel of ['HRTF', 'equalpower'] as const) {
       const place = new PannerNode(this.context, {
         panningModel,
@@ -204,6 +229,12 @@ export class Speaker {
         positionY: HORIZON * 0.05,
         positionZ: -Math.cos(direction) * HORIZON,
       });
+      if (to !== direction) {
+        place.positionX.setValueAtTime(Math.sin(direction) * HORIZON, start);
+        place.positionX.linearRampToValueAtTime(Math.sin(to) * HORIZON, start + seconds);
+        place.positionZ.setValueAtTime(-Math.cos(direction) * HORIZON, start);
+        place.positionZ.linearRampToValueAtTime(-Math.cos(to) * HORIZON, start + seconds);
+      }
       from.connect(place).connect(this.master);
     }
   }

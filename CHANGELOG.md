@@ -7,6 +7,12 @@ When something changes for players, add a section here and set the same number i
 `package.json`: the middle number goes up for new things to do, the last one for
 fixes and touch-ups.
 
+## 0.15.0 (2026-12-26)
+
+- Once in a while, someone floors it on a backroad far, far away: a Civic hitting VTEC, a 440i, an M3
+  or a very turbo Supra. Sometimes there are two, and then it's obviously a race.
+- Distant cars have their own volume slider, for people who hate joy.
+
 ## 0.14.0 (2026-12-26)
 
 - The forest is now made of real Québec trees: fir, spruce, birch, maple, pine and tamarack. The

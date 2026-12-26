@@ -1,3 +1,4 @@
+import { CARS, carVolume, PASSING, ROAD } from './cars';
 import { ANIMALS } from './nature';
 import forest from './nature/forest.mp3';
 import { makeSound, SOUND_NAMES } from './recipes';
@@ -49,4 +50,16 @@ for (const { name, calls, distance, volume } of ANIMALS) {
     const call = await speaker.load(calls[nextFar++ % calls.length]);
     speaker.playFar(call, { direction: Math.random() * Math.PI * 2, distance, volume });
   });
+}
+
+for (const { name, drive } of CARS) {
+  addButton('#cars', name, async () => playDry(await load(drive)));
+  for (const [where, distance] of [['nearer', ROAD.near], ['further', ROAD.far]] as const) {
+    addButton('#cars', `${name}, ${where}`, async () => {
+      speaker ??= new Speaker(makeSound('clearing')[0], makeSound('valley')[0]);
+      speaker.setVolume(0.64);
+      const passing = Math.random() < 0.5 ? -PASSING.most : PASSING.most;
+      speaker.playFar(await speaker.load(drive), { direction: Math.random() * Math.PI * 2, distance, passing, volume: carVolume(distance) });
+    });
+  }
 }

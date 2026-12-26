@@ -381,7 +381,8 @@ opened plays on START until beers can be taken out. A collapse earns a sad tromb
 
 - A forest bed deep in the Québec countryside: wind in the trees, crickets.
 - Owls and coyotes now and then, each from its own direction.
-- Once in a while, a tuned car doing pulls on a backroad, very far away.
+- Once in a while, a tuned car doing pulls on a backroad, very far away (done). The game isn't
+  about cars, but the Québec countryside loves them, and loves tuning them even more.
 
 **Actions**
 
@@ -401,14 +402,20 @@ opened plays on START until beers can be taken out. A collapse earns a sad tromb
 
 **Making things sound far away**
 
-The car files are raw, close-up recordings, so the game changes them as they play:
+Done, in `playFar`. The car files are clean and close up, so the game changes them as they play:
 
 - Muffled: distance eats the high notes first.
 - Echoey: mostly reverb and faint, late echoes off the hills, with little of the
   direct sound.
 - Quiet, swelling and fading as if the wind carried it.
 - Moving slowly along the road, with the pitch dropping a little as it passes.
-- A bit different every time: direction, distance, speed and length.
+- A bit different every time: direction, distance and speed.
+
+**Idea for later: engines made in the game.** Dominique's own ice-sim project simulates the sound
+of an engine, in Rust and without dependencies, and also builds for WebAssembly. We could use it as a
+library and make new pulls while the game or the lobby loads, so no two are ever the same. It could
+then take over from the four files we have now. Look at its `docs/size-and-speed.md` first, and make the
+sounds away from the main thread so nothing stutters.
 
 Owls and coyotes can use the same effect, set less far.
 
@@ -637,6 +644,8 @@ Left, if that isn't enough:
 - [x] Text chat, as minimal as possible.
 - [ ] Proximity voice chat, with mouths that move.
 - [x] Friends' sounds: footsteps, beers and logs, heard from where they are.
+- [x] Tuned cars on distant backroads, from four ready-made files.
+- [ ] Engine sounds made in the game with ice-sim, instead of those files (see Sound above).
 - [ ] Easter eggs: a random event system, then the ones listed above.
 - [ ] Beer list: powers, alcohol content and rarity for each.
 - [x] Wizard staff.

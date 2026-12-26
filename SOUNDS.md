@@ -57,6 +57,28 @@ far.
 | Barred owl | `barred-owl-*` | [Atlanta Barred Owl - Backyard](https://freesound.org/s/67206/) | HootOwl | Atlanta, Georgia |
 | Great horned owl | `horned-owl-*` | [Great Horned Owl Hoot](https://freesound.org/s/479588/) | craigsmith | Unknown |
 
+### The cars
+
+In `src/sound/cars/`. They aren't recordings, but simulated engines, made by Dominique with their own
+project, ice-sim. No samples are involved, so there's nobody to credit or ask. `src/sound/cars.ts` sets how
+often each is heard, how loud, and from how far.
+
+| File | Engine | From ice-sim's `out/` |
+| --- | --- | --- |
+| `honda-b18c5` | Honda 1.8 with VTEC, for the Civic crowd | `b18c5-drive` |
+| `bmw-b58` | BMW 3.0 turbo, as in a later 440i | `b58-drive-flutter` |
+| `bmw-s54` | BMW 3.2 from the E46 M3 | `s54-drive` |
+| `toyota-2jz` | Tuned Supra, with turbo flutter | `2jz-drive-flutter` |
+
+- They're only made smaller here: mono and 64 kbps, as distance eats the rest anyway.
+- **Don't use** its `*-reference-revving` and `compare-*-revving*` files. They're for comparison with
+  keir.is/revving, which has no licence.
+- They come from anywhere on the horizon, 40 to 80 seconds in, then every 100 to 240 seconds. Three times
+  in ten, a second car is chasing the first.
+- `playFar` makes them sound far away, as for the animals. They also fade in and out, move along the
+  road, drop in pitch as they go by, and lose their deepest bass.
+- Each player hears their own cars, like the animals.
+
 ### What we did to them
 
 We started from Freesound's high-quality previews, cut them into single sounds, filtered
@@ -115,11 +137,10 @@ Also CC0 and from Freesound. Downloaded and compared, but not in the game.
 
 ## Still to find
 
-- Tuned cars doing pulls far away: recordings from Dominique.
 - A cooler lid.
 - Music for the campfire radio (options in [PLAN.md](PLAN.md)).
 
 ## Listening to them
 
 With the dev server running, <http://localhost:5173/sounds.html> plays the generated
-sounds and the animals one by one.
+sounds, the animals and the cars one by one, close up and far away.

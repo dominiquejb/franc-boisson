@@ -6,6 +6,7 @@ export const SOUND_GROUPS = {
   fire: 'Fire',
   night: 'Crickets and wind',
   animals: 'Owls and coyotes',
+  cars: 'Distant cars',
   steps: 'Footsteps',
   logs: 'Logs and collapse',
   cooler: 'Cooler and beer',

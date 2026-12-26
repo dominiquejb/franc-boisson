@@ -5,6 +5,7 @@ import type { Cooler } from '../scene/cooler';
 import { find, isTyping, setText } from '../dom';
 import { Phase } from '../hud';
 import { settings, type SoundGroup } from '../settings';
+import { CARS, carVolume, PASSING, RACE, ROAD } from './cars';
 import { FriendSounds } from './friends';
 import { HIT_SIZE, soundOf } from './hits';
 import { ANIMALS, type Animal } from './nature';
@@ -60,13 +61,16 @@ const TUNE = [0, 4, 7, 12, 16, 19, 24, 28];
 
 /** Seconds of peace between animals. */
 const QUIET = { first: [10, 20], between: [30, 90], answer: [3.5, 7] } as const;
+/** The same between cars. They have to stop for gas sometimes. */
+const NO_CARS = { first: [40, 80], between: [100, 240] } as const;
 
 const pick = <T>(list: T[]) => list[Math.floor(Math.random() * list.length)];
 const between = THREE.MathUtils.randFloat;
 
-function pickAnimal() {
-  let left = Math.random() * ANIMALS.reduce((sum, { share }) => sum + share, 0);
-  return ANIMALS.find(({ share }) => (left -= share) < 0) ?? ANIMALS[0];
+/** The ones with a bigger share come up more often. */
+function pickByShare<T extends { share: number }>(list: T[]) {
+  let left = Math.random() * list.reduce((sum, { share }) => sum + share, 0);
+  return list.find(({ share }) => (left -= share) < 0) ?? list[0];
 }
 
 /** What played lately, for checking on the dev server without ears. */
@@ -97,6 +101,8 @@ export class Sounds {
   /** Seconds until something calls out there, and what, if that's settled already. */
   private quietLeft = between(...QUIET.first);
   private next?: { animal: Animal; direction: number };
+  /** Seconds until someone finds an empty backroad. */
+  private noCarsLeft = between(...NO_CARS.first);
   private noticeLeft = 0;
   private walked = 0;
   private foot = 1;
@@ -153,13 +159,16 @@ export class Sounds {
         for (let i = 0; i < 5; i++) this.pop(between(0.3, 0.8), i * 0.4 * Math.random());
         break;
       case 'animals': {
-        const { calls, distance, volume } = pickAnimal();
+        const { calls, distance, volume } = pickByShare(ANIMALS);
         const call = this.calls.get(pick(calls));
         if (!call) break;
         const direction = between(0, Math.PI * 2);
         this.stopPreview = speaker.playFar(call, { direction, distance, volume: volume * this.level('animals') });
         break;
       }
+      case 'cars':
+        this.stopPreview = this.driveBy(speaker, pickByShare(CARS).drive, between(0, Math.PI * 2));
+        break;
       case 'steps':
         for (let i = 0; i < 5; i++) this.play('walking', { volume: 0.28, pan: i % 2 ? 0.12 : -0.12, delay: i * 0.45 });
         break;
@@ -194,7 +203,7 @@ export class Sounds {
     }
     const { speaker } = this;
     void this.loading.then(() => this.startLoops(speaker));
-    void this.loadAnimals(speaker);
+    void this.loadFarAway(speaker);
     this.applyVolumes();
   }
 
@@ -222,6 +231,7 @@ export class Sounds {
     this.hearPlayer(delta, controls);
     this.hearCooler(cooler);
     this.hearAnimals(delta);
+    this.hearCars(delta);
 
     const isSitting = this.game.spot() !== undefined;
     if (isSitting && !this.wasSitting) this.play('knock', { volume: 0.35, rate: 0.6 });
@@ -321,8 +331,8 @@ export class Sounds {
     this.applyVolumes();
   }
 
-  /** Comes in while playing, as nothing calls out right away. */
-  private async loadAnimals(speaker: Speaker) {
+  /** Comes in while playing, as nothing out there makes a sound right away. */
+  private async loadFarAway(speaker: Speaker) {
     const load = async (url: string) => {
       try {
         this.calls.set(url, await speaker.load(url));
@@ -330,13 +340,37 @@ export class Sounds {
         console.error(error);
       }
     };
-    await Promise.all(ANIMALS.flatMap(({ calls }) => calls).map(load));
+    await Promise.all([...ANIMALS.flatMap(({ calls }) => calls), ...CARS.map(({ drive }) => drive)].map(load));
+  }
+
+  /** Someone out there is having a better night than their neighbours. */
+  private hearCars(delta: number) {
+    this.noCarsLeft -= delta;
+    if (this.noCarsLeft > 0 || !this.speaker) return;
+    this.noCarsLeft = between(...NO_CARS.between);
+    const direction = between(0, Math.PI * 2);
+    const car = pickByShare(CARS);
+    // Either way along the road.
+    const passing = between(PASSING.least, PASSING.most) * (Math.random() < 0.5 ? -1 : 1);
+    const distance = between(ROAD.near, ROAD.far);
+    this.driveBy(this.speaker, car.drive, direction, distance, passing);
+    if (Math.random() > RACE.chance) return;
+    const rival = pick(CARS.filter((other) => other !== car));
+    this.driveBy(this.speaker, rival.drive, direction, distance, passing, between(...RACE.behind));
+  }
+
+  private driveBy(speaker: Speaker, drive: string, direction: number, distance: number = ROAD.near, passing: number = PASSING.most, delay = 0) {
+    const sound = this.calls.get(drive);
+    if (!sound) return;
+    const options = { direction, distance, passing, delay, volume: carVolume(distance) * between(0.8, 1.1) * this.level('cars'), rate: between(0.95, 1.04) };
+    if (import.meta.env.DEV) HEARD.push({ name: 'car', drive, time: performance.now(), ...options });
+    return speaker.playFar(sound, options);
   }
 
   private hearAnimals(delta: number) {
     this.quietLeft -= delta;
     if (this.quietLeft > 0) return;
-    const { animal, direction } = this.next ?? { animal: pickAnimal(), direction: between(0, Math.PI * 2) };
+    const { animal, direction } = this.next ?? { animal: pickByShare(ANIMALS), direction: between(0, Math.PI * 2) };
     const isAnswer = this.next !== undefined;
     this.next = undefined;
     this.quietLeft = between(...QUIET.between);

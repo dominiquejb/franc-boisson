@@ -1,12 +1,15 @@
 {
   "name": "franc-boisson",
   "private": true,
-  "version": "0.6.0",
+  "version": "0.7.0",
   "type": "module",
   "scripts": {
     "dev": "npm run wasm:dev && vite",
     "build": "npm run wasm && tsc && vite build --base ./",
     "preview": "vite preview",
+    "server": "wrangler dev --config server/wrangler.jsonc",
+    "test:server": "node --test server/room.test.mjs",
+    "server:publish": "wrangler deploy --config server/wrangler.jsonc",
     "test": "cargo test --workspace",
     "test:wasm": "cargo test -p game-core --release --target wasm32-wasip1",
     "wasm": "wasm-pack build crates/wasm --release --target web --out-dir ../../src/wasm --out-name game --no-pack",

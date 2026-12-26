@@ -28,6 +28,8 @@
         <p id="worth"></p>
         <div id="drunk-track"><div id="drunk"></div></div>
       </section>
+      <ul id="people" aria-label="Players" hidden></ul>
+      <p id="notice" role="status"></p>
       <p id="volume" role="status"></p>
       <div id="crosshair"></div>
       <section id="beer" aria-label="Your beer" hidden>
@@ -61,9 +63,11 @@
     <div id="menu">
       <h1>Franc-Boisson</h1>
       <form autocomplete="off">
+        <p id="invited" hidden>Your friends are waiting by the fire!</p>
         <label for="player-name">Your name</label>
         <input id="player-name" type="text" maxlength="16" spellcheck="false" />
         <button id="start" type="submit" disabled>Lighting the fire…</button>
+        <button class="invite" type="button" hidden>Invite friends</button>
         <button id="open-settings" type="button">Settings</button>
       </form>
       <div id="phone">
@@ -73,6 +77,7 @@
     </div>
     <section id="settings" aria-labelledby="settings-title" hidden>
       <h2 id="settings-title">Paused</h2>
+      <button class="invite" type="button" hidden>Invite friends</button>
       <div id="mouse-settings">
         <h3>Mouse</h3>
       </div>

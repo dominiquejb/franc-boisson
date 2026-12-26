@@ -116,6 +116,11 @@ export class Controls {
     return this.height > 0;
   }
 
+  /** Metres off the ground. */
+  get jumpHeight() {
+    return this.height;
+  }
+
   /** Holding the button for it. Logs take both hands. */
   get wantsToDrink() {
     return this.playing && this.drinking && this.game.held_log() === undefined;

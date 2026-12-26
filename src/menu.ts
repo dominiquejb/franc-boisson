@@ -2,7 +2,7 @@ import * as THREE from 'three/webgpu';
 import { find } from './dom';
 
 const NAME_KEY = 'player-name';
-const DEFAULT_NAME = 'Player 1';
+export const DEFAULT_NAME = 'Player 1';
 
 /** The camera swings gently from side to side here, with the fire in front and the cabin behind. */
 const VIEW = { angle: 0.6, swing: 0.22, period: 40, distance: 5.4, height: 1.75 };
@@ -30,7 +30,8 @@ export class Menu {
   constructor(onStart: () => void) {
     this.input.value = this.playerName;
     this.input.placeholder = DEFAULT_NAME;
-    this.button.textContent = 'START';
+    // An invite says something else.
+    if (!this.button.dataset.invited) this.button.textContent = 'START';
     this.button.disabled = false;
     find('#menu form').addEventListener('submit', (event) => {
       event.preventDefault();

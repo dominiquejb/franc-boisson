@@ -402,6 +402,50 @@ body {
   }
 }
 
+/* Everyone around the fire, once there's more than one. */
+#people {
+  position: absolute;
+  inset: 3rem 1.25rem auto auto;
+  display: flex;
+  flex-direction: column;
+  min-width: 12rem;
+  margin: 0;
+  padding: 0.5rem 1rem;
+  border-radius: 6px;
+  background: #0b0d14b3;
+  font-variant-numeric: tabular-nums;
+  list-style: none;
+}
+
+#people[hidden] {
+  display: none;
+}
+
+#people li {
+  display: flex;
+  justify-content: space-between;
+  gap: 1.5rem;
+}
+
+#people .current {
+  color: #ffc86b;
+  font-weight: 700;
+}
+
+#people .current span:first-child::before {
+  content: '🔥 ';
+}
+
+#notice {
+  position: absolute;
+  inset: 9rem 0 auto;
+  margin: 0;
+  padding: 0 1rem;
+  color: #fff;
+  font-size: 1.3rem;
+  font-weight: 700;
+}
+
 #volume {
   position: absolute;
   inset: 1rem 1.25rem auto auto;
@@ -552,6 +596,19 @@ body {
   visibility: hidden;
 }
 
+#invited {
+  margin: 0;
+  color: #ffe9bf;
+  font-size: 1.3rem;
+  font-weight: 700;
+  text-shadow: 0 1px 4px #000;
+}
+
+#invited[hidden],
+[hidden].invite {
+  display: none;
+}
+
 #menu label {
   text-shadow: 0 1px 4px #000;
 }
@@ -606,6 +663,7 @@ body {
   cursor: progress;
 }
 
+#menu .invite,
 #menu #open-settings {
   margin-top: 0;
   padding: 0.6rem;
@@ -616,6 +674,7 @@ body {
   letter-spacing: normal;
 }
 
+#menu .invite:hover,
 #menu #open-settings:hover {
   background: #2a2320;
 }
@@ -647,6 +706,10 @@ body {
   color: #ffe9bf;
   font-size: 1.7rem;
   line-height: 1.2;
+}
+
+#settings .invite {
+  margin-top: 0.75rem;
 }
 
 #settings h3 {

@@ -27,9 +27,9 @@ impl Game {
         game
     }
 
-    /// Starts over with a new pile. The number of logs stays the same.
+    /// Starts over with a new pile. The number of logs and the players stay the same.
     pub fn restart(&mut self, seed: u32) {
-        self.core = Core::new(seed);
+        self.core.restart(seed);
         self.write_log_state();
     }
 
@@ -157,6 +157,11 @@ impl Game {
         })
     }
 
+    /// Who placed the latest log.
+    pub fn last_award_seat(&self) -> usize {
+        self.core.last_award().map_or(0, |award| award.seat)
+    }
+
     /// What logs have hit since the last call. Six floats each: log, position, speed
     /// lost, and 1 for wood or 0 for anything else.
     pub fn take_hits(&mut self) -> Vec<f32> {
@@ -167,6 +172,66 @@ impl Game {
             out.extend([hit.speed, f32::from(hit.on_wood)]);
         }
         out
+    }
+
+    /// Which seat has the player at this computer.
+    pub fn sit(&mut self, seat: usize) {
+        self.core.sit(seat);
+    }
+
+    pub fn my_seat(&self) -> usize {
+        self.core.my_seat()
+    }
+
+    pub fn current_seat(&self) -> usize {
+        self.core.current_seat()
+    }
+
+    pub fn is_my_turn(&self) -> bool {
+        self.core.is_my_turn()
+    }
+
+    pub fn seat_count(&self) -> usize {
+        self.core.seat_count()
+    }
+
+    pub fn is_here(&self, seat: usize) -> bool {
+        self.core.is_here(seat)
+    }
+
+    pub fn points(&self, seat: usize) -> u32 {
+        self.core.points(seat)
+    }
+
+    /// Someone sits down, or comes back. Returns false if there's no such seat.
+    pub fn join(&mut self, seat: usize) -> bool {
+        self.core.join(seat)
+    }
+
+    pub fn leave(&mut self, seat: usize) {
+        self.core.leave(seat);
+    }
+
+    /// The log in the hands of whoever's turn it is.
+    pub fn carried_log(&self) -> Option<usize> {
+        self.core.carried_log()
+    }
+
+    /// Which pile this is. Log shapes have to be drawn anew when it changes.
+    pub fn seed(&self) -> u32 {
+        self.core.seed()
+    }
+
+    /// The campfire, for another computer to load.
+    pub fn save(&self) -> Vec<u8> {
+        self.core.save()
+    }
+
+    /// Returns false, and changes nothing, if it comes from another version of the game.
+    pub fn load(&mut self, bytes: &[u8]) -> bool {
+        let is_loaded = self.core.load(bytes);
+        self.write_log_state();
+        is_loaded
     }
 
     pub fn speed_bonus(&self) -> f32 {

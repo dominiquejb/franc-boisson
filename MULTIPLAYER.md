@@ -1,7 +1,7 @@
 # Multiplayer: the map
 
-**Status: planning. Only the first characters are built, on a test page. Only what's marked
-"Decided" is decided.**
+**Status: online since 0.7.0. Friends join by link and build one tower together. Only what's marked "Decided" is
+decided.**
 Looked up on 25 December 2026. Effort is a rough guess: S, M or L.
 
 The goal, from the start: click "Invite", send a link, and a friend who opens it is standing
@@ -31,7 +31,7 @@ Things in our favour:
 
 - The rules are in Rust, apart from the drawing, and are tested.
 - Everyone can make the same logs from one shared number (the seed), so shapes never need sending.
-- 36 logs is little data: about 1 KB for all of their places, and only a few move at a time.
+- 36 logs is little data: about 2 kB for all of their places, and only a few move at a time.
 - Turns mean that only one person touches the tower at a time.
 
 ## The big question: whose computer runs the physics?
@@ -84,8 +84,8 @@ finished, or all five stages in a row. `src/characters/stages.ts` holds what the
 each stage. Everything about someone's looks comes from one number, so that's all that has to
 be sent to the others.
 
-Still to do before they join the game: walking, running and jumping, carrying a log, drinking,
-and drawing one in fewer goes (about 85 now, shadows included, which is a lot times six).
+They walk, run, jump, carry logs and drink in the game now. Still to do: drawing one in fewer
+goes, as six of them may be a lot for a slow computer.
 
 Decided: they have to look silly, stupid and goofy, and **the drunker you are, the drunker you
 look**. What changes along the way:
@@ -105,7 +105,7 @@ look**. What changes along the way:
 | # | Question | Decided |
 |---|---|---|
 | 1 | Who runs the physics? | Whoever's turn it is |
-| 2 | How do computers talk? | Small Cloudflare server, on the free plan. Dominique creates the account |
+| 2 | How do computers talk? | Small Cloudflare server, on the free plan. Dominique has the account |
 | 3 | How many players? | Up to 6. With more, you wait too long for your turn |
 | 4 | Can you touch logs when it isn't your turn? | No. Walk, drink, heckle. Sabotage comes from powers |
 
@@ -133,13 +133,34 @@ look**. What changes along the way:
 
 Each step can be tried on its own, and playing alone keeps working all along.
 
-1. **Several players in the simulation**, and saving and loading the tower. Nothing changes on screen.
-2. **Hello, friend**: the server, the invite link, and simple shapes with names walking around the
-   same camp. The first thing to try with a real friend.
-3. **Taking turns**: one shared tower, passed on each turn. *From here on it's a game.*
-4. **A whole game**: lobby, points for a collapse, an ending, leaving and coming back.
-5. **Real characters**, designed on their own test page. The page and
-   the drunk faces need nothing from the other steps, so they can come first.
+1. **Several players in the simulation** (done), and saving and loading the tower. Nothing changes
+   on screen. How it works:
+   - Everyone's computer has the whole game, but only the current player's moves logs and burns
+     the fire (`crates/core/src/seats.rs`). The others show what they receive.
+   - `save` packs the campfire into about 2 kB: every log's exact place, speed, heat, burn and
+     size, the fire, the turn and the points (`crates/core/src/save.rs`). The same bytes hand
+     over a turn, let the others watch, and let someone join halfway.
+   - The tower and the pile arrive exactly as they were. The pile then holds still until someone
+     takes a log, or some logs would slip by themselves.
+   - Where you stand and how drunk you are stays with your own computer.
+   - Whoever leaves is skipped, and gets their points back if they return.
+   - A save only loads in the same version of the game.
+2. **Hello, friend** (done): the server, the invite link, and friends walking
+   around the same camp, with their real faces instead of the simple shapes we had planned.
+   - `npm run server` runs the server on this computer, next to `npm run dev`. The code is in
+     `server/room.ts`, and `npm run test:server` tests it.
+   - `npm run server:publish` puts it online. Do it before pushing a game that needs the
+     change. Its address is in `.env.production`. Without one, the game hides the invites.
+   - The server knows who has which seat, passes messages on, and keeps the latest campfire. It
+     doesn't know the rules of the game.
+   - A tab that says nothing for 12 seconds, such as a hidden one, loses its turn. It gets its
+     seat and points back when it returns. So does a reloaded page.
+   - Anyone can start a new fire with R after a collapse, and everybody gets the same one.
+   - If the server can't be reached, you play alone.
+3. **Taking turns** (done with step 2): one shared tower, passed on each turn. *From here on it's
+   a game.*
+4. **A whole game**: points for a collapse, an ending, a limit for slow turns, and friends' sounds.
+5. **Real characters** (first version done), designed on their own test page.
 6. **Proximity voice chat**, with moving mouths.
 7. **Mayhem**: powers against others, the firewood run, health, falling over.
 
@@ -148,8 +169,7 @@ Each step can be tried on its own, and playing alone keeps working all along.
 - How late others see things, for real, between two homes.
 - Whether two or three seconds of settling logs look right to the watchers.
 - How six characters weigh on slow computers, now that the effects do too.
-- What happens when the player whose turn it is hides the tab: browsers stop drawing then, and
-  our simulation with it. The server has to notice and pass the turn.
+- Whether losing your turn after 12 seconds in another tab is too harsh.
 - How long one fire lasts with six players. The pile has 36 logs, so six turns each, and then
   someone has to go on the firewood run (see PLAN.md).
 - Whether waiting for your turn is fun. If not, this matters more than all the rest.

@@ -6,6 +6,7 @@ import { Controls } from './controls';
 import { Drinking } from './drinking';
 import { Hud, Phase } from './hud';
 import { Menu } from './menu';
+import { Multiplayer } from './multiplayer';
 import { Resolution } from './resolution';
 import { CanBurst } from './scene/can-burst';
 import { Scoring } from './scoring';
@@ -123,18 +124,28 @@ async function start() {
   if (import.meta.env.DEV) Object.assign(window, { game, renderer, scene, camera });
 
   const sounds = new Sounds(game);
-  const scoring = new Scoring(game, cans, sounds);
+  const scoring = new Scoring(game, cans, sounds, (seat) =>
+    multiplayer.hasCompany && seat !== game.my_seat() ? multiplayer.nameOf(seat) : undefined,
+  );
   const drinking = new Drinking(game, can, staff, sounds);
   cooler.onTake = (kind) => drinking.take(kind);
   const hud = new Hud(game, scoring);
-  const controls = new Controls(canvas, camera, game, logs, cooler, () => {
-    game.restart(randomSeed());
+  const showNewFire = () => {
     logs.rebuild();
     cooler.restock();
+    scoring.catchUp();
+  };
+  const multiplayer = new Multiplayer(game, logs, scene, showNewFire, () => hud.announce('À ton tour!', 'Everybody is watching.'));
+  const controls = new Controls(canvas, camera, game, logs, cooler, () => {
+    // With friends, everyone has to start over together.
+    if (multiplayer.restart()) return;
+    game.restart(randomSeed());
+    showNewFire();
   });
   const menu = new Menu(() => {
     sounds.start();
     controls.start();
+    multiplayer.start(menu.playerName);
   });
   const settingsPage = new SettingsPage(
     (group) => sounds.preview(group),
@@ -159,8 +170,9 @@ async function start() {
     }
     drinking.update(delta, controls);
     drunkView.update(delta, controls.drunkenness, camera);
-    // The game waits while the player is in a menu or another tab.
-    if (controls.active) game.advance(delta);
+    // The game waits while the player is in a menu or another tab. Friends don't.
+    const isRunning = multiplayer.isOn ? !multiplayer.isWaiting : controls.active;
+    if (isRunning) game.advance(delta);
 
     // On the first turn there is no tower to freeze yet, so the fire burns normally.
     const isFrozen = game.phase() === Phase.Grace && game.turn() > 1;
@@ -169,12 +181,14 @@ async function start() {
     const hasFreeHands = controls.active && game.held_log() === undefined;
     cooler.update(delta, camera, hasFreeHands, game.beer_left() !== undefined);
     logs.update(timer.getElapsed(), camera);
+    multiplayer.update(delta, camera, controls, drinking);
     landing.update();
     fire.update(delta * fireSpeed, game.fire_level(), game.fire_flare(), camera);
-    scoring.update(delta, camera, menu.playerName);
+    scoring.update(delta, camera, multiplayer.myName ?? menu.playerName);
     cans.update(delta);
     sounds.update(delta, camera, controls, cooler, fireSpeed);
-    hud.update(controls.active, cooler.prompt ?? (controls.isTooDrunkToRun ? 'Your legs say no' : undefined));
+    const nearby = cooler.prompt ?? (controls.isTooDrunkToRun ? 'Your legs say no' : undefined);
+    hud.update(controls.active, nearby, multiplayer.otherPlayer, multiplayer.hasCompany);
     tip.classList.toggle('shown', controls.needsTurningTip);
     settingsPage.update(menu.isOpen, !controls.active && game.phase() !== Phase.Collapsed);
     world.update(delta * fireSpeed, game.fire_level());

@@ -2,8 +2,8 @@
 
 > [!WARNING]
 > **This is a work in progress: an early prototype, not even an alpha.**
-> You can already play alone for points, and get properly drunk doing it, but there is
-> no multiplayer yet. Expect bugs, placeholder visuals, and rules that change without
+> You can already play with friends or alone, and get properly drunk doing it, but nobody
+> wins or loses points when the tower falls yet. Expect bugs, placeholder visuals, and rules that change without
 > notice. See [Status](#status) for what works today.
 
 An alcohol-fuelled game of reverse Jenga, played with friends around a campfire
@@ -21,8 +21,8 @@ the lit windows of a cabin behind.](docs/screenshot.jpg)
 
 ## The game
 
-*This is the vision. You can already do most of it alone, but beer has no powers yet, and
-there's nobody to steal points from.*
+*This is the vision. You can already do most of it, but beer has no powers yet, and dropping
+the tower costs you nothing but your dignity.*
 
 Take turns adding a log to a tower built on the fire. Make it collapse and you
 lose points, while the players who went just before you gain some.
@@ -37,6 +37,23 @@ lose points, while the players who went just before you gain some.
   blurs your vision and makes your hands sway.
 - **Build your wizard staff.** Every empty can gets duct-taped to the last. The
   longer the staff, the more powerful you are.
+
+## Playing with friends
+
+Click **Invite**, on the start menu or the pause page, and send the link to up to five friends.
+Whoever opens it is standing by your fire. No accounts, nothing to install.
+
+![Three potato-headed lumberjacks around a campfire at night, with their names overhead.
+Ginette is sober and unimpressed, Réjean grins with a staff of three taped beer cans, and Gaétan
+holds a staff of seven with his tongue hanging out. The scoreboard says it's Réjean's turn.](docs/friends.jpg)
+
+*The regulars, waiting for you to mess up.*
+
+- **One tower, one turn each.** When it isn't your turn: walk around, drink, heckle.
+- **You look as drunk as you are.** Everybody can see it.
+- **Leave and come back** with the same link, and your seat and points are waiting. If you go
+  quiet for 12 seconds, your turn is skipped.
+- **Talk on Discord** for now. Voice chat by the fire comes later.
 
 ## Drinking
 
@@ -91,8 +108,8 @@ trees, a birch with "Beau bouleau" carved into it.
 
 ## Status
 
-**Pre-alpha prototype, version 0.6.0.** You can stack logs alone, drink alone, and chase
-your best score alone. It's less sad than it sounds. It also has a start menu.
+**Pre-alpha prototype, version 0.7.0.** You can stack logs, drink and chase your best
+score with up to five friends. Or alone, which is less sad than it sounds. It also has a start menu.
 
 ![The start menu: a glowing "Franc-Boisson" title over the campsite at night, a box for
 your name and an orange START button. Hundreds of empty beer cans cover the ground, the
@@ -100,7 +117,7 @@ benches and the cooler.](docs/start-menu.jpg)
 
 *START cleans all of this up. If only.*
 
-And these are your future drinking buddies, waiting for multiplayer:
+And this is what the evening does to your friends:
 
 ![The same potato-headed lumberjack five times, from sober to finished. He starts with a flat
 mouth, then grins with a tooth missing, and ends up red-nosed and drooling with his tongue out
@@ -110,7 +127,8 @@ and his tuque over one eye. His staff of taped beer cans grows each time.](docs/
 
 | Playable now | Planned |
 | --- | --- |
-| Walking, running and jumping around the camp | Online multiplayer, joined by link |
+| Online multiplayer for up to six, joined by link | Voice chat by the fire |
+| Walking, running and jumping around the camp | Friends' footsteps and other noises |
 | Turns, grace period and collapse | Points lost and won when the tower falls |
 | Points for height, speed and drunkenness, shouts and a best score | A health bar, and burns from the fire |
 | 36 uniquely shaped logs per pile | Powers for every beer |
@@ -181,7 +199,9 @@ the bottom of the game comes from `package.json`.
 - [SOUNDS.md](SOUNDS.md): where every sound comes from, and why.
 - [VISUALS.md](VISUALS.md): the visual effects, and ideas for more. Try them all at
   `/visuals.html` on the dev server.
-- `src/characters`: the players as others will see them, once there's multiplayer. Get them
+- `server`: the small server that friends meet through, on Cloudflare. Run it on
+  your own computer with `npm run server`, next to `npm run dev`. See [MULTIPLAYER.md](MULTIPLAYER.md).
+- `src/characters`: the players as others see them. Get them
   drunk at `/characters.html` on the dev server.
 
 Built with [Three.js](https://threejs.org), Rust compiled to WebAssembly, and the

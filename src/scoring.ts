@@ -32,7 +32,16 @@ export class Scoring {
     private readonly game: Game,
     private readonly cans: CanBurst,
     private readonly sounds: Sounds,
+    /** Who has a seat, unless it's the player themself. */
+    private readonly friendAt: (seat: number) => string | undefined,
   ) {}
+
+  /** Takes over the points of a game that was already going on, without a fuss. */
+  catchUp() {
+    this.reset();
+    this.turn = this.game.turn();
+    this.landed = this.shown = this.game.score();
+  }
 
   /** Best score of the rounds before this one. */
   get earlierBest() {
@@ -65,7 +74,11 @@ export class Scoring {
   }
 
   private celebrate(camera: THREE.Camera) {
-    const [points, height, speed, drink, x, y, z] = this.game.last_award();
+    const award = this.game.last_award();
+    // Someone left in the middle of their turn.
+    if (award.length === 0) return;
+    const [points, height, speed, drink, x, y, z] = award;
+    const friend = this.friendAt(this.game.last_award_seat());
     const total = this.game.score();
     // Saved right away, in case the page is closed before the tower falls.
     if (total > this.best) localStorage.setItem(BEST_KEY, String(total));
@@ -81,7 +94,7 @@ export class Scoring {
       line.textContent = text;
       pop.append(line);
     };
-    add('shout', pickShout(points));
+    add('shout', friend ? `${friend}: ${pickShout(points)}` : pickShout(points));
     add('points', `+${formatPoints(points)}`);
     const drunk = drink > 1 ? ` · Drunk ×${drink.toFixed(1)}` : '';
     add('sums', `Height ${formatPoints(height)} · Speed ×${speed.toFixed(1)}${drunk}`);
@@ -92,7 +105,7 @@ export class Scoring {
     pop.style.left = `${left}px`;
     pop.style.top = `${top}px`;
     this.root.append(pop);
-    void this.fly(pop, total);
+    void this.fly(pop, total, friend === undefined);
   }
 
   /** Where a place in the world is on screen, kept clear of the edges. */
@@ -108,13 +121,14 @@ export class Scoring {
     ];
   }
 
-  private async fly(pop: HTMLElement, total: number) {
+  /** To the scoreboard, if they're the player's own. */
+  private async fly(pop: HTMLElement, total: number, isMine: boolean) {
     const { round } = this;
     const from = pop.getBoundingClientRect();
     const to = this.score.getBoundingClientRect();
     const x = to.x + to.width / 2 - (from.x + from.width / 2);
     const y = to.y + to.height / 2 - (from.y + from.height / 2);
-    const end = this.isStill ? { opacity: 0 } : { transform: `translate(${x}px, ${y}px) scale(0.15)`, opacity: 0.4 };
+    const end = this.isStill || !isMine ? { opacity: 0 } : { transform: `translate(${x}px, ${y}px) scale(0.15)`, opacity: 0.4 };
     const flight = pop.animate([{}, end], {
       delay: HANG_MS,
       duration: FLIGHT_MS,
@@ -124,7 +138,7 @@ export class Scoring {
     // Cancelled if a new round removes it.
     await flight.finished.catch(() => undefined);
     pop.remove();
-    if (round !== this.round) return;
+    if (round !== this.round || !isMine) return;
     this.landed = total;
     this.sounds.bank();
     if (this.isStill) return;

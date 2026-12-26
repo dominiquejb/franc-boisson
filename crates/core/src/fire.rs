@@ -32,7 +32,7 @@ pub struct Fire {
     pub level: f32,
     /// Short-lived burst on top of the level.
     pub flare: f32,
-    kindling: f32,
+    pub kindling: f32,
 }
 
 impl Fire {
@@ -69,7 +69,7 @@ pub struct Burn {
     /// Fraction of the log used up.
     pub burned: f32,
     pub burning: bool,
-    in_fire: bool,
+    pub in_fire: bool,
 }
 
 impl Burn {

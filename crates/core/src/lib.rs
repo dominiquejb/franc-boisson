@@ -7,7 +7,9 @@ mod layout;
 mod log_shape;
 mod player;
 mod rng;
+mod save;
 mod score;
+mod seats;
 mod turns;
 
 use drinking::Drinking;
@@ -22,6 +24,8 @@ use rapier3d::prelude::*;
 use rng::Rng;
 pub use score::Award;
 use score::Score;
+pub use seats::MAX_PLAYERS;
+use seats::Seats;
 use turns::Turns;
 pub use turns::{Hint, Phase};
 
@@ -52,6 +56,8 @@ const TYPICAL_LOG_MASS: f32 = 3.0;
 /// Colliders follow a shrinking log in steps, as rebuilding one isn't free.
 const COLLIDER_SCALE_STEP: f32 = 0.05;
 const MIN_COLLIDER_SCALE: f32 = 0.3;
+/// How long a watcher takes to glide to the latest state, as those arrive about this often.
+const WATCH_SECONDS: f32 = 0.1;
 
 struct Log {
     body: RigidBodyHandle,
@@ -68,6 +74,7 @@ struct Log {
     resting: Pose,
 }
 
+#[derive(Clone, Default)]
 struct Held {
     log: usize,
     target: Vector,
@@ -75,11 +82,13 @@ struct Held {
 }
 
 pub struct Game {
+    seed: u32,
     world: PhysicsWorld,
     props: Vec<Prop>,
     logs: Vec<Log>,
     held: Option<Held>,
     fire: Fire,
+    seats: Seats,
     turns: Turns,
     score: Score,
     drinking: Drinking,
@@ -89,10 +98,32 @@ pub struct Game {
     ground: ColliderHandle,
     base: Vec<ColliderHandle>,
     accumulator: f32,
+    /// Seconds since another computer's state was loaded.
+    since_load: f32,
 }
 
 impl Game {
+    /// A new campfire for one player. Others can join.
     pub fn new(seed: u32) -> Self {
+        let mut game = Self::unsettled(seed);
+        game.settle_pile();
+        game
+    }
+
+    /// Starts over with the same players and a new pile. The player after the one who
+    /// lost begins.
+    pub fn restart(&mut self, seed: u32) {
+        let mut seats = std::mem::replace(&mut self.seats, Seats::alone());
+        for seat in &mut seats.list {
+            seat.points = 0;
+        }
+        seats.current = seats.next();
+        *self = Self::new(seed);
+        self.seats = seats;
+    }
+
+    /// The pile hangs in the air, for when its logs are about to be put elsewhere.
+    fn unsettled(seed: u32) -> Self {
         let mut rng = Rng::new(seed);
         let mut world = PhysicsWorld::default();
         world.integration_parameters.dt = TIMESTEP;
@@ -153,11 +184,13 @@ impl Game {
         }
 
         let mut game = Self {
+            seed,
             world,
             props,
             logs,
             held: None,
             fire: Fire::new(),
+            seats: Seats::alone(),
             turns: Turns::new(),
             score: Score::default(),
             drinking: Drinking::default(),
@@ -167,8 +200,8 @@ impl Game {
             ground,
             base,
             accumulator: 0.0,
+            since_load: f32::INFINITY,
         };
-        game.settle_pile();
         for log in &mut game.logs {
             let mass = game.world.bodies[log.body].mass();
             log.burn_seconds = BURN_SECONDS * (mass / TYPICAL_LOG_MASS).clamp(0.6, 1.6);
@@ -210,15 +243,24 @@ impl Game {
         &self.logs[log].shape
     }
 
-    /// Advances by a rendered frame's duration, in fixed steps.
+    /// Which pile of logs this is.
+    pub fn seed(&self) -> u32 {
+        self.seed
+    }
+
+    /// Advances by a rendered frame's duration, in fixed steps. When it's someone else's
+    /// turn, the campfire only changes through `load`.
     pub fn advance(&mut self, frame_seconds: f32) {
         self.accumulator += frame_seconds.clamp(0.0, MAX_FRAME);
+        self.since_load += frame_seconds.max(0.0);
         while self.accumulator >= TIMESTEP {
             self.accumulator -= TIMESTEP;
-            self.step_physics();
-            self.listen_for_hits();
-            self.step_fire();
-            self.step_turn();
+            if self.is_my_turn() {
+                self.step_physics();
+                self.listen_for_hits();
+                self.step_fire();
+                self.step_turn();
+            }
             self.drinking.step(TIMESTEP);
         }
     }
@@ -230,7 +272,11 @@ impl Game {
             return log.previous;
         };
         let current = body.position();
-        let t = self.accumulator / TIMESTEP;
+        let t = if self.is_my_turn() {
+            self.accumulator / TIMESTEP
+        } else {
+            (self.since_load / WATCH_SECONDS).min(1.0)
+        };
         Pose::from_parts(
             log.previous.translation.lerp(current.translation, t),
             log.previous.rotation.slerp(current.rotation, t),
@@ -267,8 +313,11 @@ impl Game {
     }
 
     /// The log a ray hits first, if it is within reach and may be taken.
-    /// Logs already in the tower have to stay there.
+    /// Logs already in the tower have to stay there, and it has to be your turn.
     pub fn pick(&self, origin: Vector, direction: Vector) -> Option<usize> {
+        if !self.is_my_turn() {
+            return None;
+        }
         let ray = Ray::new(origin, direction.normalize_or_zero());
         let (collider, _) = self
             .world
@@ -280,7 +329,7 @@ impl Game {
     }
 
     pub fn grab(&mut self, log: usize) {
-        if self.logs[log].in_tower {
+        if self.logs[log].in_tower || !self.is_my_turn() {
             return;
         }
         if let Some(body) = self.world.bodies.get(self.logs[log].body) {
@@ -289,16 +338,29 @@ impl Game {
                 target: body.translation(),
                 rotation: *body.rotation(),
             });
+            // After a turn was passed on, the pile is held still until now.
+            for log in self.logs.iter().filter(|log| !log.in_tower) {
+                if let Some(body) = self.world.bodies.get_mut(log.body) {
+                    body.set_body_type(RigidBodyType::Dynamic, true);
+                }
+            }
         }
     }
 
+    /// The log in your own hands.
     pub fn held_log(&self) -> Option<usize> {
+        self.carried_log().filter(|_| self.is_my_turn())
+    }
+
+    /// The log in the hands of whoever's turn it is.
+    pub fn carried_log(&self) -> Option<usize> {
         self.held.as_ref().map(|held| held.log)
     }
 
     /// Sets where the held log is pulled to, and which way round.
     pub fn move_held(&mut self, target: Vector, rotation: Rotation) {
-        if let Some(held) = &mut self.held
+        if self.is_my_turn()
+            && let Some(held) = &mut self.held
             && target.is_finite()
             && rotation.is_finite()
         {
@@ -328,7 +390,9 @@ impl Game {
 
     /// Lets go. The log keeps its velocity, so a flick throws it.
     pub fn release(&mut self) {
-        self.held = None;
+        if self.is_my_turn() {
+            self.held = None;
+        }
     }
 
     /// Moves the player by a horizontal offset.
@@ -367,6 +431,7 @@ impl Game {
         let burn_speed = self.turns.burn_speed();
         let held = self.held_log();
         let mut burning_in_pit = 0;
+        let mut shrunk = Vec::new();
         for (i, log) in self.logs.iter_mut().enumerate() {
             let Some(body) = self.world.bodies.get(log.body) else {
                 continue;
@@ -387,15 +452,25 @@ impl Game {
 
             let scale = log.burn.scale().max(MIN_COLLIDER_SCALE);
             if log.collider_scale - scale >= COLLIDER_SCALE_STEP {
-                let points: Vec<Vector> = log.shape.triangles.iter().map(|&p| p * scale).collect();
-                if let Some(shape) = SharedShape::convex_hull(&points) {
-                    self.world.colliders[body.colliders()[0]].set_shape(shape);
-                    // Whatever was resting on it has to settle again.
-                    self.world.wake_up(log.body, true);
-                }
-                log.collider_scale = scale;
+                shrunk.push((i, scale));
             }
         }
         self.fire.step(burning_in_pit, TIMESTEP);
+        for (i, scale) in shrunk {
+            self.resize_collider(i, scale);
+            // Whatever was resting on it has to settle again.
+            self.world.wake_up(self.logs[i].body, true);
+        }
+    }
+
+    fn resize_collider(&mut self, log: usize, scale: f32) {
+        let log = &mut self.logs[log];
+        log.collider_scale = scale;
+        let points: Vec<Vector> = log.shape.triangles.iter().map(|&p| p * scale).collect();
+        if let Some(body) = self.world.bodies.get(log.body)
+            && let Some(shape) = SharedShape::convex_hull(&points)
+        {
+            self.world.colliders[body.colliders()[0]].set_shape(shape);
+        }
     }
 }

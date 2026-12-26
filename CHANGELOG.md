@@ -7,6 +7,19 @@ When something changes for players, add a section here and set the same number i
 `package.json`: the middle number goes up for new things to do, the last one for
 fixes and touch-ups.
 
+## 0.7.0 (2026-12-25)
+
+- Multiplayer! Click "Invite", send the link, and up to six of you stand around the same fire.
+  No accounts, nothing to install. You can also invite people in the middle of a game.
+- Everyone takes turns adding a log to one tower. The game tells you when it's your turn, and
+  that everybody is watching.
+- The potato-headed regulars have moved in. You see each other walk, jump, carry logs and
+  drink, with a name overhead and a face that shows exactly how the evening is going.
+- Leave or reload, and you get your seat and your points back. Hide the game for 12 seconds
+  during your turn, and you lose the turn.
+- When the tower falls, everyone hears whose fault it is. Anyone can press R for a new fire.
+- There's no punishment for that yet, and no winner. Just shame.
+
 ## 0.6.0 (2026-12-25)
 
 - Meet the regulars: potato-headed lumberjacks in tuques, caps and mullets, no two alike.

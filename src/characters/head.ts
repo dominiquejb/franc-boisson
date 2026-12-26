@@ -1,5 +1,6 @@
 import { attribute, color, float, mix, positionLocal, uniform, vec3 } from 'three/tsl';
 import * as THREE from 'three/webgpu';
+import { mergeFixed } from '../scene/merge';
 import { seededRandom } from '../scene/random';
 import type { Look } from './looks';
 import type { Expression } from './stages';
@@ -100,6 +101,7 @@ export class Head extends THREE.Group {
       nostril.position.set(s * 0.052, -0.016, -0.018);
       this.nose.add(nostril);
     }
+    mergeFixed(this.nose);
     this.surface(0, -0.035, this.nose.position);
     this.nose.position.z += 0.02;
     this.skull.add(this.nose);
@@ -132,6 +134,11 @@ export class Head extends THREE.Group {
     this.addHat();
     for (const part of [head, bulb, ...this.brows]) part.castShadow = true;
     head.receiveShadow = true;
+  }
+
+  useOneShadow() {
+    this.traverse((part) => (part.castShadow = false));
+    this.skull.children[0].castShadow = true;
   }
 
   update(delta: number, face: Expression, { shut, shock, voice, yaw, pitch }: Moment) {
@@ -378,6 +385,7 @@ export class Head extends THREE.Group {
       badge.rotation.x = -0.3;
       this.hat.add(new THREE.Mesh(crown, wool), visor, badge);
     }
+    mergeFixed(this.hat);
     for (const part of this.hat.children) part.castShadow = true;
   }
 }

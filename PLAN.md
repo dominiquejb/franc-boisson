@@ -128,7 +128,7 @@ Design rules:
 - Moving the simulation into a Web Worker is deferred until multiplayer or
   performance calls for it.
 
-## Multiplayer (planning)
+## Multiplayer (first version online)
 
 [MULTIPLAYER.md](MULTIPLAYER.md) has everything we need, the options, the open decisions and
 the order of building.

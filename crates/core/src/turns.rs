@@ -44,18 +44,35 @@ pub enum Hint {
     Settling = 2,
 }
 
+#[derive(Clone)]
 pub(crate) struct Turns {
-    phase: Phase,
-    hint: Hint,
-    turn: u32,
-    grace_left: f32,
+    pub phase: Phase,
+    pub hint: Hint,
+    pub turn: u32,
+    pub grace_left: f32,
     /// Time spent building with nothing placed yet.
-    dawdled: f32,
-    calm: f32,
+    pub dawdled: f32,
+    pub calm: f32,
     /// Time since this turn's log was let go in the pit.
-    settling: f32,
+    pub settling: f32,
     /// Whether there was a tower when the turn began.
-    had_tower: bool,
+    pub had_tower: bool,
+}
+
+impl Phase {
+    pub(crate) fn from_number(number: u32) -> Option<Self> {
+        [Self::Grace, Self::Building, Self::Collapsed]
+            .into_iter()
+            .find(|&phase| phase as u32 == number)
+    }
+}
+
+impl Hint {
+    pub(crate) fn from_number(number: u32) -> Option<Self> {
+        [Self::None, Self::OnCoals, Self::Settling]
+            .into_iter()
+            .find(|&hint| hint as u32 == number)
+    }
 }
 
 impl Turns {
@@ -204,9 +221,11 @@ impl Game {
             .filter_map(|&i| Some(self.body(i)?.translation()))
             .max_by(|a, b| a.y.total_cmp(&b.y));
         if let Some(position) = highest {
+            let seat = self.current_seat();
             self.start_next_turn();
             let height = self.measure_tower();
-            self.score.award(position, height, self.drunkenness());
+            let points = self.score.award(seat, position, height, self.drunkenness());
+            self.seats.list[seat].points += points;
         } else {
             self.score.tick(TIMESTEP);
             self.turns.hint = Hint::OnCoals;
@@ -252,7 +271,8 @@ impl Game {
         supported
     }
 
-    fn start_next_turn(&mut self) {
+    /// Freezes the tower for whoever is next.
+    pub(crate) fn start_next_turn(&mut self) {
         // Anything else lying in the pit is part of the tower from now on.
         for log in &mut self.logs {
             if let Some(body) = self.world.bodies.get(log.body) {
@@ -270,10 +290,11 @@ impl Game {
         }
         self.turns = Turns {
             turn: self.turns.turn + 1,
-            had_tower: true,
+            had_tower: self.tower_size() > 0,
             ..Turns::new()
         };
         self.set_tower_frozen(true);
+        self.give_turn(self.seats.next());
     }
 
     fn set_tower_frozen(&mut self, frozen: bool) {

@@ -63,7 +63,7 @@ impl Game {
     }
 
     /// Whether a log touches other wood, or nothing if it touches nothing at all.
-    fn touching_wood(&self, log: usize) -> Option<bool> {
+    pub(crate) fn touching_wood(&self, log: usize) -> Option<bool> {
         let collider = self.world.bodies[self.logs[log].body].colliders()[0];
         let mut touching = None;
         for pair in self.world.contact_pairs_with(collider) {

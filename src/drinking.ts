@@ -37,6 +37,8 @@ export class Drinking {
   private untilGulp = 0;
   private finished = 0;
   private kind = 0;
+  /** Right now, for the others to see. */
+  isDrinking = false;
 
   constructor(
     private readonly game: Game,
@@ -44,6 +46,11 @@ export class Drinking {
     private readonly staff: Staff,
     private readonly sounds: Sounds,
   ) {}
+
+  /** The kind of the latest beer, by its place in the list. */
+  get beer() {
+    return this.kind;
+  }
 
   take(kind: number) {
     const { name, percent, color } = BEERS[kind];
@@ -68,6 +75,7 @@ export class Drinking {
     if (controls.active) this.sinceOpened += delta;
     const isDrinking = wants && this.sinceOpened > OPENING_SECONDS;
     game.set_drinking(isDrinking);
+    this.isDrinking = isDrinking && game.beer_left() !== undefined;
     if (isDrinking) {
       this.untilGulp -= delta;
       if (this.untilGulp <= 0) {

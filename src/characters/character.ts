@@ -1,5 +1,7 @@
 import * as THREE from 'three/webgpu';
+import { BEERS } from '../beers';
 import { createCans } from '../scene/cans';
+import { mergeFixed } from '../scene/merge';
 import { seededRandom } from '../scene/random';
 import { Staff } from '../scene/staff';
 import { Head } from './head';
@@ -30,6 +32,10 @@ export class Character extends THREE.Group {
   voice = 0;
   /** What they look at, in the world. */
   readonly lookAtPoint = new THREE.Vector3(0, 1.3, 5);
+  /** How they're moving through the world, in metres per second. The caller moves them. */
+  readonly velocity = new THREE.Vector3();
+  /** Something held with both hands, wherever that is. Arms stretch. */
+  carried?: THREE.Object3D;
 
   private readonly body = new THREE.Group();
   private readonly shirt = new THREE.Group();
@@ -55,6 +61,17 @@ export class Character extends THREE.Group {
   private untilBlink = 2;
   private blinking = 0;
   private napping = 0;
+  private readonly boots: THREE.Group[] = [];
+  /** Where in a stride they are, and how big it is. */
+  private stride = 0;
+  private pace = 0;
+  private readonly heading = new THREE.Vector3();
+  private readonly turned = new THREE.Quaternion();
+  private beer = -1;
+  private hasBeer = true;
+  private isDrinking = false;
+  private readonly labels: THREE.InstancedMesh;
+  private readonly tint = new THREE.Color();
 
   constructor(look: Look) {
     super();
@@ -98,11 +115,15 @@ export class Character extends THREE.Group {
       const under = new THREE.Mesh(new THREE.BoxGeometry(0.135, 0.028, 0.245), sole);
       under.position.set(0, 0.014, 0.04);
       boot.add(foot, ankle, under);
+      mergeFixed(boot);
       boot.position.x = s * 0.115;
       boot.rotation.y = s * 0.3;
+      this.boots.push(boot);
       this.add(boot);
     }
-    this.can.add(...createCans([new THREE.Matrix4().makeTranslation(0, -0.07, 0)], this.random, { isCloseUp: true, kinds: [look.seed % 10] }));
+    const can = createCans([new THREE.Matrix4().makeTranslation(0, -0.07, 0)], this.random, { isCloseUp: true, kinds: [look.seed % BEERS.length] });
+    this.labels = can[1];
+    this.can.add(...can);
     this.add(this.body, ...this.arms, ...this.legs, ...this.hands, this.can, this.staff);
     this.traverse((part) => {
       if ((part as THREE.Mesh).isMesh && !this.head.getObjectById(part.id)) part.castShadow = part.receiveShadow = true;
@@ -116,6 +137,24 @@ export class Character extends THREE.Group {
       this.cans = 0;
     }
     for (; this.cans < cans; this.cans++) this.staff.extend(this.cans % 10);
+  }
+
+  /** The kind of beer in their hand, or a negative number for none. */
+  setBeer(kind: number, isDrinking: boolean) {
+    this.hasBeer = kind in BEERS;
+    this.isDrinking = isDrinking && this.hasBeer;
+    if (!this.hasBeer || kind === this.beer) return;
+    this.beer = kind;
+    this.labels.setColorAt(0, this.tint.setHex(BEERS[kind].color));
+    this.labels.instanceColor!.needsUpdate = true;
+  }
+
+  /** Only the biggest parts keep theirs, as the fire draws every shadow six times. */
+  useFewShadows() {
+    this.traverse((part) => (part.castShadow = false));
+    this.shirt.children[0].castShadow = true;
+    for (const leg of this.legs) leg.castShadow = true;
+    this.head.useOneShadow();
   }
 
   hic() {
@@ -161,6 +200,7 @@ export class Character extends THREE.Group {
       yaw: Math.atan2(this.to.x, this.to.z),
       pitch: -Math.atan2(this.to.y, Math.hypot(this.to.x, this.to.z)),
     });
+    this.walk(delta);
     this.moveLimbs(delta, face.cheers, face.tilt, face.slump, sway);
   }
 
@@ -201,20 +241,62 @@ export class Character extends THREE.Group {
     this.head.rotation.set(this.nod.at, 0, this.roll.at);
   }
 
+  /** One boot after the other, in whatever direction they're going. */
+  private walk(delta: number) {
+    const { x, y, z } = this.velocity;
+    const speed = Math.hypot(x, z);
+    this.pace = damp(this.pace, Math.min(speed, 6), 12, delta);
+    this.stride += (this.pace * delta * Math.PI) / lerp(0.35, 0.8, this.pace / 6);
+    if (speed > 0.1) this.heading.set(x / speed, 0, z / speed).applyQuaternion(this.turned.copy(this.quaternion).invert());
+    const reach = Math.min(0.2, this.pace * 0.08);
+    const lift = Math.min(0.13, this.pace * 0.04);
+    const isFlying = Math.abs(y) > 0.3;
+    this.boots.forEach((boot, i) => {
+      const s = i === 0 ? 1 : -1;
+      const phase = this.stride + i * Math.PI;
+      const along = reach * Math.sin(phase);
+      const up = isFlying ? 0.06 + 0.05 * i : lift * Math.max(0, Math.cos(phase));
+      boot.position.set(s * 0.115 + this.heading.x * along, up, this.heading.z * along);
+      boot.rotation.x = lift * 3 * -Math.sin(phase);
+    });
+    this.body.position.y += lift * 0.35 * Math.abs(Math.cos(this.stride));
+    this.body.updateMatrix();
+  }
+
+  /** Both hands on the thing they carry. */
+  private grip(thing: THREE.Object3D, delta: number) {
+    const share = 1 - Math.exp(-20 * delta);
+    this.hands.forEach((hand, i) => {
+      const s = i === 0 ? 1 : -1;
+      this.worldToLocal(this.to.copy(thing.position));
+      this.to.x += s * 0.12;
+      this.to.y -= 0.05;
+      hand.position.lerp(this.to, share);
+      this.from.set(s * 0.15, 0.735, 0).applyMatrix4(this.body.matrix);
+      this.placeLimb(this.arms[i], this.from, hand.position, this.knee.set(s * 0.06, -0.06, 0), 0.05, 0.042);
+    });
+  }
+
   private moveLimbs(delta: number, cheers: number, tilt: number, slump: number, sway: number) {
     const [left, right] = this.hands;
-    const { from, to, knee, time } = this;
+    const { from, to, knee, time, carried } = this;
+    this.can.visible = this.hasBeer && !carried;
+    if (!this.hasBeer) cheers = tilt = 0;
     // The beer.
     to.set(lerp(0.3, 0.44, cheers), lerp(0.52, 0.98, cheers), 0.23 - 0.08 * cheers);
+    if (!this.hasBeer) to.set(0.3, 0.42, 0.06);
+    if (this.isDrinking) to.set(0.05, 1.0, 0.4);
     to.y += 0.03 * sway * Math.sin(time * 2.1);
     to.applyMatrix4(this.body.matrix);
     left.position.lerp(to, 1 - Math.exp(-9 * delta));
     this.can.position.copy(left.position).add(knee.set(0.012, 0.02, 0.055));
-    this.can.rotation.set(0.15 + 0.3 * tilt, 0, -0.95 * tilt - 0.15 * sway * Math.sin(time * 1.6));
+    if (this.isDrinking) this.can.rotation.set(-1.75, 0, 0);
+    else this.can.rotation.set(0.15 + 0.3 * tilt, 0, -0.95 * tilt - 0.15 * sway * Math.sin(time * 1.6));
     this.placeLimb(this.arms[0], from.set(0.15, 0.735, 0).applyMatrix4(this.body.matrix), left.position, knee.set(0.13, -0.1, -0.03), 0.05, 0.042);
 
     // The staff stands on the ground, and does its best.
-    if (this.cans > 0) {
+    this.staff.visible = this.cans > 0 && !carried;
+    if (this.staff.visible) {
       const lean = 0.1 * sway * Math.sin(time * 1.15);
       to.set(-0.4 - lean * 0.6, 0.66 - 0.05 * slump, 0.2);
       right.position.lerp(to, 1 - Math.exp(-9 * delta));
@@ -228,11 +310,14 @@ export class Character extends THREE.Group {
     }
     this.placeLimb(this.arms[1], from.set(-0.15, 0.735, 0).applyMatrix4(this.body.matrix), right.position, knee.set(-0.12, -0.08, -0.03), 0.05, 0.042);
 
-    // Boots never leave the ground, so the knees have to sort it out.
+    if (carried) this.grip(carried, delta);
+
+    // The body leans, the boots don't, so the knees have to sort it out.
     this.legs.forEach((leg, i) => {
       const s = i === 0 ? 1 : -1;
       from.set(s * 0.09, HIP, 0).applyMatrix4(this.body.matrix);
-      to.set(s * 0.115, 0.13, 0);
+      to.copy(this.boots[i].position);
+      to.y += 0.13;
       this.placeLimb(leg, from, to, knee.set(s * 0.05 * slump, 0, 0.03 + 0.1 * slump), 0.085, 0.066);
     });
   }

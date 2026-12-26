@@ -191,7 +191,8 @@ export class WorldEffects {
         const warp = mx_noise_float(vec3(flat.mul(0.7), slow)).mul(1.3);
         const fold = mx_noise_float(vec3(flat.y.mul(0.9).add(warp), flat.x.mul(0.3), slow.mul(1.5))).abs();
         const rays = mx_noise_float(vec3(flat.x.mul(7).add(warp.mul(6)), slow.mul(8), 2)).mul(0.6).add(0.6).max(0);
-        const tint = mix(color(0x1dff86), color(0xa03cff), smoothstep(0.15, 0.95, float(height)));
+        // Worked out here, as Firefox refuses a shader that does this with only fixed numbers.
+        const tint = color(new THREE.Color(0x1dff86).lerp(new THREE.Color(0xa03cff), THREE.MathUtils.smoothstep(height, 0.15, 0.95)));
         glow = glow.add(tint.mul(fold.mul(-16).exp()).mul(rays).mul((1 - height) ** 1.3));
       }
       const visible = smoothstep(0.08, 0.26, up.y).mul(smoothstep(0.6, 0.95, up.y).oneMinus());

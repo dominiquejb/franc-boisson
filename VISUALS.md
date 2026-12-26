@@ -149,6 +149,12 @@ game's own, in `src/visuals/`, plus a few that aren't in the game.
 - All effects run in WebGL 2 as well. How close they look to WebGPU hasn't been compared in detail.
 - Not tested yet: a slow Windows computer, and a tower that is moving or collapsing.
 
+### Browsers
+
+Zen and Firefox are pickier than Chrome about WebGPU shaders. A `smoothstep` of only fixed numbers
+makes them refuse the whole material, which once turned the sky black. Work such numbers out in
+TypeScript instead, and try new effects in one of them too.
+
 ### Next
 
 - Measure on the slow Windows computer. In the game itself, all twelve effects take a frame
@@ -157,9 +163,6 @@ game's own, in `src/visuals/`, plus a few that aren't in the game.
   the resolution.
 - Northern lights by themselves, when things get weird. Until then they're an option in the game's
   settings, off by default.
-- Find out why the northern lights never showed for Dominique on the test page, in Zen on a Mac.
-  They work in Chrome, with and without WebGPU. They're almost out of view until you press 5 or
-  look up, so check that first.
 - The 1997 look, for blackouts.
 
 ## Sources

@@ -7,6 +7,11 @@ When something changes for players, add a section here and set the same number i
 `package.json`: the middle number goes up for new things to do, the last one for
 fixes and touch-ups.
 
+## 0.10.2 (2026-12-26)
+
+- The northern lights work in Zen and Firefox too. Until now they switched off the whole sky there,
+  which is a lot of darkness, even for Québec in December.
+
 ## 0.10.1 (2026-12-26)
 
 - The server where friends find each other has moved, so playing together works again. Nobody

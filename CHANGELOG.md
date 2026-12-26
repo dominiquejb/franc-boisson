@@ -7,6 +7,12 @@ When something changes for players, add a section here and set the same number i
 `package.json`: the middle number goes up for new things to do, the last one for
 fixes and touch-ups.
 
+## 0.7.1 (2026-12-25)
+
+- Friends are much lighter to draw: a full campfire runs a lot smoother on slower computers.
+  They look the same, for better or worse.
+- The game no longer freezes for a moment when somebody joins.
+
 ## 0.7.0 (2026-12-25)
 
 - Multiplayer! Click "Invite", send the link, and up to six of you stand around the same fire.

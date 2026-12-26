@@ -84,8 +84,7 @@ finished, or all five stages in a row. `src/characters/stages.ts` holds what the
 each stage. Everything about someone's looks comes from one number, so that's all that has to
 be sent to the others.
 
-They walk, run, jump, carry logs and drink in the game now. Still to do: drawing one in fewer
-goes, as six of them may be a lot for a slow computer.
+They walk, run, jump, carry logs and drink in the game now, and are light enough for six.
 
 Decided: they have to look silly, stupid and goofy, and **the drunker you are, the drunker you
 look**. What changes along the way:

@@ -1,9 +1,8 @@
 import * as THREE from 'three/webgpu';
 import { BEERS } from '../beers';
-import { createCans } from '../scene/cans';
-import { mergeFixed } from '../scene/merge';
 import { seededRandom } from '../scene/random';
-import { Staff } from '../scene/staff';
+import { type Finish, Fused, Part } from './fused';
+import { HandCans } from './hand-cans';
 import { Head } from './head';
 import type { Look } from './looks';
 import { expressionAt } from './stages';
@@ -18,8 +17,6 @@ const LIMB_STEPS = 8;
 const SIDEWAYS = new THREE.Vector3(0.6, 0, 0.8);
 /** Seconds from nodding off to waking up with a start. */
 const NAP = 6.5;
-
-const flat = (hex: number, roughness = 0.9) => new THREE.MeshStandardMaterial({ color: hex, roughness, flatShading: true });
 
 /**
  * A player as the others see them. Stands on its origin and faces +Z. Everything about how
@@ -37,14 +34,16 @@ export class Character extends THREE.Group {
   /** Something held with both hands, wherever that is. Arms stretch. */
   carried?: THREE.Object3D;
 
+  /** Every part in its pose. It isn't in the scene: `fused` is what you see of it. */
+  private readonly rig = new THREE.Group();
+  private readonly fused: Fused;
   private readonly body = new THREE.Group();
   private readonly shirt = new THREE.Group();
   private readonly head: Head;
   private readonly arms: Tube[];
   private readonly legs: Tube[];
-  private readonly hands: THREE.Mesh[];
-  private readonly can = new THREE.Group();
-  private readonly staff = new Staff();
+  private readonly hands: Part[];
+  private readonly held = new HandCans();
   private readonly points = Array.from({ length: LIMB_STEPS }, () => new THREE.Vector3());
   private readonly random: ReturnType<typeof seededRandom>;
   private readonly from = new THREE.Vector3();
@@ -70,8 +69,6 @@ export class Character extends THREE.Group {
   private beer = -1;
   private hasBeer = true;
   private isDrinking = false;
-  private readonly labels: THREE.InstancedMesh;
-  private readonly tint = new THREE.Color();
 
   constructor(look: Look) {
     super();
@@ -81,62 +78,55 @@ export class Character extends THREE.Group {
     this.head = new Head(look);
     this.head.position.y = NECK;
 
-    const skin = flat(look.skin, 0.75);
-    const lathe = (points: number[][], material: THREE.Material) =>
-      new THREE.Mesh(new THREE.LatheGeometry(points.map(([r, y]) => new THREE.Vector2(r, y)), 14), material);
-    const cloth = new THREE.MeshStandardMaterial({ map: createPlaid(look.shirt), roughness: 0.95, flatShading: true });
+    const skin = { color: look.skin, roughness: 0.75 };
+    const lathe = (points: number[][], finish: Finish) =>
+      new Part(new THREE.LatheGeometry(points.map(([r, y]) => new THREE.Vector2(r, y)), 14), finish);
+    const cloth = { color: look.shirt, roughness: 0.95, pattern: 'plaid', hasShadow: true } as const;
     // From the neck down, so that it rides up from the bottom.
     const top = lathe([[0.222, -0.46], [0.232, -0.38], [0.222, -0.28], [0.188, -0.17], [0.14, -0.07], [0.1, -0.01], [0, 0.02]], cloth);
     this.shirt.add(top);
     this.shirt.position.y = NECK;
-    const denim = flat(0x2c4468);
+    const denim = { color: 0x2c4468, roughness: 0.9, hasShadow: true };
     const jeans = lathe([[0, 0.29], [0.12, 0.3], [0.19, 0.36], [0.212, 0.42], [0.205, 0.44]], denim);
-    const belly = new THREE.Mesh(new THREE.IcosahedronGeometry(0.205, 3).scale(0.95, 0.78, 0.99), skin);
+    const belly = new Part(new THREE.IcosahedronGeometry(0.205, 3).scale(0.95, 0.78, 0.99), skin);
     belly.position.set(0, 0.49, 0.012);
-    const button = new THREE.Mesh(new THREE.CircleGeometry(0.012, 6), flat(0x5a2a1a));
+    const button = new Part(new THREE.CircleGeometry(0.012, 6), { color: 0x5a2a1a });
     button.position.set(0, 0.465, 0.214);
-    const belt = lathe([[0.2, 0.405], [0.218, 0.405], [0.218, 0.435], [0.2, 0.435]], flat(0x2a1a10));
-    const buckle = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.042, 0.02), new THREE.MeshStandardMaterial({ color: 0xd8a93a, metalness: 0.6, roughness: 0.35 }));
+    const belt = lathe([[0.2, 0.405], [0.218, 0.405], [0.218, 0.435], [0.2, 0.435]], { color: 0x2a1a10 });
+    const buckle = new Part(new THREE.BoxGeometry(0.06, 0.042, 0.02), { color: 0xd8a93a, metalness: 0.6, roughness: 0.35 });
     buckle.position.set(0, 0.412, 0.23);
     this.body.add(this.shirt, jeans, belly, button, belt, buckle, this.head);
 
-    const sleeve = flat(new THREE.Color(look.shirt).multiplyScalar(0.8).getHex(), 0.95);
+    const sleeve = { color: new THREE.Color(look.shirt).multiplyScalar(0.8), roughness: 0.95, hasShadow: true };
     this.arms = [0, 1].map(() => new Tube(LIMB_STEPS, sleeve, 7));
     this.legs = [0, 1].map(() => new Tube(LIMB_STEPS, denim, 7));
-    this.hands = [1, -1].map(() => new THREE.Mesh(new THREE.IcosahedronGeometry(0.058, 1), skin));
-    const leather = flat(0x6b4020, 0.8);
-    const sole = flat(0x1c1512);
+    this.hands = [1, -1].map(() => new Part(new THREE.IcosahedronGeometry(0.058, 1), skin));
+    const leather = { color: 0x6b4020, roughness: 0.8 };
+    const sole = { color: 0x1c1512, roughness: 0.9 };
     for (const s of [1, -1]) {
       const boot = new THREE.Group();
-      const foot = new THREE.Mesh(new THREE.IcosahedronGeometry(0.1, 1).scale(0.72, 0.62, 1.25), leather);
+      const foot = new Part(new THREE.IcosahedronGeometry(0.1, 1).scale(0.72, 0.62, 1.25), leather);
       foot.position.set(0, 0.055, 0.04);
-      const ankle = new THREE.Mesh(new THREE.CylinderGeometry(0.066, 0.062, 0.08, 8), leather);
+      const ankle = new Part(new THREE.CylinderGeometry(0.066, 0.062, 0.08, 8), leather);
       ankle.position.y = 0.09;
-      const under = new THREE.Mesh(new THREE.BoxGeometry(0.135, 0.028, 0.245), sole);
+      const under = new Part(new THREE.BoxGeometry(0.135, 0.028, 0.245), sole);
       under.position.set(0, 0.014, 0.04);
       boot.add(foot, ankle, under);
-      mergeFixed(boot);
       boot.position.x = s * 0.115;
       boot.rotation.y = s * 0.3;
       this.boots.push(boot);
-      this.add(boot);
     }
-    const can = createCans([new THREE.Matrix4().makeTranslation(0, -0.07, 0)], this.random, { isCloseUp: true, kinds: [look.seed % BEERS.length] });
-    this.labels = can[1];
-    this.can.add(...can);
-    this.add(this.body, ...this.arms, ...this.legs, ...this.hands, this.can, this.staff);
-    this.traverse((part) => {
-      if ((part as THREE.Mesh).isMesh && !this.head.getObjectById(part.id)) part.castShadow = part.receiveShadow = true;
-    });
+    this.held.setBeer(look.seed % BEERS.length);
+    this.rig.add(this.body, ...this.boots, ...this.arms, ...this.legs, ...this.hands);
+    this.fused = new Fused(this.rig, [this.rig, this.body, this.shirt, ...this.boots, ...this.hands, ...this.head.moving]);
+    this.add(this.fused, this.held);
   }
 
   /** How many empties are taped to the staff. */
   setStaff(cans: number) {
-    if (cans < this.cans) {
-      this.staff.reset();
-      this.cans = 0;
-    }
-    for (; this.cans < cans; this.cans++) this.staff.extend(this.cans % 10);
+    if (cans === this.cans) return;
+    this.cans = cans;
+    this.held.setStaff(cans);
   }
 
   /** The kind of beer in their hand, or a negative number for none. */
@@ -145,16 +135,7 @@ export class Character extends THREE.Group {
     this.isDrinking = isDrinking && this.hasBeer;
     if (!this.hasBeer || kind === this.beer) return;
     this.beer = kind;
-    this.labels.setColorAt(0, this.tint.setHex(BEERS[kind].color));
-    this.labels.instanceColor!.needsUpdate = true;
-  }
-
-  /** Only the biggest parts keep theirs, as the fire draws every shadow six times. */
-  useFewShadows() {
-    this.traverse((part) => (part.castShadow = false));
-    this.shirt.children[0].castShadow = true;
-    for (const leg of this.legs) leg.castShadow = true;
-    this.head.useOneShadow();
+    this.held.setBeer(kind);
   }
 
   hic() {
@@ -188,9 +169,8 @@ export class Character extends THREE.Group {
     this.moveHead(delta, sway, side, front, 0.12 * face.slump + 0.42 * nap);
     this.head.scale.set(1 + 0.03 * this.hiccup, 1 - 0.05 * this.hiccup, 1);
 
-    this.head.getWorldPosition(this.from);
-    this.to.copy(this.lookAtPoint);
-    this.head.worldToLocal(this.to);
+    this.head.updateWorldMatrix(true, false);
+    this.head.worldToLocal(this.worldToLocal(this.to.copy(this.lookAtPoint)));
     this.to.y -= 0.42;
     const blink = this.blinking > 0 ? Math.sin(Math.min(1, this.blinking) * Math.PI) : 0;
     this.head.update(delta, face, {
@@ -199,9 +179,11 @@ export class Character extends THREE.Group {
       voice: this.voice * (1 - nap),
       yaw: Math.atan2(this.to.x, this.to.z),
       pitch: -Math.atan2(this.to.y, Math.hypot(this.to.x, this.to.z)),
-    });
+    }, this.fused);
     this.walk(delta);
     this.moveLimbs(delta, face.cheers, face.tilt, face.slump, sway);
+    this.held.update(delta);
+    this.fused.follow();
   }
 
   private passTime(delta: number, sleepy: number) {
@@ -280,7 +262,8 @@ export class Character extends THREE.Group {
   private moveLimbs(delta: number, cheers: number, tilt: number, slump: number, sway: number) {
     const [left, right] = this.hands;
     const { from, to, knee, time, carried } = this;
-    this.can.visible = this.hasBeer && !carried;
+    const { beer: can, staff } = this.held;
+    can.visible = this.hasBeer && !carried;
     if (!this.hasBeer) cheers = tilt = 0;
     // The beer.
     to.set(lerp(0.3, 0.44, cheers), lerp(0.52, 0.98, cheers), 0.23 - 0.08 * cheers);
@@ -289,21 +272,20 @@ export class Character extends THREE.Group {
     to.y += 0.03 * sway * Math.sin(time * 2.1);
     to.applyMatrix4(this.body.matrix);
     left.position.lerp(to, 1 - Math.exp(-9 * delta));
-    this.can.position.copy(left.position).add(knee.set(0.012, 0.02, 0.055));
-    if (this.isDrinking) this.can.rotation.set(-1.75, 0, 0);
-    else this.can.rotation.set(0.15 + 0.3 * tilt, 0, -0.95 * tilt - 0.15 * sway * Math.sin(time * 1.6));
+    can.position.copy(left.position).add(knee.set(0.012, 0.02, 0.055));
+    if (this.isDrinking) can.rotation.set(-1.75, 0, 0);
+    else can.rotation.set(0.15 + 0.3 * tilt, 0, -0.95 * tilt - 0.15 * sway * Math.sin(time * 1.6));
     this.placeLimb(this.arms[0], from.set(0.15, 0.735, 0).applyMatrix4(this.body.matrix), left.position, knee.set(0.13, -0.1, -0.03), 0.05, 0.042);
 
     // The staff stands on the ground, and does its best.
-    this.staff.visible = this.cans > 0 && !carried;
-    if (this.staff.visible) {
+    staff.visible = this.cans > 0 && !carried;
+    if (staff.visible) {
       const lean = 0.1 * sway * Math.sin(time * 1.15);
       to.set(-0.4 - lean * 0.6, 0.66 - 0.05 * slump, 0.2);
       right.position.lerp(to, 1 - Math.exp(-9 * delta));
-      this.staff.update(delta, false);
-      this.staff.position.copy(right.position);
-      this.staff.position.z += 0.045;
-      this.staff.rotation.set(0.06, 0, lean + 0.06);
+      staff.position.copy(right.position);
+      staff.position.z += 0.045;
+      staff.rotation.set(0.06, 0, lean + 0.06);
     } else {
       to.set(-0.3, 0.42, 0.06).applyMatrix4(this.body.matrix);
       right.position.lerp(to, 1 - Math.exp(-9 * delta));
@@ -331,28 +313,7 @@ export class Character extends THREE.Group {
   }
 
   dispose() {
-    this.traverse((part) => {
-      const mesh = part as THREE.Mesh;
-      if (!mesh.isMesh) return;
-      mesh.geometry.dispose();
-      (mesh.material as THREE.Material).dispose();
-    });
+    this.fused.geometry.dispose();
+    this.held.dispose();
   }
-}
-
-/** A lumberjack's shirt. */
-function createPlaid(hex: number) {
-  const canvas = Object.assign(document.createElement('canvas'), { width: 64, height: 64 });
-  const context = canvas.getContext('2d')!;
-  context.fillStyle = `#${hex.toString(16).padStart(6, '0')}`;
-  context.fillRect(0, 0, 64, 64);
-  context.fillStyle = '#0a0806a0';
-  context.fillRect(0, 0, 32, 64);
-  context.fillRect(0, 0, 64, 32);
-  const texture = new THREE.CanvasTexture(canvas);
-  texture.colorSpace = THREE.SRGBColorSpace;
-  texture.wrapS = texture.wrapT = THREE.RepeatWrapping;
-  texture.repeat.set(10, 4);
-  texture.magFilter = THREE.NearestFilter;
-  return texture;
 }

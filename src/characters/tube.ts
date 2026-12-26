@@ -1,22 +1,18 @@
 import * as THREE from 'three/webgpu';
+import { BendyPart, type Finish } from './fused';
 
 const tangent = new THREE.Vector3();
 const side = new THREE.Vector3();
 const up = new THREE.Vector3();
 
 /** A bendy pipe through points that move: arms, legs, lips, a tongue. */
-export class Tube extends THREE.Mesh<THREE.BufferGeometry, THREE.Material> {
-  private readonly positions: THREE.BufferAttribute;
-
+export class Tube extends BendyPart {
   constructor(
     private readonly steps: number,
-    material: THREE.Material,
+    finish: Finish,
     private readonly sides = 6,
     private readonly isClosed = false,
   ) {
-    super(new THREE.BufferGeometry(), material);
-    this.positions = new THREE.BufferAttribute(new Float32Array(steps * sides * 3), 3);
-    this.positions.setUsage(THREE.DynamicDrawUsage);
     const index: number[] = [];
     for (let i = 0; i < (isClosed ? steps : steps - 1); i++) {
       for (let j = 0; j < sides; j++) {
@@ -25,10 +21,7 @@ export class Tube extends THREE.Mesh<THREE.BufferGeometry, THREE.Material> {
         index.push(a, b, c, b, d, c);
       }
     }
-    this.geometry.setIndex(index);
-    this.geometry.setAttribute('position', this.positions);
-    this.frustumCulled = false;
-    this.castShadow = true;
+    super(steps * sides, index, finish);
   }
 
   /**
@@ -47,7 +40,7 @@ export class Tube extends THREE.Mesh<THREE.BufferGeometry, THREE.Material> {
       for (let j = 0; j < sides; j++) {
         const angle = (j / sides) * Math.PI * 2;
         const [a, b] = [Math.cos(angle) * r, Math.sin(angle) * r * flat];
-        this.positions.setXYZ(
+        this.setPoint(
           i * sides + j,
           points[i].x + side.x * a + up.x * b,
           points[i].y + side.y * a + up.y * b,
@@ -55,6 +48,5 @@ export class Tube extends THREE.Mesh<THREE.BufferGeometry, THREE.Material> {
         );
       }
     }
-    this.positions.needsUpdate = true;
   }
 }

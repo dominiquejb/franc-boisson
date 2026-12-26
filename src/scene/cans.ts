@@ -78,7 +78,7 @@ export function createCans(
 }
 
 /** A made-up night around the cans: dark sky, the fire to one side, the lid's lamp above. */
-function createReflections() {
+export function createReflections() {
   const [width, height] = [64, 32];
   const data = new Uint16Array(width * height * 4);
   const bump = (at: number, middle: number, size: number) =>

@@ -1,7 +1,6 @@
-import { attribute, color, float, mix, positionLocal, uniform, vec3 } from 'three/tsl';
 import * as THREE from 'three/webgpu';
-import { mergeFixed } from '../scene/merge';
 import { seededRandom } from '../scene/random';
+import { BendyPart, type Finish, type Fused, Part } from './fused';
 import type { Look } from './looks';
 import type { Expression } from './stages';
 import { Tube } from './tube';
@@ -31,28 +30,28 @@ export interface Moment {
   pitch: number;
 }
 
-const flat = (hex: number, roughness = 0.85) => new THREE.MeshStandardMaterial({ color: hex, roughness, flatShading: true });
-
 /** A potato with a face. Its origin is the neck. */
 export class Head extends THREE.Group {
-  private readonly jaw = uniform(0);
-  private readonly flush = uniform(0);
-  private readonly sick = uniform(0);
+  /** What moves by itself, for `Fused`. */
+  readonly moving: THREE.Object3D[];
+  /** How far the jaw is down, in metres. */
+  private jaw = 0;
   private readonly skull = new THREE.Group();
   private readonly eyes: Eye[];
-  private readonly brows: THREE.Mesh[];
+  private readonly brows: Part[];
   private readonly nose = new THREE.Group();
   private readonly hat = new THREE.Group();
-  private readonly mouth: THREE.BufferAttribute;
+  private readonly mouth: BendyPart;
   private readonly lips: Tube;
   private readonly tongue: Tube;
   private readonly drool: Tube;
-  private readonly teeth: THREE.InstancedMesh;
+  private readonly teeth: Part[];
   private readonly crooked: number[];
   private readonly outline = Array.from({ length: LIP_STEPS * 2 }, () => new THREE.Vector3());
   private readonly path = Array.from({ length: 8 }, () => new THREE.Vector3());
   private readonly tip = new THREE.Vector3();
-  private readonly pose = new THREE.Object3D();
+  /** What the mouth was last drawn for. */
+  private readonly drawn = [-1, -1, -1, -1, -1];
   private time = 0;
 
   constructor(private readonly look: Look) {
@@ -63,14 +62,12 @@ export class Head extends THREE.Group {
     this.add(this.skull);
 
     const base = this.createShape();
-    const skin = this.createSkin(attribute<'float'>('blush', 'float'), true);
-    const lidSkin = this.createSkin(float(0.6));
-    const head = new THREE.Mesh(base, skin);
-    this.skull.add(head);
+    const lidSkin = this.skin(0.6);
+    this.skull.add(new Part(base, { ...this.skin(1), hasShadow: true }));
     this.addHair(base);
 
     for (const s of [-1, 1]) {
-      const ear = new THREE.Mesh(new THREE.IcosahedronGeometry(0.085, 1).scale(0.45, 1.1, 0.75), lidSkin);
+      const ear = new Part(new THREE.IcosahedronGeometry(0.085, 1).scale(0.45, 1.1, 0.75), lidSkin);
       this.surface(s * 0.4, -0.02, ear.position, true);
       ear.position.x += s * 0.025;
       ear.rotation.set(0, s * -0.5, s * -0.15);
@@ -86,29 +83,25 @@ export class Head extends THREE.Group {
       this.skull.add(eye);
       return eye;
     });
-    const browHair = flat(look.hair);
+    const hair = { color: look.hair };
     this.brows = [1, -1].map(() => {
-      const brow = new THREE.Mesh(new THREE.IcosahedronGeometry(1, 1).scale(0.09, 0.024, 0.026), browHair);
+      const brow = new Part(new THREE.IcosahedronGeometry(1, 1).scale(0.09, 0.024, 0.026), hair);
       this.skull.add(brow);
       return brow;
     });
 
-    const noseSkin = this.createSkin(float(1));
-    const bulb = new THREE.Mesh(new THREE.IcosahedronGeometry(0.066, 1).scale(1.05, 0.95, 1.1), noseSkin);
+    const noseSkin = this.skin(1);
+    const bulb = new Part(new THREE.IcosahedronGeometry(0.066, 1).scale(1.05, 0.95, 1.1), noseSkin);
     this.nose.add(bulb);
     for (const s of [-1, 1]) {
-      const nostril = new THREE.Mesh(new THREE.IcosahedronGeometry(0.036, 1), noseSkin);
+      const nostril = new Part(new THREE.IcosahedronGeometry(0.036, 1), noseSkin);
       nostril.position.set(s * 0.052, -0.016, -0.018);
       this.nose.add(nostril);
     }
-    mergeFixed(this.nose);
     this.surface(0, -0.035, this.nose.position);
     this.nose.position.z += 0.02;
     this.skull.add(this.nose);
 
-    const inside = new THREE.BufferGeometry();
-    this.mouth = new THREE.BufferAttribute(new Float32Array((LIP_STEPS + 1) * MOUTH_ROWS * 3), 3);
-    this.mouth.setUsage(THREE.DynamicDrawUsage);
     const index: number[] = [];
     for (let r = 0; r < MOUTH_ROWS - 1; r++) {
       for (let c = 0; c < LIP_STEPS; c++) {
@@ -117,34 +110,29 @@ export class Head extends THREE.Group {
         index.push(a, below, a + 1, a + 1, below, below + 1);
       }
     }
-    inside.setIndex(index);
-    inside.setAttribute('position', this.mouth);
-    const hole = new THREE.Mesh(inside, flat(0x2a0609, 1));
-    hole.frustumCulled = false;
-    this.lips = new Tube(LIP_STEPS * 2, this.createSkin(float(0.8), false, 0.62), 5, true);
-    this.tongue = new Tube(8, flat(0xd8506a, 0.35), 8);
-    this.drool = new Tube(8, new THREE.MeshStandardMaterial({
-      color: 0xd8eef5, roughness: 0.05, transparent: true, opacity: 0.65, flatShading: true,
-    }), 5);
-    this.teeth = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1).translate(0, -0.5, 0), flat(0xf3ead0, 0.4), TEETH);
-    this.teeth.frustumCulled = false;
-    this.skull.add(hole, this.lips, this.tongue, this.drool, this.teeth);
+    this.mouth = new BendyPart((LIP_STEPS + 1) * MOUTH_ROWS, index, { color: 0x2a0609, roughness: 1 });
+    this.lips = new Tube(LIP_STEPS * 2, this.skin(0.8, 0.62), 5, true);
+    this.tongue = new Tube(8, { color: 0xd8506a, roughness: 0.35 }, 8);
+    this.drool = new Tube(8, { color: 0xb9cdd2, roughness: 0.05 }, 5);
+    this.teeth = this.crooked.map((angle) => {
+      const tooth = new Part(new THREE.BoxGeometry(1, 1, 1).translate(0, -0.5, 0), { color: 0xf3ead0, roughness: 0.4 });
+      tooth.rotation.z = angle;
+      return tooth;
+    });
+    this.skull.add(this.mouth, this.lips, this.tongue, this.drool, ...this.teeth);
 
-    if (look.facial === 'moustache') this.addMoustache(browHair);
+    if (look.facial === 'moustache') this.addMoustache(hair);
     this.addHat();
-    for (const part of [head, bulb, ...this.brows]) part.castShadow = true;
-    head.receiveShadow = true;
+    this.moving = [
+      this, this.skull, this.nose, this.hat, this.tongue, this.drool, ...this.brows, ...this.teeth, ...this.eyes.flatMap((eye) => eye.moving),
+    ];
   }
 
-  useOneShadow() {
-    this.traverse((part) => (part.castShadow = false));
-    this.skull.children[0].castShadow = true;
-  }
-
-  update(delta: number, face: Expression, { shut, shock, voice, yaw, pitch }: Moment) {
+  update(delta: number, face: Expression, { shut, shock, voice, yaw, pitch }: Moment, fused: Fused) {
     this.time += delta;
-    this.flush.value = face.flush;
-    this.sick.value = face.sick;
+    fused.flush = face.flush;
+    fused.sick = face.sick;
+    fused.bloodshot = face.bloodshot;
     this.nose.scale.setScalar(this.look.nose * (1 + 0.28 * Math.min(1, face.flush)));
 
     const drift = 0.16 * face.bloodshot;
@@ -157,7 +145,7 @@ export class Head extends THREE.Group {
       // Each eye drifts around at its own pace.
       const wander = drift * Math.sin(this.time * (0.7 + 0.23 * i) + i * 2);
       const attention = 1 - 0.75 * face.bloodshot;
-      eye.update(open, face.smile * 0.35, s * face.browTilt * 0.35, face.pupil * (1 - 0.35 * shock), face.bloodshot, {
+      eye.update(open, face.smile * 0.35, s * face.browTilt * 0.35, face.pupil * (1 - 0.35 * shock), {
         yaw: yaw * attention + s * out + wander,
         pitch: pitch * attention - rise + wander * 0.6,
       });
@@ -169,7 +157,7 @@ export class Head extends THREE.Group {
 
     // The mouth isn't cut out of the head. It lies on top, and the jaw below stretches with it.
     const open = clamp(Math.max(face.mouthOpen * (1 - 0.45 * voice), 0) + voice * 0.65 + shock * 0.35, 0, 1.25);
-    this.jaw.value = open * 0.1;
+    this.jaw = fused.jaw = open * 0.1;
     this.shapeMouth(face, open, voice);
 
     this.hat.position.set(-0.02 * face.hat, 0.25 - 0.085 * face.hat, 0.03 * face.hat);
@@ -178,6 +166,9 @@ export class Head extends THREE.Group {
 
   private shapeMouth(face: Expression, open: number, voice: number) {
     const width = face.mouthWidth * (1 - 0.2 * voice);
+    const shape = [open, width, face.smile, face.skew, face.bloodshot];
+    const isSame = shape.every((value, i) => Math.abs(value - this.drawn[i]) < 5e-4);
+    if (!isSame) shape.forEach((value, i) => (this.drawn[i] = value));
     const shift = 0.02 * face.skew;
     const point = (s: number, row: number, out: THREE.Vector3) => {
       const round = Math.sqrt(Math.max(0, 1 - s * s));
@@ -189,30 +180,7 @@ export class Head extends THREE.Group {
       return top - bottom;
     };
     const p = this.tip;
-    for (let r = 0; r < MOUTH_ROWS; r++) {
-      for (let c = 0; c <= LIP_STEPS; c++) {
-        point((c / LIP_STEPS) * 2 - 1, r / (MOUTH_ROWS - 1), p);
-        this.mouth.setXYZ(r * (LIP_STEPS + 1) + c, p.x, p.y, p.z);
-      }
-    }
-    this.mouth.needsUpdate = true;
-    for (let i = 0; i < LIP_STEPS; i++) {
-      point((i / LIP_STEPS) * 2 - 1, 0, this.outline[i]);
-      point(1 - (i / LIP_STEPS) * 2, 1, this.outline[i + LIP_STEPS]);
-    }
-    const lipSize = 0.013 + 0.004 * face.bloodshot;
-    this.lips.bend(this.outline, () => lipSize, FORWARD);
-
-    for (let i = 0; i < TEETH; i++) {
-      const gap = point(((i + 0.5) / TEETH) * 1.5 - 0.75, 0.02, this.pose.position);
-      const height = i === this.look.missingTooth ? 0 : Math.min(0.036, gap * 0.6);
-      this.pose.position.z += 0.004;
-      this.pose.rotation.set(0, 0, this.crooked[i]);
-      this.pose.scale.set((width * 1.5 / TEETH) * 0.94, Math.max(1e-4, height), height > 0.006 ? 0.014 : 1e-4);
-      this.pose.updateMatrix();
-      this.teeth.setMatrixAt(i, this.pose.matrix);
-    }
-    this.teeth.instanceMatrix.needsUpdate = true;
+    if (!isSame) this.shapeLips(face, width, point);
 
     // Rests in the mouth, then crawls over the lip and hangs there.
     const out = face.tongue * (1 - 0.6 * voice);
@@ -225,7 +193,7 @@ export class Head extends THREE.Group {
     });
     const plump = Math.min(1, gap * 14);
     this.tongue.visible = gap > 0.02;
-    this.tongue.bend(this.path, (t) => 0.001 + 0.05 * plump * Math.sqrt(Math.max(0, 1 - (2 * t - 1) ** 4)), ACROSS, 0.3);
+    if (this.tongue.visible) this.tongue.bend(this.path, (t) => 0.001 + 0.05 * plump * Math.sqrt(Math.max(0, 1 - (2 * t - 1) ** 4)), ACROSS, 0.3);
 
     point(-0.8, 1, p);
     const string = face.drool * (0.09 + 0.05 * Math.sin(this.time * 1.1));
@@ -234,7 +202,31 @@ export class Head extends THREE.Group {
       at.set(p.x + 0.008 * t * Math.sin(this.time * 1.7), p.y - t * string, p.z + 0.016 - 0.01 * t);
     });
     this.drool.visible = face.drool > 0.05;
-    this.drool.bend(this.path, (t) => 0.004 + 0.008 * t ** 6, ACROSS);
+    if (this.drool.visible) this.drool.bend(this.path, (t) => 0.004 + 0.008 * t ** 6, ACROSS);
+  }
+
+  /** `point` gives a place in the mouth, and returns how far it's open there. */
+  private shapeLips(face: Expression, width: number, point: (s: number, row: number, out: THREE.Vector3) => number) {
+    const p = this.tip;
+    for (let r = 0; r < MOUTH_ROWS; r++) {
+      for (let c = 0; c <= LIP_STEPS; c++) {
+        point((c / LIP_STEPS) * 2 - 1, r / (MOUTH_ROWS - 1), p);
+        this.mouth.setPoint(r * (LIP_STEPS + 1) + c, p.x, p.y, p.z);
+      }
+    }
+    for (let i = 0; i < LIP_STEPS; i++) {
+      point((i / LIP_STEPS) * 2 - 1, 0, this.outline[i]);
+      point(1 - (i / LIP_STEPS) * 2, 1, this.outline[i + LIP_STEPS]);
+    }
+    const lipSize = 0.013 + 0.004 * face.bloodshot;
+    this.lips.bend(this.outline, () => lipSize, FORWARD);
+    this.teeth.forEach((tooth, i) => {
+      const gap = point(((i + 0.5) / TEETH) * 1.5 - 0.75, 0.02, tooth.position);
+      const height = Math.min(0.036, gap * 0.6);
+      tooth.visible = i !== this.look.missingTooth && height > 0.006;
+      tooth.position.z += 0.004;
+      tooth.scale.set((width * 1.5 / TEETH) * 0.94, Math.max(1e-4, height), 0.014);
+    });
   }
 
   /** Where the potato's skin is in this direction, before the jaw moves. */
@@ -258,7 +250,7 @@ export class Head extends THREE.Group {
       if (length > 1 || isWidest) [u, v] = [u / length, v / length];
       this.potato(u, v, Math.sqrt(Math.max(0, 1 - u * u - v * v)), out);
       if (isWidest) return out;
-      rest = y + this.jaw.value * this.jawAt(rest, out.z);
+      rest = y + this.jaw * this.jawAt(rest, out.z);
       u += (x - out.x) / HALF.x;
       v += (rest - out.y) / HALF.y;
     }
@@ -284,21 +276,11 @@ export class Head extends THREE.Group {
     }
     geometry.setAttribute('jaw', new THREE.BufferAttribute(jaw, 1));
     geometry.setAttribute('blush', new THREE.BufferAttribute(blush, 1));
-    geometry.computeVertexNormals();
     return geometry;
   }
 
-  private createSkin(blush: THREE.Node<'float'>, hasJaw = false, shade = 1) {
-    const material = new THREE.MeshStandardNodeMaterial({ roughness: 0.75, flatShading: true });
-    const skin = color(new THREE.Color(this.look.skin).multiplyScalar(shade));
-    const pale = mix(skin, color(0x8fa843).mul(shade), this.sick.mul(float(1).sub(blush)).mul(0.5));
-    material.colorNode = mix(pale, color(0xd42a18).mul(shade), this.flush.mul(blush).mul(0.85).clamp(0, 1));
-    if (hasJaw) material.positionNode = this.withJaw();
-    return material;
-  }
-
-  private withJaw() {
-    return positionLocal.add(vec3(0, -1, 0).mul(attribute<'float'>('jaw', 'float')).mul(this.jaw));
+  private skin(blush: number, shade = 1): Finish {
+    return { color: new THREE.Color(this.look.skin).multiplyScalar(shade), roughness: 0.75, blush, shade };
   }
 
   /** Grows from the parts of the potato where `isHairy` says so. */
@@ -338,15 +320,12 @@ export class Head extends THREE.Group {
     const geometry = new THREE.BufferGeometry();
     geometry.setAttribute('position', new THREE.Float32BufferAttribute(places, 3));
     geometry.setAttribute('jaw', new THREE.Float32BufferAttribute(jaw, 1));
-    geometry.computeVertexNormals();
-    const material = new THREE.MeshStandardNodeMaterial({ color: this.look.hair, roughness: 0.9, flatShading: true, side: THREE.DoubleSide });
-    material.positionNode = this.withJaw();
-    this.skull.add(new THREE.Mesh(geometry, material));
+    this.skull.add(new Part(geometry, { color: this.look.hair, roughness: 0.9 }));
   }
 
-  private addMoustache(material: THREE.Material) {
+  private addMoustache(finish: Finish) {
     for (const s of [-1, 1]) {
-      const half = new Tube(6, material, 6);
+      const half = new Tube(6, finish, 6);
       const points = Array.from({ length: 6 }, (_, i) => {
         const t = i / 5;
         const at = this.surface(s * (0.005 + 0.15 * t), MOUTH_Y + 0.045 - 0.045 * t * t + 0.05 * t ** 5, new THREE.Vector3());
@@ -354,7 +333,7 @@ export class Head extends THREE.Group {
         return at;
       });
       half.bend(points, (t) => 0.004 + 0.026 * (1 - t) ** 0.6, FORWARD, 1.1);
-      this.skull.add(half);
+      this.skull.add(new Part(half.geometry, finish));
     }
   }
 
@@ -362,69 +341,63 @@ export class Head extends THREE.Group {
     const { hat, hatColor, width } = this.look;
     this.skull.add(this.hat);
     if (hat === 'none') return;
-    const wool = flat(hatColor, 1);
-    const trim = flat(hat === 'tuque' ? 0xf0ede2 : 0x26282c, 1);
+    const wool = { color: hatColor, roughness: 1, hasShadow: true };
+    const trim = { color: hat === 'tuque' ? 0xf0ede2 : 0x26282c, roughness: 1, hasShadow: true };
     const [w, d] = [HALF.x * width * 0.92, HALF.z * 1.01];
     if (hat === 'tuque') {
       const dome = [[1, 0], [0.99, 0.09], [0.9, 0.17], [0.7, 0.26], [0.4, 0.33], [0.1, 0.355], [0, 0.355]];
       const cone = new THREE.LatheGeometry(dome.map(([r, y]) => new THREE.Vector2(r, y)), 14).scale(w, 1, d);
       const brim = [[0.97, -0.035], [1.09, -0.03], [1.13, 0.02], [1.08, 0.065], [0.97, 0.07]];
       const rim = new THREE.LatheGeometry(brim.map(([r, y]) => new THREE.Vector2(r, y)), 14).scale(w, 1, d);
-      const pompom = new THREE.Mesh(new THREE.IcosahedronGeometry(0.075, 1), trim);
+      const pompom = new Part(new THREE.IcosahedronGeometry(0.075, 1), trim);
       pompom.position.y = 0.4;
-      this.hat.add(new THREE.Mesh(cone, wool), new THREE.Mesh(rim, trim), pompom);
+      this.hat.add(new Part(cone, wool), new Part(rim, trim), pompom);
     } else {
       const dome = [[1.03, -0.01], [1.03, 0.06], [0.93, 0.17], [0.68, 0.24], [0.3, 0.27], [0, 0.275]];
       const crown = new THREE.LatheGeometry(dome.map(([r, y]) => new THREE.Vector2(r, y)), 14).scale(w, 1, d);
       const peak = new THREE.CylinderGeometry(1, 1, 0.018, 12, 1, false, -Math.PI / 2, Math.PI).scale(w * 0.86, 1, 0.24);
-      const visor = new THREE.Mesh(peak, trim);
+      const visor = new Part(peak, trim);
       visor.position.set(0, 0.005, d * 0.86);
       visor.rotation.x = 0.16;
-      const badge = new THREE.Mesh(new THREE.BoxGeometry(0.17, 0.1, 0.02), flat(0xf0ede2, 1));
+      const badge = new Part(new THREE.BoxGeometry(0.17, 0.1, 0.02), { color: 0xf0ede2, roughness: 1 });
       badge.position.set(0, 0.11, d * 0.98);
       badge.rotation.x = -0.3;
-      this.hat.add(new THREE.Mesh(crown, wool), visor, badge);
+      this.hat.add(new Part(crown, wool), visor, badge);
     }
-    mergeFixed(this.hat);
-    for (const part of this.hat.children) part.castShadow = true;
   }
 }
 
 /** A ping-pong ball with two lids. */
 class Eye extends THREE.Group {
+  readonly moving: THREE.Object3D[];
   private readonly ball = new THREE.Group();
-  private readonly pupil: THREE.Mesh;
-  private readonly upper: THREE.Mesh;
-  private readonly lower: THREE.Mesh;
-  private readonly veins: THREE.MeshStandardMaterial;
+  private readonly pupil: Part;
+  private readonly upper: Part;
+  private readonly lower: Part;
 
-  constructor(private readonly radius: number, skin: THREE.MeshStandardNodeMaterial, iris: number) {
+  constructor(private readonly radius: number, skin: Finish, iris: number) {
     super();
-    const white = new THREE.MeshStandardMaterial({ color: 0xf4f0e6, roughness: 0.25 });
     const cap = (size: number, angle: number, hex: number) =>
-      new THREE.Mesh(
+      new Part(
         new THREE.SphereGeometry(radius * size, 14, 4, 0, Math.PI * 2, 0, angle).rotateX(Math.PI / 2),
-        new THREE.MeshStandardMaterial({ color: hex, roughness: 0.15 }),
+        { color: hex, roughness: 0.15, isSmooth: true },
       );
     this.pupil = cap(1.022, 0.2, 0x08080a);
-    this.veins = new THREE.MeshStandardMaterial({ map: createVeins(), transparent: true, opacity: 0, roughness: 0.3 });
     this.ball.add(
-      new THREE.Mesh(new THREE.SphereGeometry(radius, 18, 14), white),
-      new THREE.Mesh(new THREE.SphereGeometry(radius * 1.005, 18, 14).rotateX(Math.PI / 2), this.veins),
+      new Part(new THREE.SphereGeometry(radius, 18, 14).rotateX(Math.PI / 2), { color: 0xf4f0e6, roughness: 0.25, isSmooth: true, pattern: 'veins' }),
       cap(1.012, 0.42, iris),
       this.pupil,
     );
     // The glint stays where the light is, whatever the eye does.
-    const glint = new THREE.Mesh(new THREE.SphereGeometry(radius * 0.13, 6, 5), new THREE.MeshBasicMaterial({ color: 0xffffff }));
+    const glint = new Part(new THREE.SphereGeometry(radius * 0.13, 6, 5), { color: 0xffffff, isBright: true });
     glint.position.set(-0.3, 0.36, 0.89).multiplyScalar(radius);
-    const lid = skin.clone();
-    lid.side = THREE.DoubleSide;
-    this.upper = new THREE.Mesh(new THREE.SphereGeometry(radius * 1.09, 14, 7, 0, Math.PI * 2, 0, Math.PI / 2), lid);
-    this.lower = new THREE.Mesh(new THREE.SphereGeometry(radius * 1.07, 14, 7, 0, Math.PI * 2, Math.PI / 2, Math.PI / 2), lid);
+    this.upper = new Part(new THREE.SphereGeometry(radius * 1.09, 14, 7, 0, Math.PI * 2, 0, Math.PI / 2), skin);
+    this.lower = new Part(new THREE.SphereGeometry(radius * 1.07, 14, 7, 0, Math.PI * 2, Math.PI / 2, Math.PI / 2), skin);
     this.add(this.ball, glint, this.upper, this.lower);
+    this.moving = [this.ball, this.pupil, this.upper, this.lower];
   }
 
-  update(open: number, cheek: number, tilt: number, pupil: number, bloodshot: number, { yaw, pitch }: { yaw: number; pitch: number }) {
+  update(open: number, cheek: number, tilt: number, pupil: number, { yaw, pitch }: { yaw: number; pitch: number }) {
     // Smiling pushes the lower lid up.
     const lower = lerp(0.62, 0.3, clamp(cheek, 0, 1));
     this.lower.rotation.set(lower, 0, tilt * 0.4);
@@ -433,35 +406,5 @@ class Eye extends THREE.Group {
     // Wider, but still following the curve of the eye, or it would poke through the lid.
     this.pupil.scale.set(pupil, pupil, pupil ** 2);
     this.pupil.position.z = this.radius * 1.022 * (1 - pupil ** 2);
-    this.veins.opacity = bloodshot;
   }
-}
-
-let veins: THREE.CanvasTexture | undefined;
-
-/** Red squiggles, growing from the edge of the eye towards the middle. */
-function createVeins() {
-  if (veins) return veins;
-  const canvas = Object.assign(document.createElement('canvas'), { width: 512, height: 256 });
-  const context = canvas.getContext('2d')!;
-  const random = seededRandom(5);
-  // The middle of the eye is at the top of the picture.
-  const pink = context.createLinearGradient(0, 40, 0, 150);
-  pink.addColorStop(0, '#e0606000');
-  pink.addColorStop(1, '#e0504890');
-  context.fillStyle = pink;
-  context.fillRect(0, 0, 512, 256);
-  context.strokeStyle = '#c01818';
-  for (let i = 0; i < 26; i++) {
-    let [x, y] = [random(0, 512), 150];
-    const end = random(50, 95);
-    context.lineWidth = random(1.5, 3.5);
-    context.beginPath();
-    context.moveTo(x, y);
-    while (y > end) context.lineTo((x += random(-9, 9)), (y -= random(5, 11)));
-    context.stroke();
-  }
-  veins = new THREE.CanvasTexture(canvas);
-  veins.colorSpace = THREE.SRGBColorSpace;
-  return veins;
 }

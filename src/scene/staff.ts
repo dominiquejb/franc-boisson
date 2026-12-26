@@ -4,18 +4,36 @@ import { CAN_HEIGHT, CAN_RADIUS, createCans } from './cans';
 import { seededRandom } from './random';
 
 /** As many as there are in the cooler. */
-const MAX_CANS = 70;
+export const MAX_CANS = 70;
 /** How crooked each joint is, in radians. Nobody tapes straight in this state. */
 const CROOKED = 0.035;
-const TAPE_HEIGHT = 0.034;
+export const TAPE_HEIGHT = 0.034;
 
 /** Where the hand holds it, in front of the camera, and how it leans: away and inwards. */
 const HELD = { at: new THREE.Vector3(0.42, -0.24, -0.72), lean: new THREE.Euler(-0.3, 0, 0.12) };
 /** Under the arm, as a log takes both hands. */
 const TUCKED = { at: new THREE.Vector3(0.62, -0.5, -0.62), lean: new THREE.Euler(-1.05, 0, -0.35) };
 /** Part of the staff that's below the hand, and the most that fits above the ground. */
-const BELOW = 0.4;
-const MAX_BELOW = 1.05;
+export const BELOW = 0.4;
+export const MAX_BELOW = 1.05;
+
+/** Where every can and every strip of tape goes, along the staff. */
+export function placeCans() {
+  const random = seededRandom(31);
+  const can = new THREE.Matrix4();
+  const joint = new THREE.Matrix4();
+  const places: THREE.Matrix4[] = [];
+  const joints: THREE.Matrix4[] = [];
+  for (let i = 0; i < MAX_CANS; i++) {
+    joints.push(can.clone());
+    // Turned about its own axis, for the tab, which doesn't carry over to the next.
+    places.push(can.clone().multiply(joint.makeRotationY(random(0, Math.PI * 2))));
+    can.multiply(joint.makeTranslation(0, CAN_HEIGHT, 0));
+    can.multiply(joint.makeRotationX(random(-CROOKED, CROOKED)));
+    can.multiply(joint.makeRotationZ(random(-CROOKED, CROOKED)));
+  }
+  return { places, joints, random };
+}
 
 /** The wizard staff: every beer so far, duct-taped together. Goes on the camera, in the right hand. */
 export class Staff extends THREE.Group {
@@ -32,19 +50,7 @@ export class Staff extends THREE.Group {
 
   constructor() {
     super();
-    const random = seededRandom(31);
-    const can = new THREE.Matrix4();
-    const joint = new THREE.Matrix4();
-    const places: THREE.Matrix4[] = [];
-    const joints: THREE.Matrix4[] = [];
-    for (let i = 0; i < MAX_CANS; i++) {
-      joints.push(can.clone());
-      // Turned about its own axis, for the tab, which doesn't carry over to the next.
-      places.push(can.clone().multiply(joint.makeRotationY(random(0, Math.PI * 2))));
-      can.multiply(joint.makeTranslation(0, CAN_HEIGHT, 0));
-      can.multiply(joint.makeRotationX(random(-CROOKED, CROOKED)));
-      can.multiply(joint.makeRotationZ(random(-CROOKED, CROOKED)));
-    }
+    const { places, joints, random } = placeCans();
     this.cans = createCans(places, random, { isEmpty: true, shine: 0.7, isCloseUp: true });
     this.tape = new THREE.InstancedMesh(
       new THREE.CylinderGeometry(CAN_RADIUS + 0.002, CAN_RADIUS + 0.002, TAPE_HEIGHT, 12, 1, true),

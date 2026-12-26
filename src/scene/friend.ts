@@ -49,7 +49,6 @@ export class Friend extends THREE.Group {
     super();
     // Everyone sees the same person in the same seat.
     this.body = new Character(seat === 0 ? FIRST_LOOK : lookFrom(seat * 3 + 1));
-    this.body.useFewShadows();
     this.tag = createTag(name);
     this.tag.position.y = 2.2;
     this.add(this.body, this.tag);

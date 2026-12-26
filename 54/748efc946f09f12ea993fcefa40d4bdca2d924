@@ -1,0 +1,27 @@
+README.md
+  s_22df1b3ed801e7::t_05ccdc7f84098f 118
+CHANGELOG.md
+  s_22df1b3ed801e7::t_05ccdc7f84098f 10-14
+.env.production
+  s_22df1b3ed801e7::t_05ccdc7f84098f 2
+package.json
+  s_22df1b3ed801e7::t_05ccdc7f84098f 4
+package-lock.json
+  s_22df1b3ed801e7::t_0151cad4b0eeab 3,9
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "54748efc946f09f12ea993fcefa40d4bdca2d924",
+  "prompts": {},
+  "sessions": {
+    "s_22df1b3ed801e7": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "6f99a6da-db87-4fb6-b3b6-da80510c8d6a",
+        "model": "claude-opus-5-6"
+      },
+      "human_author": "Dominique Jacques-Brissette <dominique@spellbook.legal>"
+    }
+  }
+}

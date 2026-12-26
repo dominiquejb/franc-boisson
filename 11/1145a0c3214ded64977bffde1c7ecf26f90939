@@ -1,0 +1,38 @@
+src/multiplayer.ts
+  s_d1eb4545a220a0::t_ad46e34479b534 15,60-62,173-177,213-214,314,319
+src/sound/friends.ts
+  s_d1eb4545a220a0::t_6bb29d48b6367c 256
+  s_d1eb4545a220a0::t_0c34fc8135ba02 21-22
+  s_d1eb4545a220a0::t_ad46e34479b534 1-20,23-255,257-263,268-309
+  s_d1eb4545a220a0::t_aea8f531fbe318 264-267
+src/sound/sounds.ts
+  s_d1eb4545a220a0::t_ad46e34479b534 8-9,21,72-76,85-86,205-207,214-217,221,357-358,361-369,390,393,395,436
+src/sound/speaker.ts
+  s_d1eb4545a220a0::t_ad46e34479b534 114,116,128
+src/scene/friend.ts
+  s_d1eb4545a220a0::t_ad46e34479b534 20-21,29-30,33,38-40,45,47-49,51,91-93
+  s_d1eb4545a220a0::t_aea8f531fbe318 72-76,106-107
+  s_d1eb4545a220a0::t_204b1655258ac9 94-95
+src/sound/hits.ts
+  s_d1eb4545a220a0::t_ad46e34479b534 1-18
+SOUNDS.md
+  s_d1eb4545a220a0::t_50eb62d7aba4dd 83-94
+src/main.ts
+  s_d1eb4545a220a0::t_ad46e34479b534 149
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "111145a0c3214ded64977bffde1c7ecf26f90939",
+  "prompts": {},
+  "sessions": {
+    "s_d1eb4545a220a0": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "955ecf2d-3ad0-4859-a5c5-720660110d28",
+        "model": "claude-opus-5-6"
+      },
+      "human_author": "Dominique Jacques-Brissette <dominique@spellbook.legal>"
+    }
+  }
+}

@@ -1,6 +1,6 @@
 import { DurableObject } from 'cloudflare:workers';
 import {
-  Closed, HEADER, isRoomCode, Kind, MAX_BINARY, MAX_LOOK, MAX_NAME, MAX_PLAYERS, type Person, type ToPlayer, type ToServer,
+  Closed, HEADER, isRoomCode, Kind, MAX_BINARY, MAX_LOOK, MAX_NAME, MAX_PLAYERS, MAX_TEXT, type Person, type ToPlayer, type ToServer,
 } from '../src/net/protocol';
 
 /*
@@ -62,6 +62,9 @@ export class Room extends DurableObject<Env> {
     if (typeof message === 'string') {
       const said = parse(message);
       if (said?.type === 'hello' && !person) await this.welcome(socket, said);
+      if (said?.type === 'say' && person) {
+        this.tellOthers(socket, JSON.stringify({ type: 'said', seat: person.seat, text: said.text.slice(0, MAX_TEXT) } satisfies ToPlayer));
+      }
       if (said?.type === 'restart' && person && said.round === this.round) await this.restart();
       return;
     }
@@ -201,6 +204,7 @@ function parse(message: string): ToServer | undefined {
   if (message.length > 1000) return;
   try {
     const said = JSON.parse(message);
+    if (said?.type === 'say' && typeof said.text === 'string') return said;
     if (said?.type === 'restart' && Number.isInteger(said.round)) return said;
     const isHello = said?.type === 'hello' && [said.version, said.key, said.name].every((text) => typeof text === 'string');
     const isLook = said?.look === undefined || (typeof said.look === 'string' && said.look.length <= MAX_LOOK);

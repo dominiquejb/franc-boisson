@@ -138,7 +138,7 @@ async function start() {
     // The best moment to find out about a new version is when nothing is built yet.
     updates.check();
   };
-  const multiplayer = new Multiplayer(game, logs, cooler, scene, showNewFire, () => hud.announce('À ton tour!', 'Everybody is watching.'), () => updates.check());
+  const multiplayer = new Multiplayer(game, logs, cooler, scene, showNewFire, () => hud.announce('À ton tour!', 'Everybody is watching.'), () => updates.check(), () => controls.active);
   const controls = new Controls(canvas, camera, game, logs, cooler, () => {
     // With friends, everyone has to start over together.
     if (multiplayer.restart()) return;

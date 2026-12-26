@@ -7,6 +7,11 @@ When something changes for players, add a section here and set the same number i
 `package.json`: the middle number goes up for new things to do, the last one for
 fixes and touch-ups.
 
+## 0.9.0 (2026-12-26)
+
+- Heckle in writing! With friends around, press Enter, type, and press Enter again. Lines are gone
+  after a few seconds, and nobody keeps them, so there's no proof of what you said.
+
 ## 0.8.0 (2026-12-26)
 
 - Your face comes from your name. The same name gives the same potato every time, on everybody's

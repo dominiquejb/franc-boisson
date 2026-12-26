@@ -8,6 +8,7 @@
 export const MAX_PLAYERS = 6;
 export const MAX_NAME = 16;
 export const MAX_LOOK = 300;
+export const MAX_TEXT = 120;
 export const HEADER = 4;
 export const MAX_BINARY = 8192;
 
@@ -24,6 +25,7 @@ export interface Person {
 export type ToServer =
   /** `key` is a secret of this browser tab, to get the same seat back. */
   | { type: 'hello'; version: string; key: string; name: string; look?: string }
+  | { type: 'say'; text: string }
   | { type: 'restart'; round: number };
 
 export type ToPlayer =
@@ -31,6 +33,8 @@ export type ToPlayer =
   | { type: 'welcome'; seat: number; round: number; people: Person[]; hasFire: boolean }
   | { type: 'joined'; person: Person }
   | { type: 'left'; seat: number }
+  /** Passed on to whoever is there, and kept nowhere. */
+  | { type: 'said'; seat: number; text: string }
   /** Everyone starts over with this pile, at the same point in the conversation. */
   | { type: 'restart'; round: number; seed: number }
   | { type: 'refused'; reason: 'version' | 'full' };

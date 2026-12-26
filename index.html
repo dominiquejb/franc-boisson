@@ -30,6 +30,10 @@
       </section>
       <ul id="people" aria-label="Players" hidden></ul>
       <p id="notice" role="status"></p>
+      <div id="chat">
+        <div id="lines" role="log"></div>
+        <input type="text" aria-label="Say something" placeholder="Say something, then Enter" autocomplete="off" spellcheck="false" hidden />
+      </div>
       <p id="volume" role="status"></p>
       <div id="crosshair"></div>
       <section id="beer" aria-label="Your beer" hidden>
@@ -106,7 +110,7 @@
         <h3>Sound</h3>
       </div>
       <label class="check"><input id="muted" type="checkbox" /> Mute</label>
-      <p class="keys">WASD to walk · Shift to run · Space to jump · Esc to pause and keep playing · M to mute · + and − for volume</p>
+      <p class="keys">WASD to walk · Shift to run · Space to jump · Enter to chat with friends · Esc to pause and keep playing · M to mute · + and − for volume</p>
       <div class="buttons">
         <button id="reset-settings" type="button">Back to normal</button>
         <button id="close-settings" type="button">Keep playing</button>

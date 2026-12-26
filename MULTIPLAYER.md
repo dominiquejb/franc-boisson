@@ -157,6 +157,8 @@ Each step can be tried on its own, and playing alone keeps working all along.
      seat and points back when it returns. So does a reloaded page.
    - Anyone can start a new fire with R after a collapse, and everybody gets the same one.
    - If the server can't be reached, you play alone.
+   - There's a text chat (Enter), as simple as can be, by decision: the server passes each line on
+     and keeps nothing, so whoever comes later doesn't see it (`src/chat.ts`).
    - The cooler is shared too: an open lid, and the beers that are gone.
    - Everyone needs the same version of the game, so it keeps itself up to date (`src/updates.ts`).
      Every build writes `version.txt`, with only the version from `package.json`. Open games read it

@@ -55,6 +55,7 @@ holds a staff of seven with his tongue hanging out. The scoreboard says it's Ré
 - **You look as drunk as you are.** Everybody can see it.
 - **Leave and come back** with the same link, and your seat and points are waiting. If you go
   quiet for 12 seconds, your turn is skipped.
+- **Heckle in writing**: Enter opens the chat. Nothing is kept, so say it now.
 - **Talk on Discord** for now. Voice chat by the fire comes later.
 
 ## Drinking
@@ -110,7 +111,7 @@ trees, a birch with "Beau bouleau" carved into it.
 
 ## Status
 
-**Pre-alpha prototype, version 0.8.0.** You can stack logs, drink and chase your best
+**Pre-alpha prototype, version 0.9.0.** You can stack logs, drink and chase your best
 score with up to five friends. Or alone, which is less sad than it sounds. It also has a start menu.
 
 ![The start menu: a glowing "Franc-Boisson" title over the campsite at night, a box for
@@ -157,6 +158,7 @@ ideas.
 | Mouse | Look |
 | Hold right mouse | Turn the held log, or open and drink your beer |
 | Scroll | Move the held log closer or further |
+| Enter | Chat with your friends |
 | M | Mute |
 | + and − | Volume |
 | F | Show the frame rate and graphics card |

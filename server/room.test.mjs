@@ -135,6 +135,24 @@ test('friends hear about the look you made', async () => {
   for (const person of [a, b, c]) person.close();
 });
 
+test('what you say reaches the others, and nobody who comes later', async () => {
+  const room = newRoom();
+  const a = await enter(room, 'A');
+  const { seat } = await a.of('welcome');
+  const b = await enter(room, 'B');
+  await b.of('welcome');
+  a.say({ type: 'say', text: 'Tabarnouche' });
+  assert.deepEqual(await b.of('said'), { type: 'said', seat, text: 'Tabarnouche' });
+  a.say({ type: 'say', text: 'x'.repeat(500) });
+  assert.equal((await b.of('said')).text.length, 120);
+  a.say({ type: 'say', text: 5 });
+  const c = await enter(room, 'C');
+  await c.of('welcome');
+  await wait(200);
+  for (const person of [a, b, c]) assert.ok(!person.heard.some(({ type }) => type === 'said'));
+  for (const person of [a, b, c]) person.close();
+});
+
 test('nonsense is ignored', async () => {
   const room = newRoom();
   const a = await enter(room, 'A');

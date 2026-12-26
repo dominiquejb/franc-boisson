@@ -313,6 +313,41 @@ body {
   }
 }
 
+#chat {
+  position: absolute;
+  inset: auto auto 11rem 1.25rem;
+  /* Still there when the tower falls, which is when people have the most to say. */
+  z-index: 1;
+  width: min(24rem, 40vw);
+  text-align: left;
+}
+
+#lines p {
+  margin: 0.2rem 0 0;
+  overflow-wrap: anywhere;
+}
+
+#lines b {
+  color: #ffc86b;
+}
+
+#chat input {
+  box-sizing: border-box;
+  width: 100%;
+  margin-top: 0.4rem;
+  padding: 0.5rem 0.7rem;
+  border: 1px solid #ffc86b99;
+  border-radius: 6px;
+  outline: none;
+  background: #0b0d14d9;
+  color: inherit;
+  font: inherit;
+}
+
+#chat input[hidden] {
+  display: none;
+}
+
 #crosshair {
   position: absolute;
   inset: 50% auto auto 50%;

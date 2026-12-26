@@ -627,6 +627,7 @@ Left, if that isn't enough:
 - [ ] Named characters: replace the placeholder with real ones, over time.
 - [x] Character builder prototype, for ourselves.
 - [x] Every name its own look, and a character builder for players.
+- [x] Text chat, as minimal as possible.
 - [ ] Proximity voice chat, with mouths that move.
 - [ ] Friends' sounds: footsteps, beers and logs, heard from where they are.
 - [ ] Easter eggs: a random event system, then the ones listed above.

@@ -55,6 +55,10 @@ export class Room {
     this.sendBinary(Kind.Fire, bytes, isToKeep);
   }
 
+  say(text: string) {
+    this.send({ type: 'say', text });
+  }
+
   askForRestart() {
     this.send({ type: 'restart', round: this.round });
   }

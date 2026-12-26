@@ -1,5 +1,6 @@
 import * as THREE from 'three/webgpu';
 import type { Controls } from './controls';
+import { Chat } from './chat';
 import { find, setText } from './dom';
 import type { Drinking } from './drinking';
 import { DEFAULT_NAME } from './menu';
@@ -54,7 +55,13 @@ export class Multiplayer {
   private lastPose = new Float32Array();
   private wasMyTurn = true;
 
-  /** `onNewFire` is called when all logs have changed shape. */
+  private readonly chat: Chat;
+  private knowsChat = false;
+
+  /**
+   * `onNewFire` is called when all logs have changed shape. `isPlaying` is false in a menu, where
+   * Enter does other things.
+   */
   constructor(
     private readonly game: Game,
     private readonly logs: Logs,
@@ -63,7 +70,12 @@ export class Multiplayer {
     private readonly onNewFire: () => void,
     private readonly onMyTurn: () => void,
     private readonly onOtherVersion: () => void,
+    isPlaying: () => boolean,
   ) {
+    this.chat = new Chat(() => isPlaying() && this.hasCompany, (text) => {
+      this.room?.say(text);
+      this.chat.add(text, this.myName);
+    });
     for (const button of document.querySelectorAll<HTMLButtonElement>('.invite')) {
       button.hidden = !hasServer;
       if (this.code) button.textContent = 'Copy the invite link';
@@ -157,6 +169,7 @@ export class Multiplayer {
           this.meet(message.person);
           this.count();
         }
+        if (message.type === 'said') this.chat.add(message.text, this.nameOf(message.seat));
         if (message.type === 'left') {
           this.forget(message.seat);
           // They left before we got to see their fire.
@@ -231,6 +244,8 @@ export class Multiplayer {
     this.forget(person.seat);
     this.people.set(person.seat, person);
     if (person.seat === this.game.my_seat()) return;
+    if (!this.knowsChat) this.chat.add('Press Enter to say something.');
+    this.knowsChat = true;
     const friend = new Friend(person);
     this.friends.set(person.seat, friend);
     this.scene.add(friend);

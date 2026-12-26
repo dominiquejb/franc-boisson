@@ -2,6 +2,7 @@ import * as THREE from 'three/webgpu';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { createBmw440i } from './scene/bmw-440i';
 import { createCivic } from './scene/civic';
+import { createTacoma } from './scene/tacoma';
 
 /*
  * Temporary: shows one car alone, at /car.html on the dev server. It isn't part of
@@ -20,7 +21,7 @@ const VIEWS: Record<string, [from: Position, to: Position]> = {
   7: [[2, 0.45, 1.75], [0.9, 0.36, 1.52]],
 };
 
-const CARS = [createBmw440i, createCivic];
+const CARS = [createBmw440i, createCivic, createTacoma];
 
 const canvas = document.querySelector('canvas')!;
 const stats = document.querySelector('span')!;

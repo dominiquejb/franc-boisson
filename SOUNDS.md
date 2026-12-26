@@ -69,6 +69,9 @@ often each is heard, how loud, and from how far.
 | `bmw-b58` | BMW 3.0 turbo, as in a later 440i | `b58-drive-flutter` |
 | `bmw-s54` | BMW 3.2 from the E46 M3 | `s54-drive` |
 | `toyota-2jz` | Tuned Supra, with turbo flutter | `2jz-drive-flutter` |
+| `toyota-5vz` | Toyota 3.4 V6 with a supercharger, as in a 1998 Tacoma | `5vz-drive` |
+
+Ideas for more are in [ENGINES.md](ENGINES.md).
 
 - They're only made smaller here: mono and 64 kbps, as distance eats the rest anyway.
 - **Don't use** its `*-reference-revving` and `compare-*-revving*` files. They're for comparison with

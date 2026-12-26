@@ -115,6 +115,55 @@ export function addFloor<Name extends string>(
   body.add(underside, floor.translate(0, y, (from + to) / 2));
 }
 
+/** Where a badge goes, how far it leans back, and which end of the car it's on. */
+interface BadgePlace {
+  at: Point;
+  lean: number;
+  isRear?: boolean;
+}
+
+/** Sticks a badge that's drawn facing +Z, around the origin, onto the car. */
+function stick<Name extends string>(
+  body: LowPoly<Name>,
+  metal: THREE.Material,
+  parts: THREE.BufferGeometry[],
+  { at, lean, isRear = false }: BadgePlace,
+) {
+  for (const part of parts) {
+    if (isRear) part.rotateY(Math.PI);
+    body.add(metal, part.rotateX(isRear ? lean : -lean).translate(...at));
+  }
+}
+
+const shapeOf = (corners: number[][]) => new THREE.Shape(corners.map(([x, y]) => new THREE.Vector2(x, y)));
+const thick = (shape: THREE.Shape, depth: number, size: number) =>
+  new THREE.ExtrudeGeometry(shape, { depth, bevelEnabled: false }).scale(size, size, size);
+
+/** A blocky H on a crooked plate. Any likeness to a big brand is between you and your eyes. */
+export function addLetterBadge<Name extends string>(body: LowPoly<Name>, metal: THREE.Material, height: number, place: BadgePlace) {
+  const plate = shapeOf([[-0.66, 0.5], [0.66, 0.5], [0.46, -0.5], [-0.46, -0.5]]);
+  const box = (width: number, tall: number, x: number) =>
+    new THREE.BoxGeometry(width, tall, 0.2).translate(x, 0, 0.1).scale(height, height, height);
+  stick(body, dark, [thick(plate, 0.08, height)], place);
+  stick(body, metal, [box(0.17, 0.74, -0.25), box(0.17, 0.74, 0.25), box(0.36, 0.17, 0)], place);
+}
+
+/** One squashed ring inside another, and a bar across. That's it. */
+export function addOvalsBadge<Name extends string>(body: LowPoly<Name>, metal: THREE.Material, height: number, place: BadgePlace) {
+  const ring = (width: number, tall: number, sides: number, thickness: number) => {
+    const edge = (inset: number) =>
+      Array.from({ length: sides }, (_, i) => {
+        const angle = ((i + 0.5) / sides) * Math.PI * 2;
+        return [Math.cos(angle) * (width / 2 - inset), Math.sin(angle) * (tall / 2 - inset)];
+      });
+    const shape = shapeOf(edge(0));
+    shape.holes.push(shapeOf(edge(thickness)));
+    return thick(shape, 0.14, height);
+  };
+  const bar = new THREE.BoxGeometry(1.2, 0.12, 0.14).translate(0, 0.2, 0.07).scale(height, height, height);
+  stick(body, metal, [ring(1.55, 1.05, 8, 0.13), ring(0.52, 0.95, 6, 0.11), bar], place);
+}
+
 export function flat(color: number, roughness: number) {
   return new THREE.MeshStandardMaterial({ color, roughness, flatShading: true });
 }

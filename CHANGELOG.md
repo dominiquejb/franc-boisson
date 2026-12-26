@@ -7,6 +7,11 @@ When something changes for players, add a section here and set the same number i
 `package.json`: the middle number goes up for new things to do, the last one for
 fixes and touch-ups.
 
+## 0.17.0 (2026-12-26)
+
+- The Tacoma got a supercharger, and its evil twin is out there on the backroads trying it.
+- The Civic and the Tacoma have badges now. Any likeness to real brands is purely the beer talking.
+
 ## 0.16.0 (2026-12-26)
 
 - The forest is now properly dark all around. Whatever is out there, you can't see it anymore. It can

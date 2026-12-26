@@ -1,5 +1,5 @@
 import * as THREE from 'three/webgpu';
-import { addFloor, addMirrors, addWheels, addWheelWell, createWheel, flat } from './car-parts';
+import { addFloor, addMirrors, addOvalsBadge, addWheels, addWheelWell, createWheel, flat } from './car-parts';
 import { LowPoly, type Point } from './low-poly';
 
 /*
@@ -113,8 +113,7 @@ function addFront(body: Body) {
   for (const y of [0.88, 0.92, 0.96]) {
     body.add(trim, new THREE.BoxGeometry(0.7, 0.012, 0.03).translate(0, y, 2.425));
   }
-  // A plain chrome badge.
-  body.add(chrome, new THREE.CylinderGeometry(0.042, 0.042, 0.02, 8).rotateX(Math.PI / 2).scale(1.3, 0.9, 1).translate(0, 0.92, 2.445));
+  addOvalsBadge(body, chrome, 0.12, { at: [0, 0.922, 2.438], lean: 0.1 });
   const lens = { frame: 0.01, frameMaterial: trim, depth: 0.018 };
   body.recess('lightA lightB lightE lightF', { ...lens, floor: lamp });
   body.recess('lightB lightC lightD lightE', { ...lens, floor: amber });
@@ -190,6 +189,8 @@ function addBed(body: Body) {
   body.pair(amber, new THREE.BoxGeometry(0.125, 0.07, 0.012).rotateY(-0.2).translate(0.757, 1.035, -2.435));
   body.bar(gap, 'gate1 gate2', 0.008);
   body.add(trim, new THREE.BoxGeometry(0.17, 0.05, 0.02).translate(0, 1.07, -2.465));
+
+  addOvalsBadge(body, chrome, 0.12, { at: [0, 0.9, -2.464], lean: 0, isRear: true });
 
   // The cover, with the ribs that hold it up.
   body.faces(cover, 'front0 rail1 rail2 gate1 gate0');

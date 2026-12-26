@@ -1,5 +1,5 @@
 import * as THREE from 'three/webgpu';
-import { addFloor, addMirrors, addWheels, addWheelWell, createWheel, flat } from './car-parts';
+import { addFloor, addLetterBadge, addMirrors, addWheels, addWheelWell, createWheel, flat } from './car-parts';
 import { LowPoly, type Point } from './low-poly';
 
 /*
@@ -120,8 +120,7 @@ function addFront(body: Body) {
   body.recessAcross('mouthA mouthB mouthC mouthD', { frame: 0.008, frameMaterial: trim, depth: 0.05, floor: mesh });
   body.recess('slotA slotB slotC slotD', { frame: 0.006, frameMaterial: trim, depth: 0.03, floor: mesh });
   body.add(trim, new THREE.BoxGeometry(0.66, 0.014, 0.03).translate(0, 0.367, 1.99));
-  // A plain chrome badge.
-  body.add(chrome, new THREE.BoxGeometry(0.06, 0.045, 0.012).rotateX(-0.9).translate(0, 0.665, 1.915));
+  addLetterBadge(body, chrome, 0.066, { at: [0, 0.616, 1.977], lean: 0.62 });
 }
 
 function addSides(body: Body) {
@@ -182,6 +181,8 @@ function addRear(body: Body) {
   // The indicator, along the top of the outer light.
   const turn = new THREE.BoxGeometry(0.15, 0.035, 0.012).rotateY(-0.33).translate(0.625, 0.722, -1.897);
   body.pair(amber, turn);
+
+  addLetterBadge(body, chrome, 0.07, { at: [0, 0.822, -1.934], lean: 0.41, isRear: true });
 
   // Plate, only at the back, as in Québec.
   const onPlate = (width: number, height: number, y: number, z: number) =>

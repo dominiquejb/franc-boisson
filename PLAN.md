@@ -414,8 +414,12 @@ Done, in `playFar`. The car files are clean and close up, so the game changes th
 **Idea for later: engines made in the game.** Dominique's own ice-sim project simulates the sound
 of an engine, in Rust and without dependencies, and also builds for WebAssembly. We could use it as a
 library and make new pulls while the game or the lobby loads, so no two are ever the same. It could
-then take over from the four files we have now. Look at its `docs/size-and-speed.md` first, and make the
+then take over from the files we have now. Look at its `docs/size-and-speed.md` first, and make the
 sounds away from the main thread so nothing stutters.
+
+**Ideas for more engines**: a fart-can Civic, a WRX, a Harley, a minivan with a hole in its muffler, a V8 pickup, a
+snowmobile without snow, a logging truck engine-braking down the hill. All of them, and what ice-sim needs
+for each, are in [ENGINES.md](ENGINES.md).
 
 Owls and coyotes can use the same effect, set less far.
 
@@ -504,6 +508,8 @@ simpler than a realistic model.
 - **The other two**, chosen by Dominique: a 1992–95 Honda Civic hatch (`src/scene/civic.ts`) and
   a Toyota Tacoma Xtracab from around 1998 (`src/scene/tacoma.ts`). They share the parts in
   `src/scene/car-parts.ts`. The Tacoma's bed has a cover, as logs would float in an open one.
+- **Badges** only look somewhat like the real ones, and never copy them: a few plain shapes, no lettering
+  of a brand's name.
 - **Method**: measure a reference, then place named points along the car's real
   creases and list the faces between them, with `src/scene/low-poly.ts`. Sink
   windows, lights and grilles into the body. Aim for 2,000 to 5,000 triangles,
@@ -645,8 +651,9 @@ Left, if that isn't enough:
 - [x] Text chat, as minimal as possible.
 - [ ] Proximity voice chat, with mouths that move.
 - [x] Friends' sounds: footsteps, beers and logs, heard from where they are.
-- [x] Tuned cars on distant backroads, from four ready-made files.
+- [x] Tuned cars on distant backroads, from ready-made files.
 - [ ] Engine sounds made in the game with ice-sim, instead of those files (see Sound above).
+- [ ] More distant engines and scenes: pick from [ENGINES.md](ENGINES.md).
 - [ ] Easter eggs: a random event system, then the ones listed above.
 - [ ] Beer list: powers, alcohol content and rarity for each.
 - [x] Wizard staff.

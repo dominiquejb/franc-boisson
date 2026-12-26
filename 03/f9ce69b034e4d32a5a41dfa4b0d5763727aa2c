@@ -1,0 +1,55 @@
+crates/core/src/turns.rs
+  s_ae7181b93da6ea::t_3720624725dd4b 213
+crates/wasm/src/lib.rs
+  s_ae7181b93da6ea::t_3720624725dd4b 36-37,45-46,54-55,239-246
+  s_ae7181b93da6ea::t_dc310e028ee233 247-248
+index.html
+  s_ae7181b93da6ea::t_73f18c3b6845ba 66-68
+crates/core/tests/collapse.rs
+  s_ae7181b93da6ea::t_3720624725dd4b 1-197
+crates/core/tests/rules.rs
+  s_ae7181b93da6ea::t_3720624725dd4b 16-17
+src/verdict.ts
+  s_ae7181b93da6ea::t_027fc2bdc66c4b 57,75-77
+  s_ae7181b93da6ea::t_73f18c3b6845ba 1-56,58-74,78-85
+src/scoring.ts
+  s_ae7181b93da6ea::t_027fc2bdc66c4b 31-32,81-82,87
+  s_ae7181b93da6ea::t_73f18c3b6845ba 6,29-30,58-62,70-75
+src/main.ts
+  s_ae7181b93da6ea::t_73f18c3b6845ba 19,58,137
+src/hud.ts
+  s_ae7181b93da6ea::t_73f18c3b6845ba 5,20,26-29,86,88-92,95
+crates/core/src/save.rs
+  s_ae7181b93da6ea::t_3720624725dd4b 8,14,121,141,183-184,205-216,250,303,352
+crates/core/src/lib.rs
+  s_ae7181b93da6ea::t_3720624725dd4b 29
+src/style.css
+  s_ae7181b93da6ea::t_027fc2bdc66c4b 372-375
+  s_ae7181b93da6ea::t_73f18c3b6845ba 328-371,376-390,413-416
+  s_ae7181b93da6ea::t_2ff2776f01d164 417
+src/timers.ts
+  s_ae7181b93da6ea::t_73f18c3b6845ba 26-39
+crates/core/src/seats.rs
+  s_ae7181b93da6ea::t_3720624725dd4b 58-67
+crates/core/src/rules.rs
+  s_ae7181b93da6ea::t_3720624725dd4b 20-23,35-36
+crates/core/src/score.rs
+  s_ae7181b93da6ea::t_3720624725dd4b 1,3,24-32,36-37,90-115
+  s_ae7181b93da6ea::t_bdd8d2c0ab460d 116
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "03f9ce69b034e4d32a5a41dfa4b0d5763727aa2c",
+  "prompts": {},
+  "sessions": {
+    "s_ae7181b93da6ea": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "52d0d4b3-56ba-4c50-8b0d-57ffd321bcaf",
+        "model": "claude-opus-5-6"
+      },
+      "human_author": "Dominique Jacques-Brissette <dominique@spellbook.legal>"
+    }
+  }
+}

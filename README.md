@@ -206,6 +206,7 @@ the bottom of the game comes from `package.json`.
 - `src/characters/named.ts`: names that turn you into a particular character. Add yours there.
 - `src/timers.ts`: how long everybody gets for everything, and what being late costs.
 - `src/distant-cars.ts`: how often cars go by in the distance, how far away, and how loud.
+  Try them all at `/distant-cars.html` on the dev server.
 - `src/beers.ts`: the beers in the cooler, with their strength and colour.
 - [SOUNDS.md](SOUNDS.md): where every sound comes from, and why.
 - [ENGINES.md](ENGINES.md): what else could be driving around out there at night.

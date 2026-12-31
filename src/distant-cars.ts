@@ -2,7 +2,7 @@
  * The tuned cars out on the backroads. Change a number, save, and the game follows.
  * Every `[least, most]` is a range, and each car gets a random value from it.
  *
- * To hear a distance without waiting, use the "nearer" and "further" buttons in `/sounds.html`.
+ * Try them out at `/distant-cars.html` on the dev server, where every car has its own buttons.
  */
 type Range = [least: number, most: number];
 

@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width" />
+    <title>Distant cars</title>
+    <style>
+      body { max-width: 62rem; margin: 2rem auto; padding: 0 1rem; font: 15px/1.5 system-ui; background: #0b0d14; color: #f3d9b8; }
+      h1, h2 { color: #ffb060; }
+      h1 { margin-bottom: 0; }
+      h2 { margin: 1.5rem 0 0.5rem; font-size: 1.1rem; }
+      a { color: #ff8a2b; }
+      button { padding: 0.55rem 0.7rem; border: 0; border-radius: 6px; background: #ff8a2b; color: #241003; font: 700 0.9rem system-ui; cursor: pointer; }
+      button:hover { background: #ffa14d; }
+      button.quiet { background: #3a2c22; color: inherit; }
+      button.quiet:hover { background: #5a4028; }
+      input { accent-color: #ff9a4a; }
+      main { display: grid; grid-template-columns: 1fr 19rem; gap: 2rem; }
+      @media (max-width: 52rem) { main { grid-template-columns: 1fr; } }
+      #cars { display: grid; grid-template-columns: 8.5rem repeat(5, 1fr); gap: 0.4rem; align-items: center; }
+      .row { display: flex; flex-wrap: wrap; gap: 0.5rem 1rem; align-items: center; margin-top: 0.8rem; }
+      .setting { display: grid; grid-template-columns: 13rem 1fr 3.5rem; gap: 0.8rem; align-items: center; }
+      .setting output { text-align: right; font-variant-numeric: tabular-nums; }
+      #map { position: relative; aspect-ratio: 1; border-radius: 50%; background: radial-gradient(#2a2016, #10151c 25%, #0d1512); border: 1px solid #3a4a3a; }
+      #map span { position: absolute; translate: -50% -50%; font-size: 1.2rem; }
+      #map .you { left: 50%; top: 50%; font-size: 1.4rem; }
+      #range { position: absolute; inset: 0; margin: auto; box-sizing: border-box; border-radius: 50%; border-style: solid; border-color: #ff8a2b26; }
+      #log { padding: 0; list-style: none; font-size: 0.85rem; color: #b8aa98; }
+    </style>
+  </head>
+  <body>
+    <h1>Distant cars</h1>
+    <p>Exactly as the game plays them, minus the wait. Wear headphones. A new one cuts off the last one.</p>
+    <main>
+      <div>
+        <div id="cars"></div>
+        <div class="row">
+          <label>Exact distance <input id="exact" type="range" min="0" max="1" step="0.01" /></label>
+          <button id="stop" class="quiet">Stop</button>
+          <label><input id="night" type="checkbox" checked /> Crickets</label>
+          <label>Volume <input id="volume" type="range" min="0" max="1" step="0.01" /></label>
+        </div>
+        <h2>Settings</h2>
+        <p>They start as in <code>src/distant-cars.ts</code>, and only change on this page until you paste them there.</p>
+        <div id="settings"></div>
+        <div class="row">
+          <button id="copy">Copy for distant-cars.ts</button>
+          <button id="reset" class="quiet">Put them back</button>
+        </div>
+        <h2>A whole evening</h2>
+        <p>Cars come by on their own, with the real waits.</p>
+        <div class="row">
+          <button id="evening">Start the evening</button>
+          <button id="skip" class="quiet" disabled>Skip the wait</button>
+          <span id="wait"></span>
+        </div>
+      </div>
+      <aside>
+        <div id="map"><div id="range"></div><span class="you" title="You, facing up">🔥</span></div>
+        <p>You're at the fire, facing up. The orange ring is where they can be, and 🚙 is the one chasing.</p>
+        <ul id="log"></ul>
+      </aside>
+    </main>
+    <script type="module" src="/src/sound/cars-page.ts"></script>
+  </body>
+</html>

@@ -4,6 +4,8 @@ import b58 from './cars/bmw-b58.mp3';
 import s54 from './cars/bmw-s54.mp3';
 import twoJz from './cars/toyota-2jz.mp3';
 import fiveVz from './cars/toyota-5vz.mp3';
+import { between, pick, pickByShare } from './random';
+import type { FarOptions } from './speaker';
 
 /* Simulated engines, close up and clean. Where they come from is in SOUNDS.md. */
 
@@ -26,3 +28,25 @@ export const CARS: Car[] = [
 export const carVolume = (distance: number) => 0.68 * 0.5 ** (distance * 3) * DISTANT_CARS.loudness;
 /** How far around us it gets while it plays, in radians. */
 export const PASSING = { least: 0.5, most: 1.3 };
+
+export interface DriveBy {
+  car: Car;
+  options: FarOptions & { volume: number };
+}
+
+/** Someone out there is having a better night than their neighbours. What's left out is random. */
+export function driveBy({
+  car = pickByShare(CARS),
+  distance = between(...DISTANT_CARS.distance),
+  isRace = Math.random() < DISTANT_CARS.raceChance,
+} = {}): DriveBy[] {
+  const direction = between(0, Math.PI * 2);
+  // Either way along the road.
+  const passing = between(PASSING.least, PASSING.most) * (Math.random() < 0.5 ? -1 : 1);
+  const send = (car: Car, delay = 0): DriveBy => {
+    const volume = carVolume(distance) * between(0.8, 1.1);
+    return { car, options: { direction, distance, passing, delay, volume, rate: between(0.95, 1.04) } };
+  };
+  if (!isRace) return [send(car)];
+  return [send(car), send(pick(CARS.filter((other) => other !== car)), between(...DISTANT_CARS.raceGap))];
+}

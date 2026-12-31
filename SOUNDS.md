@@ -78,8 +78,8 @@ Ideas for more are in [ENGINES.md](ENGINES.md).
   keir.is/revving, which has no licence.
 - They come from anywhere on the horizon, and sometimes a second car is chasing the first. How often,
   how far and how loud is all in `src/distant-cars.ts`. The further, the quieter: the volume halves with
-  every third of the way to the other side of the valley. The nearest ones are about as loud as the
-  crickets.
+  every third of the way to the other side of the valley. At 0.5 they're about as loud as the
+  crickets, and closer than that they're louder.
 - `playFar` makes them sound far away, as for the animals. They also fade in and out, move along the
   road, drop in pitch as they go by, and lose their deepest bass.
 - Each player hears their own cars, like the animals.
@@ -149,3 +149,6 @@ Also CC0 and from Freesound. Downloaded and compared, but not in the game.
 
 With the dev server running, <http://localhost:5173/sounds.html> plays the generated
 sounds, the animals and the cars one by one, close up and far away.
+
+<http://localhost:5173/distant-cars.html> is only for the cars in the distance: any car from any
+distance, races, a map of where they are, and sliders for everything in `src/distant-cars.ts`.

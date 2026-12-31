@@ -1,0 +1,39 @@
+src/sound/random.ts
+  s_22df1b3ed801e7::t_2a9ed0477ce79c 1-10
+src/sound/sounds.ts
+  s_22df1b3ed801e7::t_2a9ed0477ce79c 9,13,52,57,161,341,344-345,347-349
+sounds.html
+  s_22df1b3ed801e7::t_2a9ed0477ce79c 10,26-27
+src/distant-cars.ts
+  s_22df1b3ed801e7::t_2a9ed0477ce79c 5
+src/sound/cars-page.ts
+  s_22df1b3ed801e7::t_81d9e606007bab 83-84
+  s_22df1b3ed801e7::t_2a9ed0477ce79c 1-82,85-96,98-258
+  s_22df1b3ed801e7::t_abbbedb86d5274 97
+SOUNDS.md
+  s_22df1b3ed801e7::t_81d9e606007bab 152-154
+  s_22df1b3ed801e7::t_de17d01c5a6fd8 81-82
+README.md
+  s_22df1b3ed801e7::t_81d9e606007bab 209
+distant-cars.html
+  s_22df1b3ed801e7::t_81d9e606007bab 25,60
+  s_22df1b3ed801e7::t_2a9ed0477ce79c 1-24,26-59,61-66
+src/sound/cars.ts
+  s_22df1b3ed801e7::t_2a9ed0477ce79c 7-8,31-52
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "87bb263f15f10e75d21e8bf5e97dbe72aa0ccaa4",
+  "prompts": {},
+  "sessions": {
+    "s_22df1b3ed801e7": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "6f99a6da-db87-4fb6-b3b6-da80510c8d6a",
+        "model": "claude-opus-5-6"
+      },
+      "human_author": "Dominique Jacques-Brissette <dominique@spellbook.legal>"
+    }
+  }
+}

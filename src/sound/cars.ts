@@ -1,4 +1,4 @@
-import { MathUtils } from 'three/webgpu';
+import { DISTANT_CARS } from '../distant-cars';
 import b18c5 from './cars/honda-b18c5.mp3';
 import b58 from './cars/bmw-b58.mp3';
 import s54 from './cars/bmw-s54.mp3';
@@ -22,11 +22,7 @@ export const CARS: Car[] = [
   { name: 'Supra', drive: twoJz, share: 2 },
 ];
 
-/** Some backroad between here and the other side of the valley, as in `FarOptions.distance`. */
-export const ROAD = { near: 0.55, far: 0.85 };
-/** Just under the crickets. If you notice every car, they're too loud. */
-export const carVolume = (distance: number) => MathUtils.mapLinear(distance, ROAD.near, ROAD.far, 0.17, 0.09);
+/** Halves with every third of the way to the other side of the valley. */
+export const carVolume = (distance: number) => 0.68 * 0.5 ** (distance * 3) * DISTANT_CARS.loudness;
 /** How far around us it gets while it plays, in radians. */
 export const PASSING = { least: 0.5, most: 1.3 };
-/** Chance that somebody is trying to keep up with it, and how many seconds behind they are. */
-export const RACE = { chance: 0.3, behind: [1.2, 3] } as const;

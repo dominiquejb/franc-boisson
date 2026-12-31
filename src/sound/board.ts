@@ -1,4 +1,5 @@
-import { CARS, carVolume, PASSING, ROAD } from './cars';
+import { DISTANT_CARS } from '../distant-cars';
+import { CARS, carVolume, PASSING } from './cars';
 import { ANIMALS } from './nature';
 import forest from './nature/forest.mp3';
 import { makeSound, SOUND_NAMES } from './recipes';
@@ -54,7 +55,7 @@ for (const { name, calls, distance, volume } of ANIMALS) {
 
 for (const { name, drive } of CARS) {
   addButton('#cars', name, async () => playDry(await load(drive)));
-  for (const [where, distance] of [['nearer', ROAD.near], ['further', ROAD.far]] as const) {
+  for (const [where, distance] of [['nearer', DISTANT_CARS.distance[0]], ['further', DISTANT_CARS.distance[1]]] as const) {
     addButton('#cars', `${name}, ${where}`, async () => {
       speaker ??= new Speaker(makeSound('clearing')[0], makeSound('valley')[0]);
       speaker.setVolume(0.64);

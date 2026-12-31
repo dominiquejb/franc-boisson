@@ -2,10 +2,11 @@ import * as THREE from 'three/webgpu';
 import type { Game } from '../wasm/game';
 import type { Controls } from '../controls';
 import type { Cooler } from '../scene/cooler';
+import { DISTANT_CARS } from '../distant-cars';
 import { find, isTyping, setText } from '../dom';
 import { Phase } from '../hud';
 import { settings, type SoundGroup } from '../settings';
-import { CARS, carVolume, PASSING, RACE, ROAD } from './cars';
+import { CARS, carVolume, PASSING } from './cars';
 import { FriendSounds } from './friends';
 import { HIT_SIZE, soundOf } from './hits';
 import { ANIMALS, type Animal } from './nature';
@@ -61,8 +62,6 @@ const TUNE = [0, 4, 7, 12, 16, 19, 24, 28];
 
 /** Seconds of peace between animals. */
 const QUIET = { first: [10, 20], between: [30, 90], answer: [3.5, 7] } as const;
-/** The same between cars. They have to stop for gas sometimes. */
-const NO_CARS = { first: [40, 80], between: [100, 240] } as const;
 
 const pick = <T>(list: T[]) => list[Math.floor(Math.random() * list.length)];
 const between = THREE.MathUtils.randFloat;
@@ -102,7 +101,7 @@ export class Sounds {
   private quietLeft = between(...QUIET.first);
   private next?: { animal: Animal; direction: number };
   /** Seconds until someone finds an empty backroad. */
-  private noCarsLeft = between(...NO_CARS.first);
+  private noCarsLeft = between(...DISTANT_CARS.first);
   private noticeLeft = 0;
   private walked = 0;
   private foot = 1;
@@ -347,19 +346,19 @@ export class Sounds {
   private hearCars(delta: number) {
     this.noCarsLeft -= delta;
     if (this.noCarsLeft > 0 || !this.speaker) return;
-    this.noCarsLeft = between(...NO_CARS.between);
+    this.noCarsLeft = between(...DISTANT_CARS.between);
     const direction = between(0, Math.PI * 2);
     const car = pickByShare(CARS);
     // Either way along the road.
     const passing = between(PASSING.least, PASSING.most) * (Math.random() < 0.5 ? -1 : 1);
-    const distance = between(ROAD.near, ROAD.far);
+    const distance = between(...DISTANT_CARS.distance);
     this.driveBy(this.speaker, car.drive, direction, distance, passing);
-    if (Math.random() > RACE.chance) return;
+    if (Math.random() >= DISTANT_CARS.raceChance) return;
     const rival = pick(CARS.filter((other) => other !== car));
-    this.driveBy(this.speaker, rival.drive, direction, distance, passing, between(...RACE.behind));
+    this.driveBy(this.speaker, rival.drive, direction, distance, passing, between(...DISTANT_CARS.raceGap));
   }
 
-  private driveBy(speaker: Speaker, drive: string, direction: number, distance: number = ROAD.near, passing: number = PASSING.most, delay = 0) {
+  private driveBy(speaker: Speaker, drive: string, direction: number, distance = DISTANT_CARS.distance[0], passing = PASSING.most, delay = 0) {
     const sound = this.calls.get(drive);
     if (!sound) return;
     const options = { direction, distance, passing, delay, volume: carVolume(distance) * between(0.8, 1.1) * this.level('cars'), rate: between(0.95, 1.04) };

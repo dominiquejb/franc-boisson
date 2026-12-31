@@ -76,8 +76,10 @@ Ideas for more are in [ENGINES.md](ENGINES.md).
 - They're only made smaller here: mono and 64 kbps, as distance eats the rest anyway.
 - **Don't use** its `*-reference-revving` and `compare-*-revving*` files. They're for comparison with
   keir.is/revving, which has no licence.
-- They come from anywhere on the horizon, 40 to 80 seconds in, then every 100 to 240 seconds. Three times
-  in ten, a second car is chasing the first.
+- They come from anywhere on the horizon, and sometimes a second car is chasing the first. How often,
+  how far and how loud is all in `src/distant-cars.ts`. The further, the quieter: the volume halves with
+  every third of the way to the other side of the valley. The nearest ones are about as loud as the
+  crickets.
 - `playFar` makes them sound far away, as for the animals. They also fade in and out, move along the
   road, drop in pitch as they go by, and lose their deepest bass.
 - Each player hears their own cars, like the animals.

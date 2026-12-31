@@ -112,7 +112,7 @@ trees, a birch with "Beau bouleau" carved into it.
 
 ## Status
 
-**Pre-alpha prototype, version 0.17.0.** You can stack logs, drink and chase your best
+**Pre-alpha prototype, version 0.17.1.** You can stack logs, drink and chase your best
 score with up to five friends. Or alone, which is less sad than it sounds. It also has a start menu.
 
 ![The start menu: a glowing "Franc-Boisson" title over the campsite at night, a box for
@@ -205,6 +205,7 @@ the bottom of the game comes from `package.json`.
 - `shouts.txt`: what the game shouts when you score, drop the tower, or keep everybody waiting.
 - `src/characters/named.ts`: names that turn you into a particular character. Add yours there.
 - `src/timers.ts`: how long everybody gets for everything, and what being late costs.
+- `src/distant-cars.ts`: how often cars go by in the distance, how far away, and how loud.
 - `src/beers.ts`: the beers in the cooler, with their strength and colour.
 - [SOUNDS.md](SOUNDS.md): where every sound comes from, and why.
 - [ENGINES.md](ENGINES.md): what else could be driving around out there at night.

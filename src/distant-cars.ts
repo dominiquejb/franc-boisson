@@ -15,7 +15,7 @@ export const DISTANT_CARS = {
    * How far away they are: 0 is across the clearing, 1 is the other side of the valley. Further
    * is quieter and more muffled, with more echo.
    */
-  distance: [0.5, 0.8] as Range,
+  distance: [0.2, 0.9] as Range,
   /** All of them louder or quieter, wherever they are. 2 is twice as much, 0 is a quiet evening. */
   loudness: 1,
   /** Chance that a second car is chasing the first: 0 is never, 1 is always. */

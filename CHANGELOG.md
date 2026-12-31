@@ -7,6 +7,11 @@ When something changes for players, add a section here and set the same number i
 `package.json`: the middle number goes up for new things to do, the last one for
 fixes and touch-ups.
 
+## 0.17.2 (2026-12-30)
+
+- Distant cars now come from much closer and from even further away. Some are barely a rumour. Others
+  sound like they're coming for your beer.
+
 ## 0.17.1 (2026-12-30)
 
 - The cars on the backroads are a bit louder and come by more often. The neighbours have been notified,

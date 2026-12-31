@@ -16,7 +16,7 @@ import { buildTower } from './tower';
 import { createCoreLight, WorldEffects } from './world';
 
 /*
- * For trying out visual effects on the real campsite, at /visuals.html on the dev server.
+ * For trying out visual effects on the real campsite, at /visuals.html.
  * It isn't part of the production build. VISUALS.md says what each effect is for.
  */
 

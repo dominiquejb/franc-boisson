@@ -874,6 +874,49 @@ body {
   cursor: default;
 }
 
+#menu details {
+  font-size: 0.9rem;
+  text-shadow: 0 1px 4px #000;
+}
+
+#menu summary {
+  padding: 0.3rem;
+  opacity: 0.75;
+  cursor: pointer;
+}
+
+#menu summary:hover,
+#menu [open] summary {
+  opacity: 1;
+}
+
+#menu details p {
+  margin: 0 0 0.4rem;
+}
+
+#menu details ul {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.4rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+#menu details a {
+  display: block;
+  padding: 0.35rem 0.7rem;
+  border-radius: 6px;
+  background: #0b0d14cc;
+  color: inherit;
+  text-decoration: none;
+}
+
+#menu details a:hover {
+  background: #2a2320;
+}
+
 #mirror {
   position: fixed;
   inset: 0;
@@ -1104,7 +1147,7 @@ body {
 
 #settings :is(input, button):focus-visible,
 #mirror :is(input, button):focus-visible,
-#menu :is(input, button):focus-visible {
+#menu :is(input, button, summary, a):focus-visible {
   outline: 3px solid #ffe9bf;
   outline-offset: 2px;
 }

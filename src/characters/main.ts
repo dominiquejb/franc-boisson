@@ -11,8 +11,8 @@ import { createStudio, type View } from './studio';
 import { addTitle, Traits } from './traits';
 
 /*
- * The character builder, at /characters.html on the dev server: every trait of a character, and
- * everything their face and body do when drunk. It isn't part of the production build.
+ * The character builder, at /characters.html: every trait of a character, and everything
+ * their face and body do when drunk.
  */
 
 const VIEWS: Record<string, View> = {

@@ -3,7 +3,7 @@
 **Status: twelve effects are in the game since 0.5.0**, all on by default, each with a
 switch in the settings: fire beams, smoke, ground mist, heat shimmer, haze, glowing cracks,
 contact shadows, rim light, colour grading, dark corners, film grain and wind. The other
-ideas here are undecided. Try everything at `/visuals.html` on the dev server. Costs in the
+ideas here are undecided. Try everything at `/visuals.html`. Costs in the
 tables are estimates from before anything was built; the measurements are further down.
 
 ## What we're after

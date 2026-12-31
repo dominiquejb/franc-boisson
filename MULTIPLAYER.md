@@ -79,7 +79,7 @@ Mixamo is the other well-known source. Its terms couldn't be read, so check them
 The Têtes à claques idea fits option 1 very well: a big potato head, tiny body, huge mouth
 that moves with your voice. "Inspired by" and not copied, since the game is public.
 
-**First version built**: `/characters.html` on the dev server shows one with a slider from sober to
+**First version built**: `/characters.html` shows one with a slider from sober to
 finished, or all five stages in a row, and is a character builder now (see PLAN.md). `src/characters/stages.ts` holds what the face does at
 each stage. Someone's looks come from their name, so
 there's nothing to send. Only a look that the player changed goes along, as a short text (`look` in

@@ -147,8 +147,10 @@ Also CC0 and from Freesound. Downloaded and compared, but not in the game.
 
 ## Listening to them
 
-With the dev server running, <http://localhost:5173/sounds.html> plays the generated
+<https://dominiquejb.github.io/franc-boisson/sounds.html> plays the generated
 sounds, the animals and the cars one by one, close up and far away.
 
-<http://localhost:5173/distant-cars.html> is only for the cars in the distance: any car from any
+<https://dominiquejb.github.io/franc-boisson/distant-cars.html> is only for the cars in the distance: any car from any
 distance, races, a map of where they are, and sliders for everything in `src/distant-cars.ts`.
+
+Both are also on the dev server, where they follow what you change.

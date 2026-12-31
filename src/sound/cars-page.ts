@@ -9,7 +9,7 @@ import { loudness, NIGHT_VOLUME } from './sounds';
 import { Speaker } from './speaker';
 
 /*
- * For trying out the cars in the distance, at /distant-cars.html on the dev server. Not published.
+ * For trying out the cars in the distance, at /distant-cars.html.
  * The sliders change `DISTANT_CARS` itself, which the game's own code then follows.
  */
 

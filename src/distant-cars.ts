@@ -2,7 +2,7 @@
  * The tuned cars out on the backroads. Change a number, save, and the game follows.
  * Every `[least, most]` is a range, and each car gets a random value from it.
  *
- * Try them out at `/distant-cars.html` on the dev server, where every car has its own buttons.
+ * Try them out at `/distant-cars.html`, where every car has its own buttons.
  */
 type Range = [least: number, most: number];
 

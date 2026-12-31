@@ -5,7 +5,7 @@ import forest from './nature/forest.mp3';
 import { makeSound, SOUND_NAMES } from './recipes';
 import { Speaker } from './speaker';
 
-/* For judging the sounds one by one, at /sounds.html on the dev server. Not published. */
+/* For judging the sounds one by one, at /sounds.html. */
 
 let context: AudioContext | undefined;
 let playing: AudioBufferSourceNode | undefined;

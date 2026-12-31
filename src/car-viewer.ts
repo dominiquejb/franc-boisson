@@ -5,8 +5,7 @@ import { createCivic } from './scene/civic';
 import { createTacoma } from './scene/tacoma';
 
 /*
- * Temporary: shows one car alone, at /car.html on the dev server. It isn't part of
- * the production build. Editing the car reloads the page, which keeps the view.
+ * Shows one car alone, at /car.html. Editing the car reloads the page, which keeps the view.
  */
 
 type Position = [x: number, y: number, z: number];

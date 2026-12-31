@@ -439,7 +439,7 @@ Owls and coyotes can use the same effect, set less far.
 
 Keep the simple low-poly shapes, and put modern light, air and effects on top, like
 Valheim does. [VISUALS.md](VISUALS.md) has what's in, what's left and what it costs.
-Try them all at `/visuals.html` on the dev server.
+Try them all at `/visuals.html`.
 
 ### Campfire music
 
@@ -546,7 +546,7 @@ real ones over time.
   that comes with the name. The browser keeps the changes for that name, and friends get to see
   them. Sliders go past normal, but not so far that parts come loose (`LIMITS` in
   `src/characters/looks.ts`).
-- **For ourselves**, at `/characters.html` on the dev server. It also has everything the face and
+- **For ourselves**, at `/characters.html`. It also has everything the face and
   body do when drunk (`src/characters/stages.ts`), and goes as far as it likes. It copies a character
   as text for `named.ts`, and the address of the page holds the character too, so a link brings
   them back.

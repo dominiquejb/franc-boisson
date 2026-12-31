@@ -7,6 +7,12 @@ When something changes for players, add a section here and set the same number i
 `package.json`: the middle number goes up for new things to do, the last one for
 fixes and touch-ups.
 
+## 0.18.0 (2026-12-30)
+
+- "Dev / debug" in the start menu opens the workshop: build a character, pile on visual effects, walk
+  around the cars, or summon a distant Civic at the exact distance of your choosing. Nobody asked for
+  these to be public. Well, one person did.
+
 ## 0.17.2 (2026-12-30)
 
 - Distant cars now come from much closer and from even further away. Some are barely a rumour. Others
